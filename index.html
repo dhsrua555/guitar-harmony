@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>밴드 & 화성학</title>
 <meta name="description" content="기타 · 베이스 · 키보드 · 드럼 · 보컬 기본기와 코드 · 스케일 · 코드 진행을 보고 듣고 연습하는 화성학 학습 사이트. 음감 퀴즈, 백킹 트랙, 멜로디 코드 찾기 포함.">
+<meta name="claude:search" content="악기를 처음 배우는 사람부터 합주하는 사람까지 쓰는 음악 연습 사이트. 기타 · 베이스 · 키보드 · 드럼 · 보컬 기초 코스, 튜너와 메트로놈, 코드 · 스케일 · 코드 진행 보기와 듣기, 음감 퀴즈, 백킹 트랙, 멜로디에 화음과 코드 붙이기가 있고, 책장을 넘기듯 한 화면씩 넘겨 본다. Music theory and band practice app: chords, scales, ear training, tuner, metronome.">
 <meta name="theme-color" content="#F3F1E6">
 <!-- 카카오톡 · SNS 링크 미리보기 -->
 <meta property="og:type" content="website">
@@ -75,6 +76,8 @@
 <div id="menu-panel" class="menu-panel" role="dialog" aria-label="전체 메뉴" hidden></div>
 <nav class="subnav" id="subnav" aria-label="하위 메뉴"></nav>
 <main id="app" class="page" tabindex="-1"></main>
+<div id="pg-pin" class="pg-pin" hidden></div>
+<nav id="pager" class="pg-bar" aria-label="화면 넘기기" hidden></nav>
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand"><span class="footer-word" aria-hidden="true">BAND<br>&amp; HARMONY</span><span><b>밴드 &amp; 화성학</b> · 연주와 이론을 연결하는 라이브러리</span></div>
@@ -90,6 +93,7 @@
 <script src="js/icons.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/state.js"></script>
+<script src="js/pager.js"></script>
 <script src="js/theory/notes.js"></script>
 <script src="js/theory/chords.js"></script>
 <script src="js/theory/scales.js"></script>
@@ -133,6 +137,7 @@
 <script src="js/melodyInput.js"></script>
 <script src="js/melodyGrid.js"></script>
 <script src="js/instView.js"></script>
+<script src="js/tuner.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/pages/home.js"></script>

@@ -16,7 +16,10 @@
     const capo = opts.capo != null ? Number(opts.capo) || 0 : Number(st.capo) || 0;
     const NS = tuning.length, MID = (NS - 1) / 2;          /* 줄 수 (기타 6 · 베이스 4) */
     const nFrets = to - from;
-    const FW = 62, LEFT = 46, RIGHT = 14, TOP = 14, SH = 24, BOTTOM = 26;
+    /* 좁은 화면: 지판을 옆으로 끌지 않고 몇 칸씩 끊어서 넘겨 본다. cols = 한 번에 보이는 칸 수, 줄 사이도 손가락으로 누를 만큼 넓힌다 */
+    const room = Math.min(document.documentElement.clientWidth, 1180) - 44, small = room < 700;
+    const cols = Math.max(4, Math.min(nFrets, Math.floor((room / (small ? 0.8 : 0.6) - 66) / 62)));
+    const FW = 62, LEFT = 46, RIGHT = 14, TOP = 14, SH = small ? 30 : 24, BOTTOM = 26;
     const W = LEFT + nFrets * FW + RIGHT + (from === 0 ? 20 : 0), H = TOP + (NS - 1) * SH + BOTTOM;
     const el = svg('svg', { class: 'fretboard', viewBox: `0 0 ${W} ${H}`, width: W, height: H });
     const openX = LEFT - 8;
@@ -121,13 +124,26 @@
     });
     S().grain(el, W, H);
     let currentEls = [];
-    const wrap = h('div', {
-      class: 'fretboard-scroll ' + (nFrets > 8 ? 'wide' : 'compact'),
-      style: nFrets > 8 ? '--fb-min:' + Math.round(W * 0.62) + 'px' : null,
-      role: 'region',
-      tabindex: nFrets > 8 ? 0 : null,
-      'aria-label': nFrets > 8 ? '기타 지판. 좌우로 스크롤할 수 있습니다.' : '기타 지판'
-    }, el);
+    const wrap = h('div', { class: 'fretboard-scroll pg-solid', role: 'region', 'aria-label': NS <= 4 ? '베이스 지판' : '기타 지판' }, el);
+    /* 보이는 칸 옮기기: off = 왼쪽에 숨긴 칸 수 */
+    let off = 0, see = () => {};
+    if (cols < nFrets) {
+      const VW = W - (nFrets - cols) * FW, last = nFrets - cols;
+      const label = h('span', { class: 'fb-range', 'aria-live': 'polite' });
+      const nav = (d, text, name) => h('button', { class: 'btn small', type: 'button', 'aria-label': name, onclick: () => show(off + d * (cols - 1)) }, text);
+      const low = nav(-1, '◀', '머리 쪽 칸 보기'), high = nav(1, '▶', '몸통 쪽 칸 보기');
+      const show = k => {
+        off = Math.max(0, Math.min(last, k)); const x = lefty ? W - VW - off * FW : off * FW;
+        el.setAttribute('viewBox', `${x} 0 ${VW} ${H}`); el.setAttribute('width', VW);
+        el.querySelectorAll('.stringname').forEach(t => t.setAttribute('x', lefty ? x + VW - 12 : x + 12));
+        label.textContent = (from + off + (from + off ? 1 : 0)) + ' ~ ' + (from + off + cols) + '프렛'; low.disabled = off === 0; high.disabled = off === last;
+      };
+      see = f => { const k = f - from; if (k > off + cols) show(k - 1); else if (off && k <= off) show(k - cols + 1); };
+      /* 처음 보일 자리: 표시한 자리(window)나 가장 낮은 음 */
+      const fs = (opts.notes || []).map(n => n.f).filter(f => f > 0), lo = opts.window ? opts.window[0] : fs.length ? Math.min(...fs) : 0, hi = opts.window ? opts.window[1] : fs.length ? Math.max(...fs) : 0;
+      show(hi - from <= cols ? 0 : lo - from - 1);
+      el.classList.add('cut'); wrap.appendChild(h('div', { class: 'fb-nav' }, low, label, high));
+    }
     return {
       el: wrap,
       svg: el,
@@ -142,6 +158,7 @@
           if (!g) { const midi = tuning[NS - s] + f; g = dot(s, f, N.noteName(midi % 12, opts.pref || 'sharp'), 'iv-1', {}); }
           g.classList.add('current'); currentEls.push(g);
         });
+        if (pairs && pairs.length) see(pairs[0][1]);
       }
     };
   }

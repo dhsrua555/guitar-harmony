@@ -49,12 +49,6 @@
       /* 스케일 정보 */
       const notes = GH.scales.notes(root, sc.id);
       const chordsFit = sc.chords.map(q => GH.chords.getQuality(q)).filter(Boolean);
-      el.appendChild(h('div', { class: 'card' },
-        h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.4rem' }, N.pretty(root) + ' ' + sc.ko), h('span', { class: 'muted' }, sc.en)),
-        h('div', { class: 'row', style: 'margin:6px 0' }, GH.ui.pills(notes.map(n => ({ label: N.pretty(n.name), cls: n.cls, title: n.label }))), GH.ui.pills(notes.map(n => ({ label: n.label, cls: n.cls })))),
-        kv([['공식', GH.scales.formula(sc.id).join(' – ')], ['특징음', sc.characteristic.length ? sc.characteristic.join(', ') : '–'], ['주로 사용하는 코드', h('span', null, chordsFit.map(q => h('a', { href: A.voicingsHref(root, q.id), style: 'margin-right:8px' }, GH.chords.symbol(root, q.id))))], ['용도', sc.usage]]),
-        h('p', { class: 'muted', style: 'margin:.4em 0 0' }, sc.desc),
-        h('div', { class: 'row', style: 'margin-top:6px' }, h('a', { class: 'btn small', href: A.theoryScaleHref(sc.id, root) }, '이론 페이지 →'), sc.parent !== sc.id || ['ionian', 'melodic_minor', 'harmonic_minor'].includes(sc.parent) ? h('a', { class: 'btn small', href: A.modeHref(sc.id, root) }, '모드 페이지 →') : null)));
       /* 포지션 선택 */
       const posChips = chips({ options: [{ value: 0, label: '전체' }].concat(positions.map((p, i) => ({ value: i + 1, label: p.name }))), value: state.pos, onChange: v => { state.pos = v; GH.router.rerender(); } });
       el.appendChild(h('div', { style: 'margin:12px 0 6px' }, posChips));
@@ -95,6 +89,12 @@
             GH.player.playProgression([{ midi: v ? v.midi.filter(m => m != null) : [48 + rootPc], bass: 40 + N.mod(rootPc - 4, 12), beats: 4 }], { tempo: Math.min(140, state.tempo), style: /pent|blues/.test(sc.id) ? 'shuffle' : 'soul', loop: true });
           }), A.stopBtn()),
         h('p', { class: 'muted' }, seq.length ? (P ? '선택한 포지션에서 루트부터 한 옥타브를 패턴대로 재생하며 지판에 표시합니다.' : '전체 지판에서 루트부터 한 옥타브를 패턴대로 재생합니다.') : '현재 카포와 포지션 범위에는 완전한 한 옥타브가 없습니다. 다른 포지션을 고르세요.')));
+      el.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.4rem' }, N.pretty(root) + ' ' + sc.ko), h('span', { class: 'muted' }, sc.en)),
+        h('div', { class: 'row', style: 'margin:6px 0' }, GH.ui.pills(notes.map(n => ({ label: N.pretty(n.name), cls: n.cls, title: n.label }))), GH.ui.pills(notes.map(n => ({ label: n.label, cls: n.cls })))),
+        kv([['공식', GH.scales.formula(sc.id).join(' – ')], ['특징음', sc.characteristic.length ? sc.characteristic.join(', ') : '–'], ['주로 사용하는 코드', h('span', null, chordsFit.map(q => h('a', { href: A.voicingsHref(root, q.id), style: 'margin-right:8px' }, GH.chords.symbol(root, q.id))))], ['용도', sc.usage]]),
+        h('p', { class: 'muted', style: 'margin:.4em 0 0' }, sc.desc),
+        h('div', { class: 'row', style: 'margin-top:6px' }, h('a', { class: 'btn small', href: A.theoryScaleHref(sc.id, root) }, '이론 페이지 →'), sc.parent !== sc.id || ['ionian', 'melodic_minor', 'harmonic_minor'].includes(sc.parent) ? h('a', { class: 'btn small', href: A.modeHref(sc.id, root) }, '모드 페이지 →') : null)));
       /* 다른 스케일 빠른 이동 */
       const related = GH.scales.SCALES.filter(s => s.parent === sc.parent && s.id !== sc.id);
       if (related.length) el.appendChild(section('같은 계열의 스케일', h('div', { class: 'toc' }, related.map(s => h('a', { href: bass ? GH.router.href('/bass/scales', { scale: s.id, root }) : A.scaleHref(s.id, root) }, s.ko)))));

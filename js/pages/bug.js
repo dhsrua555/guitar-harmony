@@ -190,8 +190,8 @@
 
       el.appendChild(done); el.appendChild(form);
       function showDone(kind) {
-        clear(done); done.hidden = false;
-        const again = h('button', { class: 'btn small', type: 'button', onclick: () => { st = null; stFrom = null; dropDraft(); GH.router.rerender(); window.scrollTo(0, 0); } }, '새 제보 쓰기');
+        clear(done); done.hidden = false; setTimeout(() => GH.pager.main.show(done), 60);
+        const again = h('button', { class: 'btn small', type: 'button', onclick: () => { st = null; stFrom = null; dropDraft(); GH.router.rerender(); GH.pager.main.go(0); } }, '새 제보 쓰기');
         const back = lastSeen ? h('a', { class: 'btn small ghost', href: lastSeen.hash }, '보던 페이지로 돌아가기') : null;
         if (kind === 'posted') {
           form.hidden = true;
@@ -223,7 +223,7 @@
         if (post || !st.what.trim()) e.preventDefault();
         if (!st.what.trim()) {
           whatErr.hidden = false; what.classList.add('bad');
-          what.focus({ preventScroll: true }); what.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+          GH.pager.main.show(what); what.focus({ preventScroll: true }); return;
         }
         if (!post) {
           const plan = openPlan(cur());
@@ -238,8 +238,8 @@
         submit(cur()).then(() => {
           dropDraft();
           st = Object.assign({ kind: '', what: '', steps: '', withEnv: true }, { page: st.page, sent: 'posted' });
-          showDone('posted'); window.scrollTo(0, 0);
-        }, () => { st.sent = 'failed'; showDone('failed'); done.scrollIntoView({ block: 'center', behavior: 'smooth' }); })
+          showDone('posted');
+        }, () => { st.sent = 'failed'; showDone('failed'); })
           .then(() => { sending = false; send.classList.remove('busy'); send.removeAttribute('aria-disabled'); sendLabel.textContent = '보내기'; });
       }
       async function onCopy() {

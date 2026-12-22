@@ -20,7 +20,8 @@
       ['/bass/chords', '코드톤 자리', 2, 'E · A 줄 루트로 1-3-5-7 을 짚는 아르페지오 모양'],
       ['/bass/scales', '스케일 포지션', 2, '4현 지판의 펜타토닉 박스 · 3NPS 포지션과 연습 패턴'],
       ['/bass/arpeggios', '트라이어드 · 아르페지오', 3, '트라이어드와 세븐 코드 아르페지오 자리'],
-      ['/bass/finder', '코드 파인더', 2, '4현 지판에서 고른 음들의 코드 이름 찾기']] },
+      ['/bass/finder', '코드 파인더', 2, '4현 지판에서 고른 음들의 코드 이름 찾기'],
+      ['/backing', '백킹 트랙', 2, '베이스를 끄고 드럼 · 코드 위에서 직접 쳐 보기']] },
     { id: 'keys', label: '키보드', en: 'KEYS', icon: 'piano', color: 'sky', path: '/keys', desc: '건반 위에서 코드 보이싱 · 스케일 운지를 보고, 하논부터 재즈 보이싱까지 기본기를 연습합니다.', items: [
       ['/technique/keys', '기본기 연습', 1, '하논 · 스케일 · 아르페지오 · 케이던스 · 보이싱 · 반주 패턴'],
       ['/keys/voicings', '코드 보이싱', 2, '기본형 · 전위 · 팝 반주형 · 오픈 보이싱'],
@@ -40,7 +41,7 @@
       ['/vocal/scales', '스케일 부르기', 2, '음역에 맞춘 악보와 계이름으로 스케일 부르기'],
       ['/vocal/arpeggios', '아르페지오 부르기', 2, '트라이어드 · 세븐 코드 음을 차례로 부르기'],
       ['/vocal/chords', '코드톤 · 화음 나누기', 3, '코드 음을 계이름으로 부르고 4성부로 나누기'],
-      ['/ear', '음감 · 청음', 1, '인터벌 · 계이름 · 코드를 듣고 맞히기']] },
+      ['/ear', '음감 퀴즈', 1, '인터벌 · 계이름 · 코드를 듣고 맞히기']] },
     { id: 'theory', label: '화성학', en: 'THEORY', icon: 'piano', color: 'sky', path: '/theory', desc: '코드와 스케일이 왜 그렇게 들리는지 이해합니다.', items: [
       ['/theory/intervals', '인터벌', 1, '두 음 사이의 거리. 모든 이론의 출발점'],
       ['/theory/chords', '코드', 2, '코드 빌더, 코드 퀄리티, 다이어토닉 코드, 표기법'],
@@ -49,8 +50,8 @@
       ['/theory/modes', '모드', 5, '7모드의 밝기와 특징음, 멜로딕/하모닉 마이너 모드'],
       ['/theory/reharm', '리하모니제이션', 5, '멜로디는 두고 코드를 바꾸는 기법']] },
     { id: 'practice', label: '연습', en: 'PRACTICE', icon: 'headphones', color: 'olive', path: '/practice', desc: '귀와 손을 훈련하는 도구.', items: [
-      ['/technique', '세션별 기본기', 1, '기타 · 베이스 · 키보드 · 드럼 · 보컬 기본기 연습과 루틴'],
-      ['/ear', '이어 트레이닝', 1, '계이름, 인터벌, 코드, 진행을 듣고 맞히는 퀴즈'],
+      ['/technique', '악기별 기본기', 1, '기타 · 베이스 · 키보드 · 드럼 · 보컬 기본기 연습과 루틴'],
+      ['/ear', '음감 퀴즈', 1, '계이름, 인터벌, 코드, 진행을 듣고 맞히는 퀴즈'],
       ['/backing', '백킹 트랙', 2, '드럼 · 베이스 · 컴핑 위에서 솔로 연습'],
       ['/rhythm', '리듬 연습', 1, '메트로놈, 리듬 따라 치기, 스트럼 패턴'],
       ['/tools/finder', '코드 파인더', 1, '지판을 눌러 잡은 모양의 코드 이름 찾기'],
@@ -59,6 +60,18 @@
       ['/songs', '곡 분석', 4, '마디별 코드에 스케일, 보이싱, 릭을 연결'],
       ['/glossary', '용어집', 1, '한글 · 영어 음악 용어 사전']] }
   ];
+  /* 메뉴 · 허브 카드에 붙는 쉬운 말 한 줄: 용어를 하나도 몰라도 무엇을 하는 곳인지 알 수 있게 */
+  const PLAIN = {
+    '/learn': '음악이 처음이면 여기서 1장부터', '/glossary': '모르는 말의 뜻 찾아보기',
+    '/technique': '악기를 골라 손 풀기부터', '/technique/guitar': '손가락 풀기 · 하루 10분 루틴', '/technique/bass': '손가락 풀기 · 하루 10분 루틴', '/technique/keys': '손가락 풀기 · 하루 10분 루틴', '/technique/drums': '스틱 잡기부터 · 하루 10분 루틴', '/technique/vocal': '목 풀기 · 하루 10분 루틴',
+    '/guitar/voicings': '코드를 어떻게 잡는지 그림으로', '/guitar/scales': '노래에 쓰는 음이 지판 어디에 있는지', '/guitar/triads': '코드의 음을 하나씩 치기', '/guitar/doublestops': '두 줄을 함께 쳐서 화음 내기', '/guitar/phrasing': '코드에 맞는 솔로 한 소절 만들기', '/guitar/licks': '짧은 솔로를 악보로 보고 듣기',
+    '/bass/chords': '코드마다 눌러야 할 자리', '/bass/scales': '노래에 쓰는 음이 지판 어디에 있는지', '/bass/arpeggios': '코드의 음을 하나씩 치기', '/bass/finder': '누른 자리가 무슨 코드인지 찾기',
+    '/keys/voicings': '코드를 어느 건반으로 누르는지', '/keys/voicings/advanced': '재즈에서 쓰는 코드 누르는 법', '/keys/scales': '도레미를 어느 손가락으로 치는지', '/keys/arpeggios': '코드의 음을 하나씩 펼쳐 치기', '/keys/finder': '누른 건반이 무슨 코드인지 찾기',
+    '/drums/rudiments': '북 하나로 하는 스틱 연습', '/drums/grooves': '노래에 까는 기본 비트와 채우기', '/drums/chops': '손과 발을 섞는 빠른 연습',
+    '/vocal/scales': '도레미를 따라 부르기', '/vocal/arpeggios': '도미솔을 따라 부르기', '/vocal/chords': '합창에서 내 음 찾아 부르기',
+    '/theory/intervals': '두 음이 얼마나 떨어져 있는지', '/theory/chords': '음 여러 개가 코드가 되는 법', '/theory/scales': '노래 한 곡에 쓰는 음 고르기', '/theory/progressions': '코드를 어떤 차례로 놓는지', '/theory/modes': '같은 음으로 다른 분위기 내기', '/theory/reharm': '같은 멜로디에 다른 코드 붙이기',
+    '/ear': '듣고 맞히는 퀴즈', '/backing': '반주를 틀어 놓고 함께 연주하기', '/rhythm': '메트로놈 켜기 · 박자 맞춰 치기', '/tools/finder': '누른 자리가 무슨 코드인지 찾기', '/tools/melody': '멜로디를 적으면 어울리는 코드 추천', '/tools/harmony': '멜로디에 화음 한 줄 더 얹기', '/songs': '노래 한 곡을 마디마다 뜯어보기'
+  };
   function sectionOf(path) {
     const under = p => path === p || path.startsWith(p + '/');
     if (under('/learn')) return 'learn';
@@ -108,13 +121,18 @@
     document.body.classList.toggle('is-home', !route || route.path === '/');
     document.body.classList.toggle('is-hub', !!route && SECTIONS.some(s => s.path === route.path));
     document.body.dataset.section = sec || '';
+    /* 키를 골라도 바뀌는 것이 없는 페이지에서는 머리의 키 상자를 감춘다 */
+    document.body.classList.toggle('no-key', !!route && /^\/($|technique|rhythm|learn|ear|bug|glossary|songs|practice|drums)/.test(route.path));
     renderHangTab();
     if (menuOpen) closeMenu(false);
     document.body.classList.remove('tools-open');
     const tb = document.getElementById('tools-btn'); if (tb) tb.setAttribute('aria-expanded', 'false');
   }
   /* 오늘의 연습: 맞춤 가이드의 다음 미션 */
-  function todayHref() { const G = GH.guide; const n = G && G.next(); return n ? G.missionHref(n) : '#/practice'; }
+  function todayHref() {
+    const G = GH.guide, n = G && G.next(); if (!n) return '#/practice';
+    const r = GH.router.current(); return r && r.path === n.route ? '#/technique/' + (G.sessions()[0] || 'guitar') : G.missionHref(n);   /* 이미 그 미션을 보고 있으면 내 악기의 루틴으로 */
+  }
   function renderHangTab() {
     const a = document.getElementById('hang-tab'); if (!a) return;
     const n = GH.guide && GH.guide.next();
@@ -142,6 +160,8 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
   GH.ui.toast = toast;
+  /* 홈에서 로고를 누르면 첫 화면으로 */
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.brand') && GH.router.current() && GH.router.current().path === '/' && GH.pager.main) GH.pager.main.go(0); });
   function renderModeBtn() {
     const b = document.getElementById('mode-btn'); if (!b) return; clear(b);
     const M = MODES().find(m => m.id === GH.mode.get());
@@ -161,28 +181,31 @@
     pop.appendChild(h('div', { class: 'mode-pop-head' }, h('b', null, '내 악기'), h('small', null, '고르면 사이트가 그 악기에 맞춰져요')));
     pop.appendChild(modeChoices(id => GH.mode.set(id)));
     if (cur) pop.appendChild(h('ul', { class: 'mode-changes' }, cur.changes.map(([k, v]) => h('li', null, h('span', null, k), v))));
-    pop.appendChild(h('p', { class: 'mode-pop-note' }, '위 메뉴(기타 · 베이스 · 키보드 · 드럼 · 보컬)는 둘러보기용이에요. 내 악기는 소리와 추천을 정해요.'));
+    pop.appendChild(h('p', { class: 'mode-pop-note' }, '다른 악기 페이지는 메뉴에서 언제든 둘러볼 수 있어요. 내 악기는 소리와 추천을 정해요.'));
   }
   function openModePop() { const pop = document.getElementById('mode-pop'), b = document.getElementById('mode-btn'); if (!pop) return; renderModePop(); pop.hidden = false; b.setAttribute('aria-expanded', 'true'); const f = pop.querySelector('.mode-choice.active') || pop.querySelector('.mode-choice'); if (f) f.focus({ preventScroll: true }); }
   function closeModePop() { const pop = document.getElementById('mode-pop'), b = document.getElementById('mode-btn'); if (!pop || pop.hidden) return; pop.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
 
-  /* ---- 모바일 전체 화면 메뉴 ---- */
-  let menuOpen = false, menuTimer = null;
+  /* ---- 좁은 화면의 전체 메뉴: 위에 갈래 탭, 아래에 그 갈래의 페이지. 한 화면에 다 들어간다 ---- */
+  let menuOpen = false, menuTimer = null, menuTab = null;
   function renderMenu() {
     const panel = document.getElementById('menu-panel'); clear(panel);
-    const route = GH.router.current(); const sec = route ? sectionOf(route.path) : null;
-    const inner = h('div', { class: 'menu-inner' });
-    inner.appendChild(h('div', { class: 'menu-mode' }, h('span', { class: 'menu-mode-lab' }, '내 악기'), modeChoices(id => { closeMenu(false); GH.mode.set(id); }, 'compact')));
-    SECTIONS.forEach((s, i) => inner.appendChild(h('div', { class: 'menu-sec' + (sec === s.id ? ' active' : ''), style: '--i:' + i },
-      h('a', { class: 'menu-big', href: '#' + s.path }, h('span', { class: 'menu-ic menu-' + s.color }, GH.icon(s.icon)), h('span', { class: 'menu-label' }, s.label), h('span', { class: 'menu-en', 'aria-hidden': 'true' }, s.en)),
-      s.items.length ? h('div', { class: 'menu-items' }, s.items.map(([p, label]) => h('a', { href: '#' + p, class: route && (route.path === p || route.path.startsWith(p + '/')) ? 'active' : '' }, label))) : null)));
-    const keySel = h('select', { 'aria-label': '전체 키', onchange: e => GH.state.set({ key: e.target.value }) }, keyOptions());
-    inner.appendChild(h('div', { class: 'menu-foot', style: '--i:' + SECTIONS.length },
-      h('a', { class: 'btn primary', href: todayHref() }, GH.icon('metronome'), '오늘의 연습'),
-      h('label', { class: 'keysel' }, h('span', null, '키'), keySel),
-      h('button', { class: 'btn', type: 'button', onclick: () => { closeMenu(false); openSettings(); } }, GH.icon('settings'), '설정'),
-      h('a', { class: 'btn', href: '#/bug' }, GH.icon('bug'), '버그 제보')));
-    panel.appendChild(inner);
+    const path = (GH.router.current() || { path: '/' }).path; const on = p => path === p || path.startsWith(p + '/');
+    const S = SECTIONS.find(s => s.id === menuTab) || SECTIONS[0];
+    const n = GH.guide && GH.guide.next();
+    const items = S.id === 'learn'
+      ? [['/learn', '기초 코스', PLAIN['/learn']], [todayHref().slice(1), '오늘의 연습', n ? n.title : '지금 할 연습 하나'], ['/glossary', '용어집', PLAIN['/glossary']]]
+      : [[S.path, S.label + ' 모아 보기', '이 갈래의 첫 화면']].concat(S.items.map(([p, label]) => [p, label, PLAIN[p]]));
+    const tabs = h('div', { class: 'menu-tabs', role: 'tablist', 'aria-label': '메뉴 갈래' }, SECTIONS.map(s => h('button', { type: 'button', role: 'tab', class: 'menu-tab menu-' + s.color + (s === S ? ' active' : ''), 'aria-selected': s === S ? 'true' : 'false',
+      onclick: () => { menuTab = s.id; renderMenu(); panel.querySelector('.menu-tab.active').focus({ preventScroll: true }); } }, h('span', { class: 'menu-ic', 'aria-hidden': 'true' }, GH.icon(s.icon)), s.label)));
+    const keySel = h('select', { 'aria-label': '기준 키', onchange: e => GH.state.set({ key: e.target.value }) }, keyOptions());
+    panel.appendChild(h('div', { class: 'menu-inner' }, tabs,
+      h('div', { class: 'menu-items', role: 'tabpanel', 'aria-label': S.label }, items.map(([p, label, line]) => h('a', { href: '#' + p, class: (S.id === 'learn' || p === S.path ? path === p : on(p)) ? 'active' : '' }, h('b', null, label), h('small', null, line)))),
+      h('div', { class: 'menu-foot' },
+        h('a', { class: 'btn', href: '#/' }, GH.icon('notes'), '처음 화면'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { closeMenu(false); openSettings(); } }, GH.icon('settings'), '설정'),
+        h('a', { class: 'btn', href: '#/bug' }, GH.icon('bug'), '버그 제보'),
+        S.id === 'theory' ? h('label', { class: 'keysel' }, h('span', null, '기준 키'), keySel) : null)));
   }
   function setMenuBtn(open) {
     const b = document.getElementById('menu-btn'); if (!b) return;
@@ -192,9 +215,11 @@
   function openMenu() {
     const panel = document.getElementById('menu-panel'); if (!panel) return;
     if (menuTimer) { clearTimeout(menuTimer); menuTimer = null; }
+    menuTab = sectionOf((GH.router.current() || { path: '/' }).path) || GH.mode.get() || 'learn';
+    GH.events.emit('menu');
     renderMenu(); panel.hidden = false; void panel.offsetWidth;
     panel.classList.add('open'); document.body.classList.add('menu-open'); menuOpen = true; setMenuBtn(true);
-    const first = panel.querySelector('a'); if (first) first.focus({ preventScroll: true });
+    const first = panel.querySelector('.menu-tab.active'); if (first) first.focus({ preventScroll: true });
   }
   function closeMenu(focusBack) {
     const panel = document.getElementById('menu-panel'); if (!panel || !menuOpen) return;
@@ -203,9 +228,9 @@
     if (focusBack !== false) { const b = document.getElementById('menu-btn'); if (b) b.focus({ preventScroll: true }); }
   }
 
-  /* ---- 스크롤 등장 · 시차 (움직임 줄이기 설정이면 끔) ---- */
+  /* ---- 화면에 나타날 때의 움직임 (움직임 줄이기 설정이면 끔) ---- */
   const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let revealIO = null, hideIO = null, pxEls = [], pxRaf = 0;
+  let revealIO = null, hideIO = null;
   /* 섹션 안의 카드 · 목록은 하나씩 차례로 (촤라락) */
   const RV_ITEMS = '.grid > *, .path-grid > *, .home-more-grid > *, .hub-grid > *, .roadmap > li, .course-chapters > *, .mission-list > li, .prog-strip > *, .list > *';
   /* 화면에 들어오면 나타나고, 완전히 벗어나면 다시 숨겨 둔다 → 위아래로 몇 번을 오가도 매번 움직인다.
@@ -222,18 +247,13 @@
     });
     if (quick.length) requestAnimationFrame(() => requestAnimationFrame(() => quick.forEach(e => e.classList.remove('rv-instant'))));
   }
-  function onScroll() {
-    document.body.classList.toggle('scrolled', window.scrollY > 8);
-    if (!pxEls.length || pxRaf) return;
-    pxRaf = requestAnimationFrame(() => { pxRaf = 0; const y = window.scrollY; pxEls.forEach(e => { e.style.transform = 'translateY(' + (y * Number(e.dataset.speed)).toFixed(1) + 'px)'; }); });
-  }
-  function motionScan(route) { revealScan(!!(route && route.samePage)); pxEls = reduceMotion() ? [] : Array.from(document.querySelectorAll('#app [data-speed]')); onScroll(); }
+  function motionScan(route) { revealScan(!!(route && route.samePage)); }
   /* 난이도는 셈여림 기호 다섯 단계 (ui.js 의 LEVELS): p 입문 · mp 기초 · mf 중급 · f 중상급 · ff 고급 */
   const LEVEL_KO = {}; Object.keys(GH.ui.LEVELS).forEach(k => { LEVEL_KO[k] = GH.ui.LEVELS[k].dyn + ' ' + GH.ui.LEVELS[k].ko; });
 
   /* ---- 공용 헬퍼 ---- */
   const app = {
-    SECTIONS, LEVEL_KO, sectionOf, parentOf,
+    SECTIONS, PLAIN, LEVEL_KO, sectionOf, parentOf,
     levelBadge(level) { return GH.ui.level(level); },
     key() { return GH.state.get().key; },
     pref(root) { return GH.state.pref(root); },
@@ -338,27 +358,38 @@
 
   /* ---- 설정 패널 ---- */
   let settingsReturnFocus = null; let closeTimer = null;
+  const SET_TABS = [['view', '화면'], ['sound', '소리'], ['me', '내 학습'], ['sign', '표기'], ['guitar', '기타 줄']];
+  let setPager = null, setTab = 'view';
   function renderSettings() {
-    const panel = document.getElementById('settings-panel'); clear(panel);
+    const root = document.getElementById('settings-panel');
+    if (!setPager) {
+      const box = h('div', { class: 'set-body' }), bar = h('nav', { 'aria-label': '설정 넘기기' });
+      root.append(h('div', { class: 'set-head' }, h('h2', { id: 'settings-title' }, '설정'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': '설정 닫기', onclick: closeSettings }, GH.icon('close'))), h('div', { class: 'set-tabs', role: 'tablist', 'aria-label': '설정 갈래' }), box, bar);
+      setPager = GH.pager.create(box, bar);
+    }
+    const tabs = root.querySelector('.set-tabs'); clear(tabs);
+    SET_TABS.forEach(([id, ko]) => tabs.appendChild(h('button', { type: 'button', role: 'tab', class: 'chip' + (id === setTab ? ' active' : ''), 'aria-selected': id === setTab ? 'true' : 'false', onclick: () => { setTab = id; renderSettings(); root.querySelector('.set-tabs .active').focus(); } }, ko)));
+    const all = {}; SET_TABS.forEach(([id]) => { all[id] = h('div', { class: 'set-tab' }); }); let panel = all.view;
     const s = GH.state.get();
     const field = (label, ctl) => h('div', { class: 'field' }, h('label', null, label), ctl);
-    panel.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { id: 'settings-title' }, '설정'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': '설정 닫기', onclick: closeSettings }, GH.icon('close'))));
+    const check = (label, on, set) => h('label', { class: 'set-check' }, h('input', { type: 'checkbox', checked: on, onchange: e => set(e.target.checked) }), label);
+    panel.appendChild(h('div', { class: 'field' }, check('글자 크게', !!s.bigText, v => GH.state.set({ bigText: v })), check('어두운 화면', s.theme === 'dark', v => GH.state.set({ theme: v ? 'dark' : 'auto' }))));
     if (GH.guide) {
       const G = GH.guide; const gp = G.profile();
-      panel.appendChild(h('h3', { class: 'settings-group' }, '나의 학습'));
-      panel.appendChild(h('div', { class: 'field' }, h('label', null, '세션 · 수준 · 목표'),
+      panel.appendChild(h('div', { class: 'field' }, check('페이지마다 사용법 안내 보이기', gp.showGuides !== false, v => { G.setProfile({ showGuides: v }); GH.router.rerender(); })));
+      panel = all.me;
+      panel.appendChild(h('div', { class: 'field' }, h('label', null, '악기 · 수준 · 목표'),
         h('div', { class: 'row', style: 'gap:6px' }, G.sessionChips(), h('span', { class: 'badge accent' }, G.levelKo()), (gp.goals || []).map(id => { const g = G.GOALS.find(x => x.id === id); return g ? h('span', { class: 'badge' }, g.ko) : null; })),
         h('div', { class: 'row', style: 'gap:6px;margin-top:8px' },
-          h('button', { class: 'btn small', type: 'button', onclick: () => { closeSettings(); G.openOnboarding({ onDone: () => GH.router.rerender() }); } }, gp.onboarded ? '다시 고르기' : '세션 · 수준 · 목표 고르기'),
+          h('button', { class: 'btn small', type: 'button', onclick: () => { closeSettings(); G.openOnboarding({ onDone: () => GH.router.rerender() }); } }, gp.onboarded ? '다시 고르기' : '악기 · 수준 · 목표 고르기'),
           h('button', { class: 'btn small', type: 'button', onclick: () => { if (confirm('완료한 미션 기록을 모두 지울까요?')) { G.resetProgress(); renderSettings(); GH.router.rerender(); } } }, '진행 기록 초기화'))));
-      panel.appendChild(h('div', { class: 'field' }, h('label', { style: 'display:flex;gap:8px;align-items:center;color:var(--fg)' }, h('input', { type: 'checkbox', checked: gp.showGuides !== false, onchange: e => { G.setProfile({ showGuides: e.target.checked }); GH.router.rerender(); } }), '페이지마다 사용법 가이드 보이기')));
     }
-    panel.appendChild(h('h3', { class: 'settings-group' }, '소리'));
+    panel = all.sound;
     const nowSnd = h('small', { class: 'muted' });
-    const paintNow = () => { const id = GH.state.soundId(); nowSnd.textContent = '지금 이 페이지: ' + (GH.audio.PRESETS[id] ? GH.audio.PRESETS[id].ko : id) + (GH.state.get().instrument === 'auto' ? ' (세션: ' + ({ guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬' }[GH.soundSession()] || '기타') + ')' : ''); };
+    const paintNow = () => { const id = GH.state.soundId(); nowSnd.textContent = '지금 이 페이지: ' + (GH.audio.PRESETS[id] ? GH.audio.PRESETS[id].ko : id) + (GH.state.get().instrument === 'auto' ? ' (내 악기: ' + ({ guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬' }[GH.soundSession()] || '기타') + ')' : ''); };
     paintNow();
     panel.appendChild(field('재생 악기', h('div', { style: 'display:grid;gap:6px' },
-      select({ options: [{ value: 'auto', label: '세션에 맞춤 (기타 · 베이스는 그 악기, 나머지는 피아노)' }, { value: 'guitar', label: '늘 기타' }, { value: 'piano', label: '늘 피아노' }, { value: 'bass', label: '늘 베이스' }], value: ['auto', 'guitar', 'piano', 'bass'].includes(s.instrument) ? s.instrument : 'auto', onChange: v => { GH.state.set({ instrument: v }); paintNow(); } }),
+      select({ options: [{ value: 'auto', label: '내 악기에 맞춤 (키보드 · 드럼 · 보컬은 피아노)' }, { value: 'guitar', label: '늘 기타' }, { value: 'piano', label: '늘 피아노' }, { value: 'bass', label: '늘 베이스' }], value: ['auto', 'guitar', 'piano', 'bass'].includes(s.instrument) ? s.instrument : 'auto', onChange: v => { GH.state.set({ instrument: v }); paintNow(); } }),
       nowSnd)));
     panel.appendChild(field('기타 음색', select({ options: ['steel', 'nylon', 'electric'].map(id => ({ value: id, label: GH.audio.PRESETS[id].ko })), value: s.guitarTone || 'steel', onChange: v => { GH.state.set({ guitarTone: v }); paintNow(); } })));
     if (GH.samples) {
@@ -370,30 +401,28 @@
       panel.appendChild(field('소리 방식', h('div', { style: 'display:grid;gap:6px' }, soundSel, stTxt, credit)));
     }
     panel.appendChild(field('볼륨', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, style: 'width:100%', oninput: e => GH.state.set({ volume: Number(e.target.value) }) })));
-    panel.appendChild(field('룸 / 리버브', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.reverb == null ? 0.3 : s.reverb, style: 'width:100%', oninput: e => GH.state.set({ reverb: Number(e.target.value) }) })));
-    panel.appendChild(h('div', { class: 'field' }, h('button', { class: 'btn small', type: 'button', onclick: () => { const A = GH.audio; if (!A.context()) return; const t = A.now() + 0.05; [48, 52, 55, 60].forEach((m, i) => A.pluck(m, t + i * 0.03, 1.8, { gain: 0.9 })); } }, '▶ 톤 미리 듣기')));
-    panel.appendChild(h('h3', { class: 'settings-group' }, '표기'));
-    panel.appendChild(field('임시표 표기', select({ options: [{ value: 'auto', label: '자동 (키에 따라)' }, { value: 'sharp', label: '샵 ♯ 우선' }, { value: 'flat', label: '플랫 ♭ 우선' }], value: s.accidentals, onChange: v => GH.state.set({ accidentals: v }) })));
-    panel.appendChild(field('지판 라벨', select({ options: [{ value: 'degree', label: '도수 (1, b3, 5 …)' }, { value: 'name', label: '음이름 (C, Eb, G …)' }], value: s.labelMode, onChange: v => GH.state.set({ labelMode: v }) })));
-    panel.appendChild(field('코드 심볼 스타일', select({ options: [{ value: 'standard', label: '표준 (Cmaj7, Dm7, Bm7b5)' }, { value: 'jazz', label: '재즈 약식 (C△7, D-7, Bø7)' }], value: s.symbolStyle, onChange: v => GH.state.set({ symbolStyle: v }) })));
-    panel.appendChild(h('h3', { class: 'settings-group' }, '기타'));
-    panel.appendChild(field('튜닝 (스케일 지판에 적용·코드 폼은 스탠다드 기준)', select({ options: Object.entries(GH.state.TUNINGS).map(([k, t]) => ({ value: k, label: t.label })), value: s.tuning, onChange: v => GH.state.set({ tuning: v }) })));
+    panel.appendChild(field('울림 (리버브)', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.reverb == null ? 0.3 : s.reverb, style: 'width:100%', oninput: e => GH.state.set({ reverb: Number(e.target.value) }) })));
+    panel.appendChild(h('div', { class: 'field' }, h('button', { class: 'btn small', type: 'button', onclick: () => { const A = GH.audio; if (!A.context()) return; const t = A.now() + 0.05; [48, 52, 55, 60].forEach((m, i) => A.pluck(m, t + i * 0.03, 1.8, { gain: 0.9 })); } }, '▶ 소리 들어 보기')));
+    panel = all.sign;
+    panel.appendChild(field('♯ 과 ♭ 가운데 무엇으로 적을까요', select({ options: [{ value: 'auto', label: '자동 (키에 따라)' }, { value: 'sharp', label: '샵 ♯ 우선' }, { value: 'flat', label: '플랫 ♭ 우선' }], value: s.accidentals, onChange: v => GH.state.set({ accidentals: v }) })));
+    panel.appendChild(field('지판의 점 안에 적을 것', select({ options: [{ value: 'degree', label: '몇 번째 음인지 (1, b3, 5 …)' }, { value: 'name', label: '음이름 (C, Eb, G …)' }], value: s.labelMode, onChange: v => GH.state.set({ labelMode: v }) })));
+    panel.appendChild(field('코드 이름 적는 법', select({ options: [{ value: 'standard', label: '표준 (Cmaj7, Dm7, Bm7b5)' }, { value: 'jazz', label: '재즈 약식 (C△7, D-7, Bø7)' }], value: s.symbolStyle, onChange: v => GH.state.set({ symbolStyle: v }) })));
+    panel = all.guitar;
+    panel.appendChild(field('튜닝 (스케일 지판에만 적용 · 코드 폼은 스탠다드)', select({ options: Object.entries(GH.state.TUNINGS).map(([k, t]) => ({ value: k, label: t.label })), value: s.tuning, onChange: v => GH.state.set({ tuning: v }) })));
     panel.appendChild(field('카포 (지판 표시, 0은 없음)', GH.ui.numberInput({ value: Number(s.capo) || 0, min: 0, max: 12, suffix: '프렛', label: '카포 위치 (프렛)', onChange: v => GH.state.set({ capo: v }) })));
     const lefty = h('input', { type: 'checkbox', checked: s.lefty, onchange: e => GH.state.set({ lefty: e.target.checked }) });
-    panel.appendChild(h('div', { class: 'field' }, h('label', null, '왼손잡이'), h('label', { style: 'display:flex;gap:8px;align-items:center;color:var(--fg)' }, lefty, '지판과 코드 다이어그램을 좌우 반전')));
-    panel.appendChild(h('h3', { class: 'settings-group' }, '화면'));
-    panel.appendChild(field('테마', select({ options: [{ value: 'auto', label: '크림 페이퍼 (기본)' }, { value: 'light', label: '크림 페이퍼' }, { value: 'dark', label: '다크' }], value: s.theme, onChange: v => GH.state.set({ theme: v }) })));
-    panel.appendChild(h('h3', { class: 'settings-group' }, '도움'));
+    panel.appendChild(h('div', { class: 'field' }, h('label', { class: 'set-check' }, lefty, '왼손잡이 (지판과 코드 그림을 좌우로 뒤집기)')));
+    panel = all.view;
     panel.appendChild(h('div', { class: 'field' }, h('label', null, '이상한 점이 있나요?'), h('div', null, h('button', { class: 'btn small', type: 'button', onclick: () => { closeSettings(); location.hash = '#/bug'; } }, GH.icon('bug'), '버그 제보하기'))));
-    panel.appendChild(h('div', { class: 'field' }, h('button', { class: 'btn small', onclick: () => { GH.state.reset(); renderSettings(); } }, '기본값으로 초기화')));
+    panel.appendChild(h('div', { class: 'field' }, h('button', { class: 'btn small', onclick: () => { GH.state.reset(); renderSettings(); } }, '설정을 모두 처음으로')));
     panel.appendChild(h('p', { class: 'muted', style: 'font-size:.8rem' }, '설정은 이 브라우저에 저장됩니다.'));
+    const box = root.querySelector('.set-body'); clear(box); box.appendChild(all[setTab]); setPager.start(0);
   }
   function openSettings() {
     settingsReturnFocus = document.activeElement;
     if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-    renderSettings();
     const panel = document.getElementById('settings-panel'); const bd = document.getElementById('settings-backdrop');
-    panel.hidden = false; bd.hidden = false;
+    panel.hidden = false; bd.hidden = false; renderSettings();
     document.body.classList.add('panel-open');
     document.getElementById('settings-btn').setAttribute('aria-expanded', 'true');
     void panel.offsetWidth; /* 리플로우 후 클래스를 붙여야 트랜지션이 재생된다 */
@@ -435,7 +464,6 @@
       /* 완전히 벗어나면 되돌린다. 위로 벗어났으면 다음에는 위에서 내려오도록 */
       hideIO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting && en.target.classList.contains('in')) { en.target.classList.toggle('from-top', en.boundingClientRect.bottom <= 0); en.target.classList.remove('in'); } }), { threshold: 0 });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
     const menuBtn = document.getElementById('menu-btn');
     if (menuBtn) menuBtn.addEventListener('click', () => { if (menuOpen) closeMenu(); else openMenu(); });
     const menuPanel = document.getElementById('menu-panel');
@@ -455,7 +483,28 @@
     renderKeySelect();
     GH.events.on('settings', () => { renderKeySelect(); GH.router.rerender(); });
     GH.events.on('route', renderNav);
-    GH.events.on('route', r => { if (GH.guide) GH.guide.decorate(r); if (GH.coach) GH.coach.onRoute(r); motionScan(r); });
+    /* 한 화면씩 넘기기: 몇 번째 화면을 보고 있었는지는 브라우저 기록에 함께 남겨, 뒤로 오면 그 자리로 */
+    const P = GH.pager.main = GH.pager.create(document.getElementById('app'), document.getElementById('pager'), {
+      fixedBar: true,
+      onBar: on => document.body.classList.toggle('has-pager', on),
+      onTurn: () => { if (GH.coach) GH.coach.onTurn(); },
+      onPage: at => { try { if (!history.state || history.state.pg !== at) history.replaceState(Object.assign({}, history.state, { pg: at }), ''); } catch (e) { /* ignore */ } }
+    });
+    GH.events.on('route', r => {
+      if (GH.guide) GH.guide.decorate(r);
+      /* 시작 · 템포 막대([data-pin])는 어느 화면으로 넘겨도 보이게 아래에 붙여 둔다 */
+      const pin = document.getElementById('pg-pin'), play = document.querySelector('#app [data-pin]'); clear(pin); if (play) pin.appendChild(play); pin.hidden = !play;
+      let pg = 0; try { pg = (history.state && history.state.pg) || 0; } catch (e) { /* ignore */ }
+      P.start(r.samePage ? P.page() : pg);
+      if (!r.samePage && !pg && r.query && r.query.tab) toTab();
+      if (GH.coach) GH.coach.onRoute(r);
+      motionScan(r);
+    });
+    /* 탭을 누르거나 탭 주소로 바로 오면 그 내용이 보이는 화면으로 (폰에서는 탭 막대만 보이고 내용은 다음 화면에 있을 수 있다) */
+    function toTab() { const bar = document.querySelector('#app .tabs'), body = bar && bar.nextElementSibling; if (body && !P.shows(body)) P.show(body); }
+    document.getElementById('app').addEventListener('click', e => { if (e.target.closest('.tabs button')) requestAnimationFrame(() => requestAnimationFrame(toTab)); });
+    /* 막대를 끌고 나면 화살표 키가 다시 화면을 넘기게 */
+    document.addEventListener('pointerup', e => { if (e.target.matches && e.target.matches('input[type=range]')) e.target.blur(); });
     GH.events.on('vexflow', () => { const r = GH.router.current(); if (r && r.page && r.page.staff) GH.router.rerender(); });
     const fl = document.getElementById('footer-links');
     SECTIONS.forEach(x => fl.appendChild(h('a', { href: '#' + x.path }, x.label)));
@@ -474,6 +523,9 @@
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
       }
+      /* 화살표 · PageUp/PageDown 으로 화면 넘기기 (글 쓰는 칸 · 막대에서는 그대로) */
+      const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (step && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !menuOpen && settingsPanel.hidden && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag || '') && !document.querySelector('.onboard')) { e.preventDefault(); P.move(step); }
       if (e.key === '/' && settingsPanel.hidden && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !document.activeElement.isContentEditable) { e.preventDefault(); document.getElementById('search-input').focus(); }
     });
     GH.router.render();

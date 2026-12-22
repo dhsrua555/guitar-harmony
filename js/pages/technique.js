@@ -145,12 +145,14 @@
     return buildFretted(ex, o);
   }
   const totalBeats = B => Math.round((B.seq.length ? B.seq[B.seq.length - 1].at + B.seq[B.seq.length - 1].d : 0) * 1000) / 1000;
+  /* 드럼 그루브에서 들려줄 파트: 하나씩 얹어 배우고, 마지막에는 끄고 혼자 친다 */
+  const PARTS = { all: { has: () => true }, hat: { has: k => !/^(snare|rim|tom|kick)/.test(k) }, hatsnare: { has: k => k !== 'kick' }, none: { has: () => false } };
   function soundFor(ex, B, o) {
     const A = GH.audio;
     if (B.kind === 'fretted' && ex.inst === 'bass') return (ev, t, dur) => A.bass(ev.midi, t, ev.x ? 0.06 : dur * 0.92, { gain: ev.x ? 0.35 : ev.pk === 'P' ? 1.1 : 1 });
     if (B.kind === 'fretted') { const pre = guitarPreset(); return (ev, t, dur) => A.pluck(ev.midi, t, ev.x ? 0.05 : dur * 0.95, { gain: ev.t ? 0.6 : 0.85, preset: pre }); }
     if (B.kind === 'keys') return (ev, t, dur, pass, beat) => ev.notes.forEach(n => n.m.forEach(m => A.pluck(m, t, n.d * beat * 0.96, { preset: 'piano', gain: n.hand === 'l' ? 0.62 : 0.78 })));
-    if (B.kind === 'drums') return (ev, t) => ev.hits.forEach(x => A.drum(x.k, t, x.v != null ? 0.15 + x.v * 0.9 : x.ghost ? 0.22 : x.acc ? 1.05 : 0.72));
+    if (B.kind === 'drums') return (ev, t) => ev.hits.filter(x => ex.handsOnly || PARTS[play.parts].has(x.k)).forEach(x => A.drum(x.k, t, x.v != null ? 0.15 + x.v * 0.9 : x.ghost ? 0.22 : x.acc ? 1.05 : 0.72));
     return (ev, t, dur, pass, beat) => {
       const tr = B.trs[pass % B.trs.length];
       if (ev.i === 0) { const r = B.T + tr - 12; [r, r + 4, r + 7].forEach(m => A.pluck(m, t, Math.min(2, totalBeats(B)) * beat, { preset: 'piano', gain: 0.4 })); }
@@ -166,13 +168,14 @@
     let list = [];
     if (B.kind === 'fretted') list = B.notes.filter(n => n.ch).map(n => ({ at: n.at, sym: n.ch }));
     else if (B.kind === 'keys') list = B.seq.filter(s => s.ch).map(s => ({ at: s.at, sym: s.ch }));
+    else if (B.kind === 'drums') return B.seq.map(s => { const q = Math.round((s.at % 1) * 12); return { at: s.at, sym: q === 0 ? ['하나', '둘', '셋', '넷'][Math.floor(s.at + 1e-6) % 4] : ({ 3: '이', 6: '앤', 9: '어', 4: '트리', 8: '플렛' })[q] || '·' }; });
     else if (B.kind === 'vocal') { const L = vocalLabels(B, o, tr || 0); list = B.seq.map((n, i) => ({ at: n.at, sym: L[i] && L[i].chord })).filter(x => x.sym); }
     return list.filter((x, i) => i === 0 || x.sym !== list[i - 1].sym).map(x => ({ at: x.at, sym: N.pretty(x.sym) }));
   }
   /* "지금 코드 → 다음" 표시 (연습 중 onNote 시각으로 옮겨 간다) */
-  function chordNow(track) {
+  function chordNow(track, name) {
     const cur = h('b', { class: 'tech-chord-cur' }), nxt = h('span', { class: 'tech-chord-next' });
-    const el = h('div', { class: 'tech-chordnow', hidden: !track.length, 'aria-live': 'polite' }, h('span', { class: 'tech-chord-lab' }, '지금 코드'), cur, nxt);
+    const el = h('div', { class: 'tech-chordnow', hidden: !track.length, 'aria-live': 'polite' }, h('span', { class: 'tech-chord-lab' }, name || '지금 코드'), cur, nxt);
     let T = track, shown = -1;
     const paint = i => { shown = i; const c = T[i] || T[0]; cur.textContent = c ? c.sym : ''; const n = T.length > 1 ? T[(i + 1) % T.length] : null; nxt.textContent = n ? '다음 ' + n.sym : ''; };
     paint(0);
@@ -186,7 +189,7 @@
     if (B.kind === 'fretted') return GH.render.sheet({ kind: 'line', clef: ex.inst === 'bass' ? 'bass' : 'treble', written: 12, width, pref, events: B.notes.map(n => ({ at: n.at, d: n.d, m: [n.midi], x: n.x, fg: n.fg > 0 || typeof n.fg === 'string' ? String(n.fg) : '' })), chords });
     if (B.kind === 'keys') {
       /* 운지 숫자는 바뀔 때만 (한 마디 안에서 같은 코드를 같은 손가락으로 되풀이하면 첫 번째에만) */
-      const evs = list => { let prev = null; return list.map(n => { const fg = (n.fg || []).join(''), k = Math.floor(n.at / 4 + 1e-6) + '|' + (n.m || []).join(',') + '|' + fg; const e = { at: n.at, d: n.d, m: n.m, fg: k === prev ? '' : fg }; if ((n.m || []).length) prev = k; return e; }); };
+      const evs = list => { let prev = null; return list.map(n => { const fg = (n.fg || []).join(''), k = Math.floor(n.at / 4 + 1e-6) + '|' + (n.m || []).join(',') + '|' + fg; const e = { at: n.at, d: n.d, m: n.m, fg: k === prev ? '' : (n.fg || []).join('·') }; if ((n.m || []).length) prev = k; return e; }); };
       return GH.render.sheet({ kind: 'grand', width, pref, rh: evs(B.rh), lh: evs(B.lh), chords });
     }
     if (B.kind === 'drums') return GH.render.sheet({ kind: 'drum', width, slots: B.seq, handsOnly: !!ex.handsOnly });
@@ -198,49 +201,36 @@
       return { at: n.at, d: n.d, m: g ? [n.midi + tr, n.gmidi + tr] : [n.midi + tr], names: g ? [L[i].name, L[i].gname] : [L[i].name], soft: g ? [n.gmidi + tr] : null, lyric: L[i].syl, stacc: n.stacc };
     }), chords });
   }
-  /* 기타 · 베이스 TAB: 화면 너비에 맞춰 1~4마디씩 끊는다 */
-  function tabRows(notes, rh, width, NS) {
-    const ppb = PPB[RH[rh].n];
-    const perRow = clamp(Math.floor((width || 700) / (4 * ppb * 0.9)), 1, 4);
-    const rows = []; let cur = null;
-    notes.forEach((ev, i) => {
-      const row = Math.floor(Math.floor(ev.at / 4 + 1e-6) / perRow);
-      if (!cur || cur.row !== row) { cur = { row, start: i, notes: [] }; rows.push(cur); }
-      cur.notes.push(ev);
-    });
-    const fullW = 34 + perRow * 4 * ppb + 24;
-    const wrap = h('div', { class: 'tech-tab' });
-    rows.forEach(r => {
-      r.tab = GH.render.tab({ notes: r.notes }, { ppb, barStart: r.row * perRow, strings: NS });
-      const W = r.tab.el.viewBox.baseVal.width;
-      r.tab.el.style.minWidth = '0'; r.tab.el.style.width = Math.min(100, W / fullW * 100).toFixed(2) + '%';
-      r.el = h('div', { class: 'tech-tab-row' }, r.tab.el); wrap.appendChild(r.el);
-    });
-    return { el: wrap, highlight(i) { rows.forEach(r => r.tab.highlight(i >= r.start && i < r.start + r.notes.length ? i - r.start : -1)); } };
-  }
   /* ---- 악기 그림 ---- */
-  function viewFor(ex, B) {
+  function viewFor(ex, B, o) {
     if (B.kind === 'fretted') {
       const seen = new Set();
       const fbNotes = B.notes.filter(n => !n.x).filter(n => { const k = n.s + ':' + n.f; if (seen.has(k)) return false; seen.add(k); return true; })
         .map(n => n.label && !/[↑↓]/.test(n.label) ? { s: n.s, f: n.f, label: n.label, cls: N.ivClass(n.label) } : { s: n.s, f: n.f, label: n.fg > 0 ? n.fg : '0', cls: 'iv-s' });
       const fr = B.notes.map(n => n.f); const lo = Math.min(...fr), hi = Math.max(...fr); const from = lo <= 1 ? 0 : lo - 1;
       const fb = GH.render.fretboard({ notes: fbNotes, tuning: B.tun, capo: 0, from, to: Math.min(22, Math.max(hi + 1, from + 5)), labelMode: 'degree', pref: 'sharp', sound: ex.inst === 'bass' ? m => GH.audio.bass(m, GH.audio.now(), 1.2, {}) : null });
-      return { el: fb.el, highlight: ev => fb.highlightMany(ev ? [[ev.s, ev.f]] : []), note: ex.opts.key ? '색은 도수(빨강이 루트), 점 안의 글자도 도수예요.' : '점 안의 숫자가 왼손 손가락 번호예요.' };
+      return { el: fb.el, highlight: ev => fb.highlightMany(ev ? [[ev.s, ev.f]] : []), note: (ex.opts.key ? '점 안의 글자는 루트에서 몇 번째 음인지(도수)이고, 빨강이 루트예요. 손가락 번호는 위 TAB의 빨간 숫자를 보세요.' : '점 안의 숫자가 왼손 손가락 번호예요.') + ' 맨 위 줄이 가장 얇은 1번 줄: 악기를 무릎에 눕혀 내려다본 모양이에요.' };
     }
     if (B.kind === 'keys') {
       const all = B.rh.concat(B.lh); const ms = [].concat(...all.map(n => n.m));
       const lo = Math.min(...ms), hi = Math.max(...ms);
       const from = lo - N.mod(lo, 12), to = hi + (11 - N.mod(hi, 12));
-      const onMidi = {};
-      B.lh.forEach(n => n.m.forEach((m, i) => { if (!onMidi[m]) onMidi[m] = { label: n.fg ? n.fg[i] : '', cls: 'hand-l' }; }));
-      B.rh.forEach(n => n.m.forEach((m, i) => { if (!onMidi[m] || onMidi[m].cls === 'hand-l') onMidi[m] = { label: n.fg ? n.fg[i] : '', cls: 'hand-r' }; }));
-      const el = GH.render.piano({ from, to, onMidi, preset: 'piano' });
-      return { el: h('div', { class: 'tech-piano' }, el), highlight: ev => el.highlightMany(ev ? [].concat(...ev.notes.map(n => n.m)) : []), note: '노란 건반은 오른손, 파란 건반은 왼손. 숫자는 처음 누를 때의 손가락 번호예요.' };
+      /* 코드가 여러 개면 지금 코드의 건반만 칠한다 */
+      const T = chordTrack(ex, B, o || {}, 0), box = h('div', { class: 'tech-piano' }); let seg = -1, el = null;
+      const segOf = at => { let i = 0; T.forEach((c, k) => { if (c.at <= at + 1e-6) i = k; }); return i; };
+      const paint = k => {
+        if (k === seg) return; seg = k; const onMidi = {};
+        const inSeg = n => T.length < 2 || segOf(n.at) === k;
+        B.lh.filter(inSeg).forEach(n => n.m.forEach((m, i) => { if (!onMidi[m]) onMidi[m] = { label: n.fg ? n.fg[i] : '', cls: 'hand-l' }; }));
+        B.rh.filter(inSeg).forEach(n => n.m.forEach((m, i) => { if (!onMidi[m] || onMidi[m].cls === 'hand-l') onMidi[m] = { label: n.fg ? n.fg[i] : '', cls: 'hand-r' }; }));
+        el = GH.render.piano({ from, to, onMidi, preset: 'piano' }); GH.ui.clear(box); box.appendChild(el);
+      };
+      paint(0);
+      return { el: box, highlight: ev => { if (ev) paint(segOf(ev.at)); el.highlightMany(ev ? [].concat(...ev.notes.map(n => n.m)) : []); }, note: '노란 건반은 오른손, 파란 건반은 왼손. 숫자는 손가락 번호예요 (1 엄지 … 5 새끼).' + (T.length > 1 ? ' 지금 칠 코드(' + T[0].sym + '부터)의 건반만 칠해 두었고, 재생하면 코드가 바뀔 때 같이 바뀌어요.' : '') };
     }
     if (B.kind === 'drums') {
       const kit = GH.render.drumkit(ex.handsOnly ? { only: ['snare'] } : {});
-      return { el: h('div', { class: 'tech-kit' + (ex.handsOnly ? ' pad' : '') }, kit.el), highlight: ev => kit.highlight(ev ? ev.hits.map(x => ({ k: x.k, st: ev.st })) : []), note: ex.handsOnly ? '손만 쓰는 연습이라 스네어(연습 패드)만 써요. 칠 때마다 R · L 이 떠요. 그림을 누르면 소리가 나요.' : '치는 곳이 빛나고 스티킹(R 오른손 · L 왼손 · K 킥)이 떠요. 그림을 누르면 그 소리가 나요.' };
+      return { el: h('div', { class: 'tech-kit' + (ex.handsOnly ? ' pad' : '') }, kit.el), highlight: ev => kit.highlight(ev ? ev.hits.filter(x => ex.handsOnly || play.parts === 'none' || PARTS[play.parts].has(x.k)).map(x => ({ k: x.k, st: ev.st })) : []), note: ex.handsOnly ? '손만 쓰는 연습이라 스네어(연습 패드)만 써요. 칠 때마다 R · L 이 떠요. 그림을 누르면 소리가 나요.' : '치는 곳이 빛나요.' + (B.seq.some(s => s.st) ? ' 글자는 R 오른손 · L 왼손 · K 킥(발)이에요.' : '') + ' 그림을 누르면 그 소리가 나요.' };
     }
     return null;
   }
@@ -283,7 +273,7 @@
     render(el) {
       const sel = GH.guide && GH.guide.sessions ? GH.guide.sessions() : [];
       el.appendChild(h('h1', null, '세션별 기본기 연습'));
-      el.appendChild(h('p', { class: 'muted' }, '가장 기초부터 응용까지, 악보와 악기 그림을 보며 메트로놈에 맞춰 따라 해요. 스피드 트레이너로 템포를 조금씩 올려요. 마지막으로 쓴 템포는 기억해 두었다가 다음에 이어서 시작해요.'));
+      el.appendChild(h('p', { class: 'muted' }, '가장 기초부터 응용까지, 악보와 악기 그림을 보며 메트로놈에 맞춰 따라 해요. 점점 빠르게를 켜면 템포가 조금씩 올라가요. 마지막으로 쓴 템포는 기억해 두었다가 다음에 이어서 시작해요.'));
       el.appendChild(h('div', { class: 'grid cols-3 tech-insts' }, sessionsOrder().map(s => {
         const n = GH.data.technique.filter(e => e.inst === s.id).length;
         return h('a', { class: 'card link tech-inst', href: '#/technique/' + s.id },
@@ -314,8 +304,8 @@
       el.appendChild(h('div', { class: 'card tech-routine' },
         h('div', { class: 'tech-routine-head' }, h('span', { class: 'eyebrow' }, 'TODAY'), h('h2', null, '오늘의 루틴')),
         rChips, h('p', { class: 'muted' }, R.desc),
-        h('ol', { class: 'tech-steps' }, R.steps.map(([id, min], i) => { const ex = byId(id); return h('li', null, h('a', { href: exHref(ex, { routine: rid, step: i + 1 }) }, h('span', { class: 'tech-step-title' }, ex.ko), h('span', { class: 'tech-step-meta' }, min + '분'))); })),
-        h('a', { class: 'btn primary', href: exHref(byId(R.steps[0][0]), { routine: rid, step: 1 }) }, GH.icon('play'), '루틴 시작')));
+        h('a', { class: 'btn primary', href: exHref(byId(R.steps[0][0]), { routine: rid, step: 1 }) }, GH.icon('play'), '루틴 시작'),
+        h('ol', { class: 'tech-steps' }, R.steps.map(([id, min], i) => { const ex = byId(id); return h('li', null, h('a', { href: exHref(ex, { routine: rid, step: i + 1 }) }, h('span', { class: 'tech-step-title' }, ex.ko), h('span', { class: 'tech-step-meta' }, min + '분'))); }))));
       el.appendChild(h('div', { class: 'callout tech-rules' }, h('b', null, '다치지 않고 늘리려면'), h('ul', null, RULES[I.id].map(x => h('li', null, x)))));
       }
       /* 분류별 연습: 접었다 폈다 */
@@ -325,6 +315,7 @@
       const total = GH.data.technique.filter(e => e.inst === I.id && cats.some(c => c.id === e.cat)).length;
       el.appendChild(h('div', { class: 'tech-cats-bar' }, h('h2', null, '연습 목록 ', h('span', { class: 'muted' }, total + '가지')),
         h('div', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = true; }); remember(); } }, '모두 펼치기'), h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = false; }); remember(); } }, '모두 접기'))));
+      el.appendChild(h('p', { class: 'muted small' }, '이름 옆의 p · mp · mf · f · ff 는 난이도예요. p(입문)가 가장 쉽고 ff(고급)가 가장 어려워요.'));
       cats.forEach(c => {
         const list = GH.data.technique.filter(e => e.cat === c.id).sort((a, b) => a.level - b.level);
         const lv = list.map(e => e.level); const range = GH.ui.LEVELS[Math.min(...lv)].dyn + (Math.max(...lv) !== Math.min(...lv) ? ' ~ ' + GH.ui.LEVELS[Math.max(...lv)].dyn : '');
@@ -347,7 +338,7 @@
   GH.pages['/drums/chops'] = { title: '찹 · 컴비네이션', render(el, p) { GH.pages['/technique/:inst'].render(el, { inst: 'drums', query: p.query || {}, only: ['d-chop', 'd-combo'], title: '찹 · 컴비네이션', desc: '빠른 손 패턴(찹)과 손 · 킥을 한 줄로 잇는 조합(컴비네이션). 짧은 버스트와 3 · 4 · 6음 조합에서 시작해 탐을 도는 필까지.' }); } };
 
   /* ============ 연습 화면 ============ */
-  const play = { metronome: true, loop: true, countIn: true, trainer: false, every: 2, step: 4, view: 'both' };
+  const play = { metronome: true, loop: true, countIn: true, trainer: false, every: 2, step: 4, view: innerWidth <= 760 || innerHeight <= 820 ? 'tab' : 'both', parts: 'all' };   /* 작은 화면은 TAB 만 (고르면 오선도) */
   const tempos = GH.store.get(TEMPO_KEY, {});                         /* 연습 id → { bpm, rh, max } (마지막으로 쓴 템포에서 다시 시작) */
   GH.pages['/technique/:inst/:id'] = {
     title: '기본기 연습',
@@ -371,6 +362,7 @@
       el.appendChild(h('div', { class: 'row' }, GH.ui.level(ex.level), GH.ui.badge(I.ko + ' · ' + cat.ko, 'accent'), GH.ui.badge(goalLo === goalHi ? goalLo + ' BPM' : '권장 ' + goalLo + ' → ' + goalHi + ' BPM'), rhOptions(ex) ? GH.ui.badge(RH[o.rh].ko) : null));
 
       /* 루틴 막대 */
+      let upNext = null;
       const R = routineOf(qy.routine);
       const si = R ? clamp((parseInt(qy.step, 10) || (R.steps.findIndex(s => s[0] === ex.id) + 1) || 1) - 1, 0, R.steps.length - 1) : -1;
       if (R && R.steps[si][0] === ex.id) {
@@ -378,6 +370,7 @@
         if (timer.key !== key) { stopTimer(); timer.key = key; timer.total = timer.left = min * 60; }
         const nextStep = R.steps[si + 1];
         const nextA = nextStep ? h('a', { class: 'btn small primary', href: exHref(byId(nextStep[0]), { routine: R.id, step: si + 2 }) }, '다음: ' + byId(nextStep[0]).ko + ' →') : h('a', { class: 'btn small primary', href: '#/technique/' + I.id + '?r=' + R.id }, '루틴 끝! 목록으로');
+        upNext = nextA;
         timer.el = h('b', { class: 'tech-timer-left' }); timer.btn = h('button', { class: 'btn small', type: 'button', onclick: toggleTimer });
         timer.onEnd = () => { nextA.classList.add('pulse'); };
         el.appendChild(h('div', { class: 'tech-routine-bar' },
@@ -391,7 +384,7 @@
       const legend = ex.inst === 'guitar' ? '손가락 번호: 1 검지 · 2 중지 · 3 약지 · 4 새끼 · ⊓ 다운 · V 업 피킹'
         : ex.inst === 'bass' ? '왼손 손가락: 1 검지 · 2 중지 · 3 약지 · 4 새끼 · 오른손: i 검지 · m 중지 (슬랩은 T 엄지 · P 팝)'
           : ex.inst === 'keys' ? '손가락 번호: 1 엄지 · 2 검지 · 3 중지 · 4 약지 · 5 새끼'
-            : ex.inst === 'drums' ? '스티킹: R 오른손 · L 왼손 · K 킥 · > 액센트 · ( ) 고스트 노트' : (o.syl === 'solfa' ? '가사 줄은 계이름(이동도: 지금 키의 으뜸음 = 도)이에요.' : o.syl === 'vowel' ? '가사 줄은 부를 모음이에요.' : '가사 줄은 계이름(고정도: 적힌 음 그대로, C = 도)이에요.') + ' 반복할 때마다 반음씩 옮겨 부르고, 악보도 그 키로 바뀌어요.' + (o.start !== 'C' && o.syl !== 'vowel' ? ' 설명에 적힌 도 · 레 · 미는 C 에서 시작할 때의 이름이에요 (1 · 2 · 3번 음).' : '');
+            : ex.inst === 'drums' ? (B.seq.some(s => s.st) ? '글자: R 오른손 · L 왼손 · K 킥(발) · ' : '') + '> 는 세게(액센트) · ( ) 는 아주 작게(고스트 노트)' : (o.syl === 'solfa' ? '가사 줄은 계이름(이동도: 지금 키의 으뜸음 = 도)이에요.' : o.syl === 'vowel' ? '가사 줄은 부를 모음이에요.' : '가사 줄은 계이름(고정도: 적힌 음 그대로, C = 도)이에요.') + ' 반복할 때마다 반음씩 옮겨 부르고, 악보도 그 키로 바뀌어요.' + (o.start !== 'C' && o.syl !== 'vowel' ? ' 설명에 적힌 도 · 레 · 미는 C 에서 시작할 때의 이름이에요 (1 · 2 · 3번 음).' : '');
       el.appendChild(h('div', { class: 'tech-how' }, h('h2', null, '이렇게 해요'), h('ol', null, ex.how.map(x => h('li', null, x))), h('p', { class: 'muted tech-fingers' }, legend)));
 
       /* 연습 설정 */
@@ -424,18 +417,21 @@
       if (setBar.childNodes.length) el.appendChild(setBar);
 
       /* 따라 치기 */
-      const width = Math.min(1100, el.clientWidth || 700);
+      const width = Math.min(1100, GH.ui.pageWidth());
       let sheet = sheetFor(ex, B, width, o), shownTr = 0;
-      const cNow = chordNow(chordTrack(ex, B, o, 0));   /* 지금 코드 → 다음 */
+      const cNow = chordNow(chordTrack(ex, B, o, 0), B.kind === 'drums' ? '세는 말' : null);   /* 지금 코드 → 다음 */
       /* 보컬: 반복마다 키가 바뀌면 악보도 그 키로 다시 적는다 */
       const keyCap = B.kind === 'vocal' ? h('p', { class: 'tech-keycap' }) : null;
       const paintKey = tr => { if (!keyCap) return; keyCap.textContent = '악보 · 가사: ' + N.pretty(B.keyOf(tr)) + ' 메이저' + (tr ? ' (처음 키에서 반음 +' + tr + ')' : ' (처음 키)'); };
       const showKey = tr => { if (B.kind !== 'vocal' || tr === shownTr) return; shownTr = tr; sheet = sheetFor(ex, B, width, o, tr); cNow.set(chordTrack(ex, B, o, tr)); paintNotation(); };
-      const tabR = B.kind === 'fretted' ? tabRows(B.notes, o.rh, width, B.NS) : null;
-      const view = viewFor(ex, B);
+      const tabR = B.kind === 'fretted' ? GH.render.tabLines({ notes: B.notes }, { width, ppb: PPB[RH[o.rh].n], strings: B.NS }) : null;
+      const view = viewFor(ex, B, o);
       const status = h('div', { class: 'tech-status', role: 'status', 'aria-live': 'polite' }, '▶ 시작을 누르면 “하나 둘 셋 넷” 뒤에 시작해요.');
       const keepTempo = () => GH.store.set(TEMPO_KEY, tempos);
-      const tempoIn = GH.ui.rangeNumber({ value: t.bpm, min: 30, max: 240, suffix: 'BPM', label: '템포', onInput: v => { t.bpm = v; keepTempo(); } });
+      const tempoIn = GH.ui.rangeNumber({ value: t.bpm, min: 30, max: 240, suffix: 'BPM', label: '템포', onInput: v => { t.bpm = v; keepTempo(); if (on) status.textContent = v + ' BPM은 다음 반복부터 적용돼요.'; } });
+      let on = false;
+      const startBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => { if (on) GH.player.stop(); else start(); } }, '▶ 시작');
+      const setOn = v => { on = v; startBtn.textContent = v ? '■ 정지' : '▶ 시작'; startBtn.classList.toggle('playing', v); };
       const gap = Math.round((Math.ceil(beats / 4 - 1e-6) * 4 - beats) * 1000) / 1000;
       const keyTxt = tr => N.pretty(B.keyOf(tr)) + ' 메이저' + (tr ? ' (반음 +' + tr + ')' : ' (처음 키)');
       const start = () => {
@@ -443,16 +439,20 @@
           tempo: t.bpm, loop: play.loop || play.trainer || (B.kind === 'vocal' && B.trs.length > 1), loopGap: gap, metronome: play.metronome, countIn: play.countIn ? 4 : 0,
           sound: soundFor(ex, B, o),
           onCount: k => { status.textContent = ['하나', '둘', '셋', '넷'][k] || ''; status.classList.add('count'); },
-          onPass: (n, tp) => { showKey(B.kind === 'vocal' ? B.trs[n % B.trs.length] : 0); status.classList.remove('count'); status.textContent = '지금 ' + tp + ' BPM · ' + (n + 1) + '번째' + (B.kind === 'vocal' ? ' · ' + keyTxt(B.trs[n % B.trs.length]) : '') + (play.trainer ? ' · 스피드 트레이너 ' + t.max + ' BPM까지' : ''); tempoIn.setValue(tp); },
+          onPass: (n, tp) => { showKey(B.kind === 'vocal' ? B.trs[n % B.trs.length] : 0); status.classList.remove('count'); status.textContent = '지금 ' + tp + ' BPM · ' + (n + 1) + '번째' + (B.kind === 'vocal' ? ' · ' + keyTxt(B.trs[n % B.trs.length]) : '') + (play.trainer ? ' · 점점 빠르게 ' + t.max + ' BPM까지' : ''); if (play.trainer) tempoIn.setValue(tp); },
           nextTempo: n => { if (play.trainer && n % play.every === 0) t.bpm = Math.min(t.max, t.bpm + play.step); return t.bpm; },
           onNote: (i, ev) => {
-            if (sheet) sheet.highlight(i < 0 || !ev ? null : ev.at);
+            const a = sheet && sheet.highlight(i < 0 || !ev ? null : ev.at), b = tabR && tabR.highlight(i);
             cNow.at(i < 0 || !ev ? null : ev.at);
-            if (tabR) tabR.highlight(i);
+            GH.pager.main.follow(noteBox, tabR && play.view !== 'staff' ? b : a);   /* 악보가 여러 쪽이면 치는 줄로 넘긴다 */
             if (view) view.highlight(i < 0 ? null : ev);
           },
-          onStop: () => { showKey(0); cNow.reset(); status.classList.remove('count'); status.textContent = '멈췄어요. 편하게 됐다면 템포를 조금 올려 보세요.'; keepTempo(); }
+          onStop: () => { setOn(false); showKey(0); cNow.reset(); status.classList.remove('count'); status.textContent = '멈췄어요. 편하게 됐다면 템포를 조금 올려 보세요.'; keepTempo(); }
         });
+        setOn(true);
+        /* 연주할 것이 보이는 화면으로. 드럼 입문 · 기초는 보표보다 킷 그림이 먼저 */
+        const P = GH.pager.main; P.track();
+        if (!P.shows(noteBox) && !(view && P.shows(view.el))) P.show(B.kind === 'drums' && view && ex.level <= 2 ? view.el : noteBox);
       };
       const chk = (label, key, extra) => h('label', { class: 'tech-chk' }, h('input', { type: 'checkbox', checked: play[key], onchange: e => { play[key] = e.target.checked; if (extra) extra(); } }), label);
       const trainerBox = h('div', { class: 'tech-trainer', hidden: !play.trainer },
@@ -469,17 +469,19 @@
       };
       paintNotation();
       el.appendChild(section('따라 하기',
-        h('div', { class: 'toolbar tech-play' }, A.playBtn('▶ 시작', start, 'primary'), A.stopBtn(), h('label', { class: 'tech-tempo' }, '템포', tempoIn)),
-        h('div', { class: 'toolbar tech-play-opts' }, chk('메트로놈', 'metronome'), chk('반복', 'loop'), chk('시작 전 4박 세기', 'countIn'), chk('스피드 트레이너', 'trainer', () => { trainerBox.hidden = !play.trainer; }),
+        h('div', { class: 'toolbar tech-play', 'data-pin': '' }, startBtn, h('label', { class: 'tech-tempo' }, '템포', tempoIn)),
+        B.kind === 'drums' && !ex.handsOnly ? h('div', { class: 'toolbar' }, h('span', { class: 'tech-lab' }, '들려줄 소리'), chips({ options: [['hat', '하이햇만'], ['hatsnare', '하이햇 + 스네어'], ['all', '전부'], ['none', '드럼 끄고 나 혼자']].map(([v, l]) => ({ value: v, label: l })), value: play.parts, onChange: v => { play.parts = v; } })) : null,
+        h('div', { class: 'toolbar tech-play-opts' }, chk('메트로놈', 'metronome'), chk('반복', 'loop'), chk('시작 전 4박 세기', 'countIn'), chk('점점 빠르게', 'trainer', () => { trainerBox.hidden = !play.trainer; }),
           tabR ? h('label', null, '보기', select({ options: [{ value: 'both', label: '오선 + TAB' }, { value: 'staff', label: '오선만' }, { value: 'tab', label: 'TAB만' }], value: play.view, onChange: v => { play.view = v; paintNotation(); } })) : null),
-        trainerBox, status, cNow.el, noteBox,
-        h('p', { class: 'muted tech-note' }, B.kind === 'fretted' ? '오선의 음은 실제 소리보다 한 옥타브 높게 적는 ' + (ex.inst === 'bass' ? '베이스' : '기타') + ' 표기 관례를 따라요. TAB 숫자는 누를 프렛, 위의 작은 글자는 손가락 · 피킹.' + (ex.inst === 'bass' ? ' x 는 데드 노트.' : '') : B.kind === 'drums' ? (ex.handsOnly ? '스네어 한 가지 소리만 적었어요. 음표 아래 글자가 스티킹(R 오른손 · L 왼손), > 는 액센트예요.' : '드럼 보표: 맨 위 x 크래시 · 그 아래 x 하이햇 · 라이드, 가운데 칸 스네어, 아래 킥, 맨 아래 x 는 하이햇 페달.') : B.kind === 'keys' ? '위는 오른손(높은음자리표), 아래는 왼손(낮은음자리표). 음표 위 숫자는 손가락 번호.' : '반복할 때마다 피아노 화음이 새 키를 먼저 알려 주고, 악보와 가사도 그 키로 바뀌어요.' + (o.guide === 'line' ? ' 회색 음표는 피아노가 치는 선율, 검은 음표가 내가 부를 음이에요.' : ''))));
+        trainerBox,
+        h('p', { class: 'muted tech-note' }, B.kind === 'fretted' ? 'TAB 읽는 법: 가로줄이 ' + (ex.inst === 'bass' ? '베이스' : '기타') + ' 줄(맨 위가 가장 얇은 줄), 숫자는 누를 프렛(0은 안 누르고 치기), 위의 작은 글자는 손가락 번호와 오른손이에요.' + (ex.inst === 'bass' ? ' x 는 음 없이 "툭" 소리만 내는 데드 노트.' : '') + (play.view === 'tab' ? '' : ' 오선은 실제 소리보다 한 옥타브 높게 적는 관례를 따라요.') : B.kind === 'drums' ? (ex.handsOnly ? '스네어 한 가지 소리만 적었어요. 음표 아래 글자가 스티킹(R 오른손 · L 왼손), > 는 액센트예요.' : '악보 읽기: 위쪽 x = 하이햇(맨 위 x는 크래시 · 라이드), 가운데 음표 = 스네어, 아래 음표 = 킥(발), 맨 아래 x = 하이햇 페달. 위아래로 겹친 것은 동시에 쳐요.') : B.kind === 'keys' ? '위는 오른손(높은음자리표), 아래는 왼손(낮은음자리표). 음표 위 숫자는 손가락 번호.' + (chordTrack(ex, B, o, 0).some(c => c.sym.includes('/')) ? ' C/E 처럼 / 가 있는 코드는 "C 코드인데 맨 아래 음이 E"라는 뜻이에요.' : '') : '반복할 때마다 피아노 화음이 새 키를 먼저 알려 주고, 악보와 가사도 그 키로 바뀌어요.' + (o.guide === 'line' ? ' 회색 음표는 피아노가 치는 선율, 검은 음표가 내가 부를 음이에요.' : '')),
+        status, cNow.el, noteBox));
       if (view) el.appendChild(section(B.kind === 'keys' ? '건반' : B.kind === 'drums' ? (ex.handsOnly ? '스네어' : '드럼 킷') : '지판', view.el, h('p', { class: 'muted' }, view.note)));
 
       el.appendChild(section('도움말', h('ul', { class: 'tech-tips' }, ex.tips.map(x => h('li', null, x)))));
       const same = GH.data.technique.filter(e => e.cat === ex.cat && e.id !== ex.id);
       const extra = ex.inst === 'guitar' && (ex.cat === 'pent' || ex.id === 'pent-legato') ? [h('a', { href: A.scaleHref('minor_pent', o.key || 'A') }, '스케일 포지션에서 박스 보기')] : [];
-      el.appendChild(section('다음에 해 볼 것', h('div', { class: 'toc' }, same.map(e => h('a', { href: exHref(e) }, e.ko)).concat(extra, [h('a', { href: '#/technique/' + I.id }, I.ko + ' 기본기 목록'), h('a', { href: '#/rhythm' }, '메트로놈 · 리듬 연습')]))));
+      el.appendChild(section('다음에 해 볼 것', upNext ? h('p', null, h('a', { class: 'btn primary', href: upNext.href }, upNext.textContent)) : null, h('div', { class: 'toc' }, same.map(e => h('a', { href: exHref(e) }, e.ko)).concat(extra, [h('a', { href: '#/technique/' + I.id }, I.ko + ' 기본기 목록'), h('a', { href: '#/rhythm' }, '메트로놈 · 리듬 연습')]))));
     }
   };
   GH.technique = { build, options, rhOptions, RH, soundFor, sheetFor, viewFor, vocalLabels, chordTrack, chordNow };

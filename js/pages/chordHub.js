@@ -19,9 +19,6 @@
         h('div', { class: 'row' }, A.chordPills(chord, { name: true }), A.chordPills(chord), A.playBtn('▶ 듣기', () => GH.player.playChord(rep ? rep.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }), 'primary')),
         h('p', null, q.desc),
         kv([['인터벌', q.intervals.map(iv => iv + ' (' + N.intervalKo(iv) + ')').join(', ')], ['텐션', q.tensions.join(', ') || '–'], ['어보이드', q.avoid.join(', ') || '없음'], ['다른 이름', GH.chords.identifyAll(chord.pcs, pref).filter(r => !(r.qId === qId && N.pcOf(r.root) === chord.rootPc)).map(r => r.symbol).join(', ') || '없음']])));
-      /* 시각 */
-      const on = {}; chord.notes.forEach(n => { on[n.pc] = { label: n.iv, cls: n.cls }; });
-      el.appendChild(section('구성음', h('div', { class: 'split' }, h('div', null, GH.render.piano({ from: 48, to: 76, on })), h('div', null, GH.render.fretboard({ pcMap: on, pref, to: 22 }).el)), h('div', { style: 'margin-top:6px' }, A.ivLegend())));
       /* 악기별 (키보드 · 베이스 · 보컬) */
       /* 고른 세션(베이스 · 키보드 · 보컬)이 있으면 그 세션으로 보는 조각도 */
       const sess = GH.guide && GH.guide.sessions ? GH.guide.sessions() : [];
@@ -31,6 +28,9 @@
       const pick = []; const seenType = {};
       vs.forEach(v => { seenType[v.type] = (seenType[v.type] || 0) + 1; if (seenType[v.type] <= 3 && pick.length < 10) pick.push(v); });
       el.appendChild(section('기타 보이싱', h('div', { class: 'grid diagrams' }, pick.map(v => GH.render.chordCard(v, { pref }))), h('div', { class: 'row' }, h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'basic') }, '기본 코드 폼 →'), h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'advanced') }, '재즈·확장 보이싱 →'), h('a', { class: 'btn small', href: '#/guitar/triads?root=' + encodeURIComponent(root) + '&arpQ=' + encodeURIComponent(qId) }, '아르페지오 →'))));
+      /* 시각 */
+      const on = {}; chord.notes.forEach(n => { on[n.pc] = { label: n.iv, cls: n.cls }; });
+      el.appendChild(section('구성음', h('div', { class: 'split' }, h('div', null, GH.render.piano({ from: 48, to: 76, on })), h('div', null, GH.render.fretboard({ pcMap: on, pref, to: 22 }).el)), h('div', { style: 'margin-top:6px' }, A.ivLegend())));
       /* 스케일 */
       const fits = GH.scales.forChord(qId);
       el.appendChild(section('어울리는 스케일', table(['스케일', '특징', '용도', ''], fits.slice(0, 8).map(f => [h('a', { href: A.scaleHref(f.scale.id, root), style: f.primary ? 'font-weight:700' : '' }, N.pretty(root) + ' ' + f.scale.ko), f.scale.characteristic.join(', ') || '–', f.scale.usage, A.playBtn('▶', () => { const base = 48 + chord.rootPc; GH.player.playNotes(f.scale.intervals.map(iv => base + N.ivSemi(iv)).concat([base + 12]), { tempo: 150 }); })]))));

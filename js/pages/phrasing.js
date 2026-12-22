@@ -79,7 +79,7 @@
         grid.appendChild(h('div', { class: 'card technique' },
           h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, String(idx + 1).padStart(2, '0') + ' ' + t.title), A.playBtn('▶ 듣기', () => play(out, demo.chords, i => hl(i)))),
           h('p', null, t.text), seq,
-          h('button', { class: 'btn small', type: 'button', onclick: () => { Object.assign(state, t.cfg); state.prog = 'ii-V-I'; rerender(); setTimeout(() => { const b = document.getElementById('phrase-builder'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } }, '빌더에서 열기 →')));
+          h('button', { class: 'btn small', type: 'button', onclick: () => { Object.assign(state, t.cfg); state.prog = 'ii-V-I'; rerender(); setTimeout(() => { const b = document.getElementById('phrase-builder'); if (b) GH.pager.main.show(b); }, 30); } }, '빌더에서 열기 →')));
       });
       el.appendChild(section('기법 한눈에 보기 (' + N.pretty(key) + ' 키 ii – V – I)', grid));
 
@@ -94,7 +94,7 @@
         h('label', null, '어프로치', select({ options: Object.entries(P.APPROACHES).map(([v, o]) => ({ value: v, label: o.ko })), value: state.approach, onChange: v => { state.approach = v; rerender(); } })),
         h('label', null, '사이 채우기', select({ options: Object.entries(P.FILLERS).map(([v, l]) => ({ value: v, label: l })), value: state.filler, onChange: v => { state.filler = v; rerender(); } })),
         h('label', null, '포지션', select({ options: Object.entries(POSITIONS).map(([v, o]) => ({ value: v, label: o.ko })), value: state.pos, onChange: v => { state.pos = v; rerender(); } }))));
-      const tab = GH.render.tab(out.lick);
+      const tab = GH.render.tabLines(out.lick, { width: GH.ui.pageWidth() });
       const fbNotes = []; const seen = new Set();
       out.frets.forEach((f, i) => { if (!f) return; const k = f.s + ':' + f.f; if (seen.has(k)) return; seen.add(k); const n = out.line[i]; fbNotes.push({ s: f.s, f: f.f, label: n.iv, cls: n.role === 'target' || n.role === 'ct' ? N.ivClass(n.iv) : 'iv-s' }); });
       const used = out.frets.filter(Boolean).map(f => f.f);
@@ -109,8 +109,8 @@
         h('label', null, h('input', { type: 'checkbox', checked: state.backing, onchange: e => { state.backing = e.target.checked; } }), '코드 반주')));
       builder.appendChild(A.chordStrip(ctx.chords, { link: true }));
       builder.appendChild(h('h3', null, 'TAB'));
-      builder.appendChild(h('div', { style: 'overflow-x:auto' }, tab.el));
-      const staff = GH.render.staff(out.lick, { pref, tuning: out.tuning, width: Math.min(1100, el.clientWidth || 1000), style: GH.render.feelMark(state.tempo, state.swing ? 'swing' : 'straight') });
+      builder.appendChild(tab.el);
+      const staff = GH.render.staff(out.lick, { pref, tuning: out.tuning, width: Math.min(1100, GH.ui.pageWidth()), style: GH.render.feelMark(state.tempo, state.swing ? 'swing' : 'straight') });
       if (staff) { builder.appendChild(h('h3', null, '오선')); builder.appendChild(staff); }
       builder.appendChild(h('h3', null, '지판'));
       builder.appendChild(fb.el);

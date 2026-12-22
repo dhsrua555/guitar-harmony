@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};
-  const { h, section, select, chips } = GH.ui; const N = GH.notes;
-  const state = { pos: 0, labelMode: 'iv' };
+  const { h, section, select, chips, tabs } = GH.ui; const N = GH.notes;
+  const state = { pos: 0, labelMode: 'iv', view: 'close', set: '3-2-1' };
   GH.pages['/guitar/triads'] = {
     title: '트라이어드 · 아르페지오',
     staff: true,
@@ -17,7 +17,7 @@
       const pref = A.pref(root);
       el.appendChild(h('h1', null, '트라이어드와 아르페지오'));
       if (GH.instView) el.appendChild(GH.instView.switcher('triads', 'guitar'));
-      el.appendChild(h('p', { class: 'muted' }, '현 세트별 트라이어드 인버전은 네오소울, 컴핑, 코드 멜로디의 필수 어휘입니다. 아르페지오는 코드톤을 한 음씩 연주하는 것으로, 릭과 코드를 잇는 다리가 됩니다.'));
+      el.appendChild(h('p', { class: 'muted' }, '트라이어드는 음 세 개로 된 가장 기본 코드예요. 같은 코드를 줄 세 개씩 묶어 여러 자리에서 잡아 보고, 아르페지오로 한 음씩도 쳐 봅니다.'));
       if (!GH.state.isStandardTuning()) el.appendChild(GH.ui.notice('트라이어드 코드 폼은 스탠다드 튜닝 기준입니다. 아래 아르페지오 지판과 포지션은 현재 튜닝(' + GH.state.TUNINGS[st.tuning].label + ')에 맞춰 표시합니다.'));
       const tb = h('div', { class: 'toolbar' },
         h('label', null, '루트', A.rootSelect(root, v => go({ root: v }))),
@@ -26,14 +26,20 @@
       el.appendChild(tb);
       const chord = GH.chords.buildChord(root, q);
       el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord), A.ivLegend()));
+      /* 한 번에 한 가지만: 붙은 세 줄 · 띄운 줄 · 한 음씩 */
+      const show = name => { state.view = name; GH.router.rerender(); };
+      el.appendChild(tabs([{ id: 'close', label: '붙은 세 줄' }, { id: 'spread', label: '띄운 줄' }, { id: 'arp', label: '한 음씩 (아르페지오)' }], state.view, show));
+      if (state.view === 'close') close(); else if (state.view === 'spread') open(); else arpeggio();
+
+      function close() {
       /* 클로즈 트라이어드 */
       const closed = GH.voicings.generate(root, q, 'triad');
       const bySet = GH.util.groupBy(closed, v => v.strSet);
-      const sec = section('클로즈 트라이어드 (현 세트별 인버전)', h('p', { class: 'muted' }, '인접한 3줄에서 기본형, 1전위, 2전위. 같은 줄 세트 안에서 세 폼을 이어서 치면 지판을 따라 올라가는 연습이 됩니다.'));
-      ['6-5-4', '5-4-3', '4-3-2', '3-2-1'].forEach(set => {
+      const sec = section('클로즈 트라이어드 (현 세트별 인버전)', h('p', { class: 'muted' }, '붙어 있는 줄 세 개로 같은 코드를 잡는 자리들이에요. 가장 낮은 음이 1이면 기본형, 3이면 1전위, 5면 2전위. 왼쪽부터 차례로 치면 지판을 따라 올라갑니다.'),
+        chips({ options: ['3-2-1', '4-3-2', '5-4-3', '6-5-4'].map(v => ({ value: v, label: v + '번 줄' })), value: state.set, onChange: v => { state.set = v; GH.router.rerender(); } }));
+      [state.set].forEach(set => {
         const g = (bySet[set] || []).sort((a, b) => a.baseFret - b.baseFret);
         if (!g.length) return;
-        sec.appendChild(h('h3', null, set + '번줄'));
         const grid = h('div', { class: 'grid diagrams' });
         g.forEach(v => grid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode, pref, sub: GH.voicings.INV_KO[v.invIndex] + ' · ' + v.baseFret + 'fr' })));
         sec.appendChild(grid);
@@ -42,13 +48,17 @@
         })));
       });
       el.appendChild(sec);
+      }
+      function open() {
       /* 스프레드 */
       const spread = GH.voicings.generate(root, q, 'spread');
-      const sp = section('스프레드 (오픈) 트라이어드', h('p', { class: 'muted' }, '가운데 음을 옥타브 내려 넓게 펼친 트라이어드. 줄을 하나 건너뛰어 잡으며, 에릭 존슨과 네오소울 스타일의 맑은 소리가 납니다.'));
+      const sp = section('스프레드 (오픈) 트라이어드', h('p', { class: 'muted' }, '가운데 음을 한 옥타브 옮겨 넓게 펼친 모양이에요. 줄을 하나 건너뛰어 잡고, 소리가 맑게 벌어집니다. 붙은 세 줄이 익숙해진 뒤에 해 보세요.'));
       const sgrid = h('div', { class: 'grid diagrams' });
-      spread.sort((a, b) => a.baseFret - b.baseFret).slice(0, 18).forEach(v => sgrid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode, pref, sub: v.strSet + '줄 · ' + GH.voicings.INV_KO[v.invIndex] })));
+      spread.sort((a, b) => a.baseFret - b.baseFret).slice(0, 12).forEach(v => sgrid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode, pref, sub: v.strSet + '줄 · ' + GH.voicings.INV_KO[v.invIndex] })));
       sp.appendChild(sgrid);
       el.appendChild(sp);
+      }
+      function arpeggio() {
       /* 아르페지오 */
       const arp = GH.chords.buildChord(root, arpQ);
       const pcMap = {}; arp.notes.forEach(n => { pcMap[n.pc] = { label: n.iv, cls: n.cls }; });
@@ -74,6 +84,7 @@
         posChips, fb.el, h('div', { style: 'margin-top:6px' }, A.ivLegend()));
       el.appendChild(arpSec);
       el.appendChild(GH.ui.callout('연습 아이디어: ii-V-I 진행에서 각 코드의 아르페지오를 한 포지션 안에서만 연주해 보세요. 코드가 바뀔 때 가장 가까운 코드톤으로 이동하는 습관이 보이스 리딩 감각을 만듭니다.'));
+      }
     }
   };
 })();

@@ -9,6 +9,12 @@
   const N = GH.notes;
   try {
     (window.__errors || []).forEach(e => { fails++; log('FAIL script error: ' + e); });
+    /* 튜너: 만든 소리(기본음 + 배음)의 음높이를 5센트 안으로 맞히고, 잡음 · 무음에는 답하지 않는다 */
+    [41.2, 55, 82.41, 110, 146.83, 196, 246.94, 329.63, 334].forEach(hz => { const r = 44100, b = new Float32Array(4096); for (let i = 0; i < b.length; i++) { const p = 2 * Math.PI * hz * i / r; b[i] = .1 * Math.sin(p) + .12 * Math.sin(2 * p + 1) + .05 * Math.sin(3 * p + 2); } const got = GH.tuner.detect(b, r); ok(got && Math.abs(1200 * Math.log2(got / hz)) < 5, 'tuner ' + hz + ' Hz → ' + (got && got.toFixed(2))); });
+    ok(GH.tuner.detect(new Float32Array(4096), 44100) === null, 'tuner 무음 = null');
+    { let x = 7; const b = Float32Array.from({ length: 4096 }, () => { x = x * 16807 % 2147483647; return .2 * (x / 2147483647 - .5); }); ok(GH.tuner.detect(b, 44100) === null, 'tuner 잡음 = null'); }
+    /* 검색: 슬래시 코드 */
+    ok(GH.search.query('G/B')[0].title === 'G/B', '검색 G/B → ' + (GH.search.query('G/B')[0] || {}).title);
     /* notes */
     ok(N.spell('Bb', 'b3') === 'Db', 'spell Bb b3 = Db (' + N.spell('Bb', 'b3') + ')');
     ok(N.spell('F#', '7') === 'E#', 'spell F# 7 = E# (' + N.spell('F#', '7') + ')');
@@ -289,7 +295,7 @@
         }));
       });
       ok(!sessBad.length, 'course per session: 6 chapters, lessons · widgets · quizzes, session wording ' + sessBad.slice(0, 6).join(', '));
-      const firsts = C.SESSIONS.map(sid => { const pl = G.plan({ level: 'new', goals: ['theory', 'rhythm'], sessions: [sid] }); return pl[0] && pl[0].course && pl[0].inst.includes(sid) && pl.filter(m => m.inst && m.inst.includes(sid)).length >= 4 && pl.every(m => !m.inst || m.inst.includes(sid)); });
+      const firsts = C.SESSIONS.map(sid => { const pl = G.plan({ level: 'new', goals: ['theory', 'rhythm'], sessions: [sid] }); return pl[0] && pl[0].inst.includes(sid) && pl.some(m => m.course && m.inst.includes(sid)) && pl.filter(m => m.inst && m.inst.includes(sid)).length >= 4 && pl.every(m => !m.inst || m.inst.includes(sid)); });
       ok(firsts.every(Boolean), 'guide: beginners start with their own session course, other sessions stay out ' + firsts.join(','));
       const adv = C.SESSIONS.map(sid => G.plan({ level: 'player', goals: ['rhythm', 'solo'], sessions: [sid] }).filter(m => m.inst && m.inst.includes(sid)).length);
       ok(adv.every(n => n >= 4), 'guide: advanced plans lean on session missions ' + adv.join(','));

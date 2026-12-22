@@ -23,6 +23,7 @@
     labelMode: 'degree', // degree | name
     symbolStyle: 'standard', // standard | jazz
     theme: 'auto',       // auto | light | dark
+    bigText: false,      // 글자 크게
     volume: 0.8,
     instrument: 'auto',  // auto (고른 세션에 맞춤: 기타 · 베이스는 그 악기, 나머지는 피아노) | guitar | piano | bass
     guitarTone: 'steel', // 기타 소리를 낼 때의 음색: steel | nylon | electric
@@ -43,6 +44,7 @@
   function applyTheme() {
     const t = settings.theme;
     document.documentElement.setAttribute('data-theme', t === 'auto' ? '' : t);
+    document.documentElement.classList.toggle('big-text', !!settings.bigText);
   }
   const state = {
     TUNINGS,

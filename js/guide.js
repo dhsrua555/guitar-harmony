@@ -17,29 +17,39 @@
   ];
   LEVELS.forEach(l => { const L = GH.ui.LEVELS[l.lv]; l.dyn = L.dyn; l.tag = L.ko; });
   const GOALS = [
-    { id: 'theory', ko: '화성학 이해', icon: 'piano', desc: '코드와 스케일이 왜 그렇게 들리는지' },
-    { id: 'guitar', ko: '연주 실력 · 기본기', icon: 'guitar', desc: '운지 · 테크닉 · 매일 하는 기본기 연습' },
-    { id: 'ear', ko: '음감 훈련', icon: 'ear', desc: '인터벌, 코드, 진행을 귀로 구분' },
-    { id: 'solo', ko: '즉흥 솔로', icon: 'melody', desc: '코드 위에서 멜로디 만들기' },
+    { id: 'song', ko: '좋아하는 노래 반주 · 부르기', icon: 'backing', desc: '코드 몇 개와 리듬으로 노래 한 곡 (보컬은 화음 넣기)' },
+    { id: 'theory', ko: '화성학 이해', icon: 'piano', desc: '코드가 왜 그렇게 들리는지, 음악의 원리' },
+    { id: 'guitar', ko: '연주 실력 · 기본기', icon: 'guitar', desc: '매일 조금씩 손과 목 풀기, 정확하게 연주하기' },
+    { id: 'ear', ko: '음감 훈련', icon: 'ear', desc: '듣고 무슨 음 · 무슨 코드인지 알아맞히기' },
+    { id: 'solo', ko: '즉흥 연주 · 솔로', icon: 'melody', desc: '반주 위에서 멜로디를 그때그때 만들기' },
     { id: 'compose', ko: '작곡 · 편곡', icon: 'staff', desc: '멜로디에 코드와 화음 붙이기' },
-    { id: 'rhythm', ko: '리듬감', icon: 'metronome', desc: '박 유지, 스트럼, 싱코페이션' }
+    { id: 'rhythm', ko: '리듬감', icon: 'metronome', desc: '박자 놓치지 않기, 여러 리듬 치기' }
   ];
   /* 세션(악기): 모두 기본기 연습이 있고, 코드 폼 · 스케일 포지션 같은 나머지 도구는 아직 기타 중심 */
   const SESSIONS = [
     /* changes: 이 악기를 고르면 바뀌는 것 (설문 · 홈 · 악기 버튼에서 그대로 보여 준다), starter: 홈의 "바로 따라 하기" 연습 */
-    { id: 'guitar', ko: '기타', icon: 'guitar', desc: '코드 폼 · 스케일 · 릭 · 기본기', starter: { id: 'pent-box', tempo: 72 },
-      changes: [['기초 코스', '지판 · 오픈 코드 · 스트로크 · 펜타토닉 박스'], ['소리', '기타'], ['백킹 트랙', '기타 지판에 지금 코드의 음'], ['추천', '기타 코드 폼 · 기본기 연습부터']] },
-    { id: 'bass', ko: '베이스', icon: 'bass', desc: '투핑거 · 코드톤 · 워킹 · 그루브', starter: { id: 'b-root58', tempo: 80 },
-      changes: [['기초 코스', '개방현 · 루트 치기 · 투핑거 · 베이스 펜타 박스'], ['소리', '베이스'], ['백킹 트랙', '베이스를 끄고, 베이스 지판에 지금 코드의 음'], ['추천', '베이스 기본기 · 코드톤 · 그루브부터']] },
-    { id: 'keys', ko: '키보드', icon: 'piano', desc: '하논 · 스케일 · 케이던스 · 보이싱', starter: { id: 'k-pop-comp', tempo: 80 },
-      changes: [['기초 코스', '건반 지도 · 손가락 번호 · 코드 8개 · 첫 반주'], ['소리', '피아노'], ['백킹 트랙', '컴핑을 끄고, 건반에 지금 코드의 음'], ['추천', '코드 보이싱 · 반주 · 스케일 운지부터']] },
-    { id: 'drums', ko: '드럼', icon: 'drum', desc: '루디먼트 · 그루브 · 필인', starter: { id: 'd-8beat', tempo: 80 },
-      changes: [['기초 코스', '킷 · 스틱 · 8비트 · 필인 · 코드표 따라가기'], ['소리', '피아노 (화성학 예제)'], ['백킹 트랙', '드럼을 끄고, 마디 흐름을 보여 줘요'], ['추천', '루디먼트 · 그루브 · 필인부터']] },
-    { id: 'vocal', ko: '보컬', icon: 'mic', desc: '호흡 · 음정 · 시창 · 애드리브', starter: { id: 'v-five', q: { steps: '2' }, tempo: 90 },
-      changes: [['기초 코스', '음역 찾기 · 롱톤 · 코드 음 부르기'], ['소리', '피아노'], ['백킹 트랙', '건반에 지금 코드의 음 (따라 부를 음)'], ['추천', '발성 · 음정 · 시창 연습부터']] }
+    { id: 'guitar', ko: '기타', icon: 'guitar', desc: '코드 잡기 · 스트로크 · 멜로디', first: { id: 'pick-open', tempo: 60 }, starter: { id: 'pent-box', tempo: 72 },
+      changes: [['기초 코스', '줄 맞추기 · 첫 코드 · 스트로크 · 첫 솔로'], ['소리', '기타'], ['백킹 트랙', '기타 지판에 지금 코드의 음'], ['추천', '줄 맞추기와 첫 코드부터']] },
+    { id: 'bass', ko: '베이스', icon: 'bass', desc: '줄 튕기기 · 코드의 뿌리음 · 리듬 타기', first: { id: 'b-open', tempo: 60 }, starter: { id: 'b-root58', tempo: 80 },
+      changes: [['기초 코스', '줄 맞추기 · 두 손가락으로 튕기기 · 코드 이름 보고 치기'], ['소리', '베이스'], ['백킹 트랙', '베이스를 끄고, 베이스 지판에 지금 코드의 음'], ['추천', '줄 맞추기와 두 손가락 튕기기부터']] },
+    { id: 'keys', ko: '키보드', icon: 'piano', desc: '손가락 번호 · 코드 반주 · 스케일', first: { id: 'k-five', q: { hands: 'rh' }, tempo: 60 }, starter: { id: 'k-pop-comp', tempo: 80 },
+      changes: [['기초 코스', '건반 지도 · 손가락 번호 · 코드 8개 · 첫 반주'], ['소리', '피아노'], ['백킹 트랙', '코드 반주를 끄고, 건반에 지금 누를 음'], ['추천', '건반 지도와 코드 8개, 첫 반주부터']] },
+    { id: 'drums', ko: '드럼', icon: 'drum', desc: '스틱 잡기 · 8비트 · 채워 치기(필인)', first: { id: 'd-single', q: { rh: '4' }, tempo: 60 }, starter: { id: 'd-8beat', tempo: 80 },
+      changes: [['기초 코스', '킷 · 스틱 · 8비트 · 필인 · 코드표 따라가기'], ['소리', '드럼 킷 (코드 예제는 피아노)'], ['백킹 트랙', '드럼을 끄고, 마디 흐름을 보여 줘요'], ['추천', '스틱 연습과 첫 8비트부터']] },
+    { id: 'vocal', ko: '보컬', icon: 'mic', desc: '호흡 · 음정 · 화음 넣기', first: { id: 'v-longtone', q: { steps: '0' }, tempo: 60 }, starter: { id: 'v-five', q: { steps: '2' }, tempo: 90 },
+      changes: [['기초 코스', '내 음역 찾기 · 한 음 길게 내기 · 화음의 음 부르기'], ['소리', '피아노'], ['백킹 트랙', '건반에 지금 코드의 음 (따라 부를 음)'], ['추천', '한 음 길게 내기와 음정 맞추기부터']] }
   ];
   /* lv: [가장 쉬운 수준, 가장 어려운 수준] (LEVELS 인덱스), inst: 이 세션을 고른 사람에게만 (없으면 모두) */
   const MISSIONS = [
+    /* 첫날: 악기로 소리부터 내 보는 레슨 (완전히 처음인 사람의 경로 맨 앞). lesson 을 마치면 저절로 완료 */
+    { id: 'first-tuning', title: '기타 줄 맞추기', route: '/learn/tuning', lesson: 'tuning', first: true, goals: ['guitar', 'song'], lv: [0, 0], inst: ['guitar'], desc: '마이크로 듣고 바늘로 알려 주는 튜너가 있어요. 줄이 맞아야 코드가 예쁘게 들려요.' },
+    { id: 'first-open', title: '첫 코드 잡기 (Em · Am부터)', route: '/learn/openchords', lesson: 'openchords', first: true, goals: ['guitar', 'song'], lv: [0, 0], inst: ['guitar'], desc: '손가락 두 개면 되는 Em부터 쉬운 순서로 하나씩.' },
+    { id: 'first-strum', title: '아래로 네 번, 첫 스트로크', route: '/learn/strum', lesson: 'strum', first: true, goals: ['rhythm', 'song'], lv: [0, 0], inst: ['guitar'], desc: '잡은 코드를 박에 맞춰 내려치면 벌써 반주예요.' },
+    { id: 'first-bass-strings', title: '베이스 줄 맞추기', route: '/learn/bass-strings', q: { s: 'bass' }, lesson: 'bass-strings', first: true, goals: ['guitar', 'song'], lv: [0, 0], inst: ['bass'], desc: '네 줄의 이름을 알고, 마이크 튜너로 소리를 맞춰요.' },
+    { id: 'first-bass-pluck', title: '두 손가락으로 첫 소리 내기', route: '/learn/bass-pluck', q: { s: 'bass' }, lesson: 'bass-pluck', first: true, goals: ['rhythm', 'song'], lv: [0, 0], inst: ['bass'], desc: '검지 · 중지를 번갈아 튕기며 박을 지켜요.' },
+    { id: 'first-keys-map', title: '건반에서 도(C) 찾기', route: '/learn/keys-map', q: { s: 'keys' }, lesson: 'keys-map', first: true, goals: ['guitar', 'song'], lv: [0, 0], inst: ['keys'], desc: '검은건반 두 개 묶음 바로 왼쪽이 C예요.' },
+    { id: 'first-keys-chords', title: '첫 코드 누르기', route: '/learn/keys-chords', q: { s: 'keys' }, lesson: 'keys-chords', first: true, goals: ['guitar', 'song'], lv: [0, 0], inst: ['keys'], desc: '건반 세 개를 함께 누르면 코드. C부터 하나씩.' },
+    { id: 'first-keys-comp', title: '왼손 하나 + 오른손 코드, 첫 반주', route: '/learn/keys-comp', q: { s: 'keys' }, lesson: 'keys-comp', first: true, goals: ['rhythm', 'song'], lv: [0, 0], inst: ['keys'], desc: '네 코드로 노래 반주의 뼈대를 만들어요.' },
     { id: 'course-ch1', title: '기초 코스 1장: 소리의 이름', route: '/learn/notes', goals: ['guitar', 'solo', 'theory'], lv: [0, 0], desc: '음 이름, 반음 · 온음, 개방현, 6 · 5번 줄의 음을 다섯 레슨으로 익힙니다.' },
     { id: 'course-ch2', title: '기초 코스 2장: 인터벌', route: '/learn/interval', goals: ['theory', 'ear'], lv: [0, 0], desc: '두 음 사이의 거리, 메이저 · 마이너 3도, 퍼펙트 5도와 파워 코드.' },
     { id: 'course-ch3', title: '기초 코스 3장: 첫 코드', route: '/learn/triad', goals: ['guitar', 'compose'], lv: [0, 1], desc: '트라이어드, 메이저 · 마이너 코드, 오픈 코드 8개, 코드 이름 읽기.' },
@@ -47,9 +57,9 @@
     { id: 'course-ch5', title: '기초 코스 5장: 키와 스케일', route: '/learn/majorscale', goals: ['solo', 'theory', 'ear'], lv: [0, 1], desc: '메이저 스케일, 키와 토닉, 다이어토닉 코드, 마이너 펜타토닉.' },
     { id: 'course-ch6', title: '기초 코스 6장: 코드 진행', route: '/learn/function', goals: ['compose', 'theory', 'solo'], lv: [0, 1], desc: '토닉 · 서브도미넌트 · 도미넌트, 1-5-6-4 와 투파이브원, MR 위에서 쳐 보기.' },
     { id: 'finder', title: '지판에서 음 찾기', route: '/tools/finder', goals: ['guitar', 'theory'], lv: [0, 1], desc: '지판을 눌러 소리를 들으며 같은 음이 어디에 또 있는지 찾아봅니다.' },
-    { id: 'open', title: '오픈 코드 네 개 잡기 (C · G · Am · F)', route: '/guitar/voicings/basic', q: { types: 'open' }, goals: ['guitar', 'compose'], lv: [0, 1], desc: '다이어그램을 보고 잡은 뒤 ▶ 듣기로 소리를 비교합니다.' },
-    { id: 'metro', title: '메트로놈에 맞춰 4분·8분 치기', route: '/rhythm', goals: ['rhythm', 'guitar'], lv: [0, 2], desc: '60~80 BPM에서 박마다 한 번, 그다음 두 번씩 쳐 봅니다.' },
-    { id: 'strum', title: '팝 기본 스트럼 익히기', route: '/rhythm', q: { tab: 'strum' }, goals: ['guitar', 'rhythm'], lv: [0, 2], desc: 'D - D U - U D U 패턴을 코드 진행에 맞춰 반복합니다.' },
+    { id: 'open', title: '오픈 코드 네 개 이어 잡기 (C · G · Am · F)', route: '/guitar/voicings/basic', q: { types: 'open' }, goals: ['guitar', 'compose', 'song'], lv: [1, 1], desc: '다이어그램을 보고 잡은 뒤 ▶ 듣기로 소리를 비교합니다.' },
+    { id: 'metro', title: '메트로놈에 맞춰 4분·8분 치기', route: '/rhythm', goals: ['rhythm', 'guitar', 'song'], lv: [0, 2], desc: '60~80 BPM에서 박마다 한 번, 그다음 두 번씩 쳐 봅니다.' },
+    { id: 'strum', title: '스트럼 패턴 익히기 (4분 다운 → 팝)', route: '/rhythm', q: { tab: 'strum' }, goals: ['guitar', 'rhythm', 'song'], lv: [0, 2], inst: ['guitar'], desc: '아래로 네 번부터. 편해지면 D - D U - U D U 로 넘어갑니다.' },
     { id: 'intervals', title: '인터벌 이름과 소리 익히기', route: '/theory/intervals', goals: ['theory', 'ear'], lv: [0, 1], desc: '메이저 3도, 퍼펙트 5도처럼 두 음 사이의 거리를 노래로 기억합니다.' },
     { id: 'chordbuild', title: '코드가 만들어지는 원리', route: '/theory/chords', goals: ['theory', 'compose'], lv: [0, 1], desc: '코드 빌더에서 메이저와 마이너를 번갈아 듣고 구성음을 비교합니다.' },
     { id: 'earint', title: '인터벌 퀴즈 10문제', route: '/ear', q: { tab: 'interval' }, goals: ['ear'], lv: [0, 2], desc: '스케일 인터벌 범위로 시작해 80%가 넘으면 범위를 넓힙니다.' },
@@ -60,13 +70,15 @@
     { id: 'degree', title: '계이름 퀴즈 (메이저 스케일)', route: '/ear', q: { tab: 'degree' }, goals: ['ear'], lv: [1, 2], desc: '스케일을 듣고 도를 붙잡은 뒤 들린 음의 계이름을 맞힙니다.' },
     { id: 'diatonic', title: '다이어토닉 코드와 기능', route: '/theory/chords', q: { tab: 'diatonic' }, goals: ['theory', 'compose'], lv: [1, 2], desc: '한 키 안의 7개 코드와 토닉 · 서브도미넌트 · 도미넌트 기능을 봅니다.' },
     { id: 'prog', title: '장르별 기본 진행 듣기', route: '/theory/progressions', goals: ['theory', 'compose', 'guitar'], lv: [1, 2], desc: 'I – V – vi – IV 와 ii – V – I 을 듣고 기능 흐름을 비교합니다.' },
-    { id: 'backing', title: '백킹 트랙 위에서 솔로하기', route: '/backing', q: { id: 'blues12' }, goals: ['solo', 'guitar', 'rhythm'], lv: [1, 3], desc: '12마디 블루스를 틀고 펜타토닉과 코드톤으로 솔로합니다.' },
+    { id: 'backing', title: '백킹 트랙 위에서 솔로하기', route: '/backing', q: { id: 'blues12' }, goals: ['solo', 'guitar', 'rhythm'], lv: [2, 3], desc: '12마디 블루스를 틀고 펜타토닉과 코드톤으로 솔로합니다.' },
+    { id: 'accomp', title: '네 코드로 노래 반주하기 (MR 위에서)', route: '/backing', get q() { return sessions()[0] === 'guitar' ? { id: 'I-V-vi-IV', key: 'G' } : { id: 'I-V-vi-IV' }; },   /* 기타는 F 가 없는 G 키(G · D · Em · C)로 */
+      goals: ['song'], lv: [0, 2], desc: '팝에서 가장 많이 쓰는 네 코드가 천천히 반복돼요. 그 위에 연주하거나 아는 노래를 불러 보세요.' },
     { id: 'melody', title: '멜로디에 코드 붙이기', route: '/tools/melody', goals: ['compose'], lv: [1, 3], desc: '아는 멜로디를 격자에 리듬째 찍고, 추천 코드 진행과 화음을 들어 가며 반주를 만듭니다.' },
     { id: 'root', title: '진행 루트 퀴즈', route: '/ear', q: { tab: 'root' }, goals: ['ear', 'theory'], lv: [2, 3], desc: '코드 진행을 듣고 루트를 계이름으로 맞힙니다.' },
     { id: 'rq', title: '리듬 듣고 맞히기 퀴즈', route: '/ear', q: { tab: 'rhythm' }, goals: ['rhythm', 'ear'], lv: [1, 3], desc: '들은 리듬과 같은 악보를 고릅니다. 쉼표와 16분음표 단계까지.' },
     { id: 'triads', title: '현 세트별 트라이어드', route: '/guitar/triads', goals: ['guitar', 'solo'], lv: [2, 3], desc: '같은 코드를 세 가지 인버전으로 지판 위아래에서 잡아 봅니다.' },
     { id: 'phrase', title: '코드톤 타겟팅과 어프로치 노트', route: '/guitar/phrasing', goals: ['solo', 'theory'], lv: [3, 4], desc: '기법 카드를 들어 보고 빌더에서 ii – V – I 라인을 만듭니다.' },
-    { id: 'harmony', title: '멜로디에 3도·6도 화음 쌓기', route: '/tools/harmony', goals: ['compose', 'ear', 'theory'], lv: [2, 4], desc: '다이어토닉 3도 위와 6도 아래를 비교하며 들어 봅니다.' },
+    { id: 'harmony', title: '멜로디에 화음 넣기 (3도 · 6도)', route: '/tools/harmony', goals: ['compose', 'ear', 'theory', 'song'], lv: [1, 4], desc: '다이어토닉 3도 위와 6도 아래를 비교하며 들어 봅니다.' },
     { id: 'ds', title: '3도·6도 더블스탑', route: '/guitar/doublestops', goals: ['guitar', 'solo'], lv: [2, 3], desc: '2·3번 줄 3도, 1·3번 줄 6도 패턴을 올라갔다 내려옵니다.' },
     { id: 'songs', title: '곡 분석으로 마디별 스케일 연결', route: '/songs', goals: ['solo', 'theory'], lv: [3, 4], desc: '마디를 하나씩 눌러 코드, 스케일, 보이싱을 이어 봅니다.' },
     { id: 'licks', title: '릭 하나를 여러 키로 옮기기', route: '/guitar/licks', goals: ['solo', 'guitar'], lv: [3, 4], desc: '마음에 드는 릭을 느리게 익힌 뒤 키 옮기기로 다른 키에서 칩니다.' },
@@ -76,7 +88,7 @@
     { id: 'drop2', title: '드롭 2 보이스 리딩', route: '/guitar/voicings/advanced', q: { types: 'drop2' }, goals: ['guitar'], lv: [3, 4], desc: 'ii – V – I 을 한 현 세트 안에서 가장 가깝게 연결합니다.' },
     { id: 'modeq', title: '모드 퀴즈', route: '/ear', q: { tab: 'mode' }, goals: ['ear'], lv: [4, 4], desc: '3음의 장단을 먼저 듣고 특징음으로 모드를 구분합니다.' },
     { id: 'tap5', title: '리듬 따라 치기 4 · 5단계 (싱코페이션 · 셋잇단)', route: '/rhythm', q: { tab: 'tap' }, goals: ['rhythm', 'ear'], lv: [2, 4], desc: '당김음과 셋잇단 패턴을 듣고 따라 쳐서 80점 이상을 목표로 합니다.' },
-    { id: 'funk16', title: '펑크 16비트 스트럼과 칩', route: '/rhythm', q: { tab: 'strum' }, goals: ['rhythm', 'guitar'], lv: [3, 4], desc: '손은 16분음표로 쉬지 않고, 칩(짧게 끊기)으로 2 · 4박 백비트를 만듭니다.' },
+    { id: 'funk16', title: '펑크 16비트 스트럼과 칩', route: '/rhythm', q: { tab: 'strum' }, goals: ['rhythm', 'guitar'], lv: [3, 4], desc: '손은 16분음표로 쉬지 않고, 칩(짧게 끊기)으로 2 · 4박을 세게 칩니다 (이걸 백비트라고 해요).' },
     { id: 'swingcomp', title: '스윙 MR 위에서 컴핑하기', route: '/backing', q: { id: 'ii-V-I', style: 'swing' }, goals: ['rhythm', 'guitar', 'compose'], lv: [3, 4], desc: '투파이브원 스윙 MR을 틀고 2 · 4박에 짧게 코드를 넣어 드럼 · 베이스와 그루브를 맞춥니다.' },
     /* ---- 세션 줄: 고른 세션마다 쉬운 것부터 (기초 코스 장은 아래에서 세션마다 만든다) ---- */
     { id: 'bass-open', title: '베이스 기본기: 투핑거와 개방현', route: '/technique/bass/b-open', goals: ['guitar', 'rhythm'], lv: [0, 1], inst: ['bass'], desc: '검지 · 중지를 번갈아(i · m) 개방현 네 줄을 고르게 칩니다.' },
@@ -130,6 +142,7 @@
     { id: 'vocal-interval', title: '보컬: 인터벌 시창 (2도 ~ 8도)', route: '/technique/vocal/v-interval', goals: ['ear', 'theory'], lv: [1, 3], inst: ['vocal'], desc: '악보를 보고 음정을 바로 부르는 시창의 기초.' },
     { id: 'vocal-scales', title: '스케일 부르기 (여러 키 · 모드)', route: '/vocal/scales', goals: ['ear', 'theory'], lv: [1, 3], inst: ['vocal'], desc: '루트와 스케일을 골라 내 음역에 맞춘 악보와 계이름으로 불러요.' },
     { id: 'vocal-triads', title: '보컬: 다이어토닉 트라이어드 부르기', route: '/technique/vocal/v-triads', goals: ['ear', 'theory'], lv: [2, 3], inst: ['vocal'], desc: '음계 위의 3화음을 차례로 부르며 메이저 · 마이너의 색을 느껴요.' },
+    { id: 'vocal-parts', title: '합창에서 내 음 듣기', route: '/vocal/chords', goals: ['song'], lv: [0, 1], inst: ['vocal'], desc: '코드를 고르면 네 파트로 나눠 들려줘요. 내 파트만 듣고 따라 불러 보세요.' },
     { id: 'vocal-chords', title: '코드톤 부르기 · 화음 나누기', route: '/vocal/chords', goals: ['ear', 'compose'], lv: [2, 3], inst: ['vocal'], desc: '코드 음을 부르고, 4성부(소프라노 · 알토 · 테너 · 베이스)로 나눠 봐요.' },
     { id: 'vocal-sight', title: '보컬: 시창 2 (도약이 있는 멜로디)', route: '/technique/vocal/v-sight2', goals: ['ear', 'theory'], lv: [2, 4], inst: ['vocal'], desc: '3 · 4 · 5도 도약이 섞인 멜로디를 악보만 보고 불러요.' },
     { id: 'vocal-routine', title: '보컬 기본기 루틴 15분', route: '/technique/vocal', q: { r: 'v-mid' }, goals: ['ear', 'guitar'], lv: [2, 4], inst: ['vocal'], desc: '루틴 타이머에 맞춰 호흡 · 스케일 · 시창 연습을 이어서 합니다.' },
@@ -144,15 +157,16 @@
   Object.keys(GH.data.courseSessions || {}).forEach(sid => {
     const C = GH.data.courseSessions[sid]; if (!C.chapters) return;
     const at = MISSIONS.findIndex(m => m.inst && m.inst[0] === sid);
-    const list = C.chapters.map(ch => ({ id: 'course-' + sid + '-' + ch.id, title: '기초 코스 ' + ch.n + '장 (' + C.ko + '): ' + ch.title, route: '/learn/' + ch.lessons[0], q: { s: sid }, goals: ch.goals || ['theory'], lv: ch.n <= 2 ? [0, 0] : [0, 1], inst: [sid], course: true, desc: ch.desc }));
+    const list = C.chapters.map(ch => ({ id: 'course-' + sid + '-' + ch.id, title: '기초 코스 ' + ch.n + '장 (' + C.ko + '): ' + ch.title, route: '/learn/' + ch.lessons[0], q: { s: sid }, goals: (ch.goals || ['theory']).concat(/ch[346]$/.test(ch.id) ? 'song' : []), lv: ch.n <= 2 ? [0, 0] : [0, 1], inst: [sid], course: true, desc: ch.desc }));
     MISSIONS.splice(at < 0 ? MISSIONS.length : at, 0, ...list);
   });
+  ['course-ch3', 'course-ch4', 'course-ch6', 'keys-pop', 'keys-backing', 'bass-backing', 'bass-root58', 'drum-8beat', 'drum-backing', 'vocal-chords', 'vocal-run'].forEach(id => { const m = MISSIONS.find(x => x.id === id); if (m && !m.goals.includes('song')) m.goals = m.goals.concat('song'); });
   /* 페이지 가이드: 경로(앞부분 일치) → 무엇을, 어떻게 */
   const PAGES = [
     ['/guitar/voicings', '코드를 잡는 여러 방법을 찾는 곳입니다.', ['루트와 코드 퀄리티를 고르세요.', '다이어그램의 점을 누르면 그 줄 소리가 나고, ▶ 듣기로 전체를 들을 수 있습니다.', '처음이라면 기본 코드 폼의 오픈 코드부터 시작하세요.']],
-    ['/technique', '세션별로 손과 몸을 푸는 기본기 연습입니다.', ['루틴 하나를 골라 순서대로, 연습마다 정해진 시간만큼 해 보세요.', '느린 템포에서 틀리지 않게 친 뒤 5 BPM씩 올리고, 깨끗하게 친 템포를 기록합니다.']],
+    ['/technique', '악기마다 손이나 목을 푸는 기본기 연습입니다.', ['루틴 하나를 골라 순서대로, 연습마다 정해진 시간만큼 해 보세요.', '느린 템포에서 틀리지 않게 되면 5 BPM씩 올리세요.']],
     ['/guitar/scales', '스케일이 지판 어디에 있는지 포지션별로 보는 곳입니다.', ['스케일과 루트를 고르세요.', '포지션을 하나 골라 그 박스만 외웁니다.', '연습 패턴 재생에 맞춰 따라 치고, 백킹을 켜서 솔로해 보세요.']],
-    ['/guitar/triads', '세 음짜리 코드를 줄 세트마다 여러 자리에서 잡는 법을 익힙니다.', ['한 줄 세트(예: 3-2-1번 줄)만 골라 기본형 → 1전위 → 2전위 순서로 올라가 보세요.', '아래 아르페지오에서 같은 코드톤을 한 음씩 쳐 봅니다.']],
+    ['/guitar/triads', '세 음짜리 코드를 줄 세트마다 여러 자리에서 잡는 법을 익힙니다.', ['줄 묶음을 하나 골라(처음엔 3-2-1번 줄) 왼쪽부터 순서대로 올라가 보세요.', '"한 음씩" 탭에서 같은 음을 하나씩 쳐 봅니다.']],
     ['/guitar/doublestops', '두 줄을 함께 눌러 3도·6도 화음으로 멜로디를 두껍게 만드는 연습입니다.', ['인터벌과 줄 쌍을 고르세요. 3도는 2·3번 줄이 가장 쉽습니다.', '▶ 듣기로 소리를 확인하고 느린 템포로 올라갔다 내려오세요.']],
     ['/guitar/phrasing', '코드톤과 어프로치 노트로 솔로 라인을 만드는 원리를 배웁니다.', ['기법 카드를 위에서부터 하나씩 들어 보세요.', '마음에 드는 기법을 "빌더에서 열기"로 가져와 진행과 키를 바꿔 봅니다.', '만든 라인을 따라 친 뒤 백킹 트랙 위에서 반복하세요.']],
     ['/guitar/licks', '장르별 실전 프레이즈를 TAB과 오선, 느린 재생으로 익힙니다.', ['난이도 p · mp 부터 고르세요.', '느리게(60%) 재생에 맞춰 따라 치고, 익숙해지면 템포를 올립니다.']],
@@ -164,11 +178,11 @@
     ['/theory/reharm', '멜로디는 그대로 두고 코드를 바꾸는 기법을 비교합니다.', ['기법을 하나 고르고 A(원래)와 B(바꾼 것)를 번갈아 들어 보세요.']],
     ['/chord/', '코드 하나에 대한 모든 정보(구성음, 잡는 법, 스케일, 진행)가 모인 곳입니다.', ['▶ 듣기로 소리를 확인하고, 기타 보이싱에서 잡기 쉬운 폼을 고르세요.', '어울리는 스케일 표에서 솔로에 쓸 스케일을 찾습니다.']],
     ['/tools/finder', '지판을 눌러 잡은 모양이 무슨 코드인지 찾아 줍니다.', ['줄마다 한 칸씩 누르세요. 같은 자리를 다시 누르면 지워집니다.', '아래에 가능한 코드 이름이 나옵니다.']],
-    ['/tools/melody', '멜로디를 리듬째 격자에 찍으면 어울리는 코드 진행을 순위별로 추천합니다.', ['격자를 눌러 멜로디를 찍거나 예시를 불러오세요.', '추천 진행 가운데 하나를 골라 ▶ 로 들어 봅니다.', '3도 · 6도 화음을 얹어 모두 재생하고, 마음에 들면 백킹 트랙으로 보내 연주해 보세요.']],
-    ['/tools/harmony', '멜로디 위아래에 3도·6도 같은 화음 보이스를 쌓아 들어 봅니다.', ['멜로디를 넣고 빠른 설정에서 "3도 위"를 먼저 골라 보세요.', '보이스마다 뮤트·솔로로 따로 들어 봅니다.', '아래 더블스탑으로 기타에서 바로 쳐 볼 수 있습니다.']],
-    ['/ear', '듣고 맞히는 퀴즈로 음감을 기릅니다.', ['탭을 골라 ▶ 문제 듣기를 누르고 답을 고르세요.', '틀리면 정답과 내가 고른 답을 번갈아 들어 차이를 확인합니다.', '정답률 80%가 넘으면 설정에서 범위를 넓히세요.']],
+    ['/tools/melody', '멜로디를 리듬째 격자에 찍으면 어울리는 코드 진행을 순위별로 추천합니다.', ['들어 있는 노래를 ▶ 로 들어 보고, 칸을 눌러 음을 바꿔 보세요.', '추천 진행을 ▶ 로 하나씩 들어 보고 골라요.', '3도 · 6도 화음을 얹어 함께 듣고, 마음에 들면 백킹 트랙으로 보내 연주해 보세요.']],
+    ['/tools/harmony', '멜로디 위아래에 3도 · 6도 화음을 쌓아 들어 봅니다.', ['"3도 위"를 누르면 멜로디와 화음이 바로 들려요.', '표의 칸을 누르면 그 음의 화음만 들려요.', '건반으로 아는 노래를 넣어 바꿔 보세요.', '아래 더블스탑으로 기타에서 바로 쳐 볼 수 있습니다.']],
+    ['/ear', '듣고 맞히는 퀴즈로 음감(소리를 구분하는 귀)을 기릅니다.', ['탭을 골라 ▶ 문제 듣기를 누르고 답을 고르세요.', '틀리면 정답과 내가 고른 답을 번갈아 들어 차이를 확인합니다.', '정답률 80%가 넘으면 설정에서 범위를 넓히세요.']],
     ['/rhythm', '박을 유지하고 리듬을 정확하게 치는 연습을 합니다.', ['메트로놈에서 편한 템포로 박을 세어 보세요.', '리듬 따라 치기에서 패드를 눌러 점수를 확인합니다.', '스트럼 패턴을 코드 진행에 맞춰 반복합니다.']],
-    ['/backing', '드럼 · 베이스 · 코드 반주 위에서 솔로와 리듬을 연습합니다.', ['진행과 스타일을 고르고 ▶ 시작을 누르세요.', '재생 중 지판에 표시되는 코드톤(색 있는 음) 위주로 쳐 봅니다.']],
+    ['/backing', '드럼 · 베이스 · 코드 반주를 틀어 놓고 그 위에서 연주합니다.', ['▶ 시작을 누르세요. 처음엔 고를 것 없이 그대로 두면 됩니다.', '지금 나오는 코드에 맞춰, 화면에 색칠된 음을 연주하거나 불러 봅니다.']],
     ['/songs', '실제 곡 형태의 진행을 마디별로 분석합니다.', ['곡을 고르고 마디를 하나씩 눌러 코드, 스케일, 보이싱을 확인하세요.']],
     ['/glossary', '음악 용어를 한글과 영어로 찾아봅니다.', ['검색창에 궁금한 용어를 적어 보세요.']]
   ];
@@ -186,7 +200,14 @@
   const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
   /* 수준 이름 · 설명은 첫 번째로 고른 세션에 맞춰 */
   const levelText = (l, sess) => { const b = l.by && sess && l.by[sess]; return b ? { ko: b[0], desc: b[1] } : { ko: l.ko, desc: l.desc }; };
-  const missionHref = (m, extra) => GH.router.href(m.route, Object.assign({}, m.q || {}, extra || {}));
+  /* 코스 장 미션: 그 장의 레슨 가운데 아직 안 마친 첫 레슨으로 이어진다 */
+  function chapterOf(m) {
+    if (!m.course || !GH.course) return null;
+    const ch = GH.course.chapters(m.inst[0]).find(c => GH.course.missionIdOf(m.inst[0], c) === m.id); if (!ch) return null;
+    const ls = ch.lessons, k = ls.findIndex(l => !GH.course.isDone(l.id));
+    return { total: ls.length, done: ls.filter(l => GH.course.isDone(l.id)).length, next: ls[k < 0 ? 0 : k] };
+  }
+  const missionHref = (m, extra) => { const c = chapterOf(m); return GH.router.href(c ? '/learn/' + c.next.id : m.route, Object.assign({}, m.q || {}, extra || {})); };
   /* 미션 페이지의 따라 하기 단계 (coach.js) */
   function missionSteps(m) { const S = GH.coach && GH.coach.stepsFor({ path: m.route, query: m.q || {} }); return S ? S.map(x => x.say) : []; }
 
@@ -208,8 +229,9 @@
     const lane = sid => {
       const mine = MISSIONS.filter(m => m.inst && m.inst.includes(sid) && fits(m));
       const course = mine.filter(isCourse).sort((a, b) => idx(a) - idx(b));
-      const prac = mine.filter(m => !isCourse(m)).sort(order(m => [gap(m), -hits(m).length, -weight(m), m.lv[0], idx(m)]));
-      const out = []; for (let k = 0; out.length < course.length + prac.length; k++) { if (course[k]) out.push(course[k]); if (prac[k]) out.push(prac[k]); }
+      const first = mine.filter(m => m.first);
+      const prac = mine.filter(m => !isCourse(m) && !m.first).sort(order(m => [gap(m), -hits(m).length, -weight(m), m.lv[0], idx(m)]));
+      const out = first.slice(); for (let k = 0; out.length < first.length + course.length + prac.length; k++) { if (course[k]) out.push(course[k]); if (prac[k]) out.push(prac[k]); }
       return out;
     };
     const lanes = sess.map(lane);
@@ -229,7 +251,8 @@
     while (out.length < 12) {
       const left = lanes.some((l, j) => at[j] < l.length) || gi < general.length;
       if (!left) break;
-      for (let t = 0; t < 2; t++) push(lanes[0][at[0]++]);
+      const lead = out.length ? 2 : Math.max(2, lanes[0].filter(m => m.first).length);   /* 첫 묶음에는 처음 하는 것(튜닝 · 첫 코드 · 스트로크)을 다 넣고 나서 공통 미션으로 */
+      for (let t = 0; t < lead; t++) push(lanes[0][at[0]++]);
       push(general[gi++]);
       for (let j = 1; j < lanes.length; j++) push(lanes[j][at[j]++]);
     }
@@ -239,7 +262,14 @@
   const isDone = id => !!data.done[id];
   function toggleDone(id, on) { if (on == null) on = !isDone(id); if (on) data.done[id] = Date.now(); else delete data.done[id]; save(); GH.events.emit('guide', data); }
   const next = () => plan().find(m => !isDone(m.id)) || null;
-  function missionFor(route) { if (!route) return null; return plan().find(m => m.route === route.path && (!m.q || Object.keys(m.q).every(k => String(route.query[k] || '') === String(m.q[k])))) || plan().find(m => m.route === route.path) || null; }
+  /* 이 페이지의 미션: 주소(탭까지)가 똑같은 것 먼저. 없으면 탭을 정하지 않은 미션인데, 지금 연 탭이 다른 미션의 것이면 아니다 */
+  function missionFor(route) {
+    if (!route) return null;
+    const todo = plan().filter(m => !isDone(m.id)), list = todo.concat(plan().filter(m => isDone(m.id))).filter(m => m.route === route.path), R = route.query || {};
+    const same = m => Object.keys(m.q).every(k => String(R[k] || '') === String(m.q[k]));
+    const others = MISSIONS.some(m => m.q && m.route === route.path && same(m));
+    return list.find(m => m.q && same(m)) || (others ? null : list.find(m => !m.q)) || list.find(m => m.q && !Object.keys(m.q).some(k => R[k] != null)) || null;
+  }
 
   /* ---- 설문 창 ---- */
   let modal = null;
@@ -250,20 +280,22 @@
     const draft = { level: data.profile.level || 'new', goals: (data.profile.goals || []).slice(), sessions: sessions().slice() };
     const only = opts.only === 'sessions'; const skipSess = !only && !opts.step && sessions().length > 0;   /* 홈 · 머리에서 악기를 이미 골랐으면 */
     const TOTAL = only ? 1 : skipSess ? 2 : 3;
-    let step = opts.step || (skipSess ? 2 : 1);
+    let step = opts.step || (skipSess ? 2 : 1), touched = false;
+    /* 추천을 받고 나면 추천 카드가 있는 화면으로 */
+    const toCard = () => { const show = () => { const c = document.querySelector('.guide-card, .guide-plan'); if (c && GH.pager.main) GH.pager.main.show(c); }; const p = GH.router.current().path; if (p === '/learn') GH.router.go('/learn', { tab: 'plan' }); else if (p === '/') show(); else { GH.router.go('/'); setTimeout(show, 80); } };
     const stepNo = n => skipSess ? n - 1 : n;
     const box = h('div', { class: 'onboard', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'onboard-title', tabindex: '-1' });
     const wrap = h('div', { class: 'onboard-backdrop' }, box);
-    wrap.addEventListener('click', e => { if (e.target === wrap) skip(); });
-    const skip = () => { if (!data.profile.onboarded) setProfile({ skipped: true }); closeModal(); };
+    /* 중간에 닫아도 고른 데까지는 남긴다 */
+    const skip = () => { if (!data.profile.onboarded) setProfile(Object.assign({ skipped: true, sessions: draft.sessions, goals: draft.goals }, touched ? { level: draft.level } : {})); closeModal(); if (draft.sessions.length && opts.onDone) opts.onDone(); };
     const draw = () => {
       GH.ui.clear(box);
-      box.appendChild(h('div', { class: 'onboard-top' }, h('span', { class: 'eyebrow' }, 'STEP ' + stepNo(step) + ' / ' + TOTAL), h('button', { class: 'iconbtn', type: 'button', 'aria-label': '닫기', onclick: skip }, GH.icon('close'))));
+      box.appendChild(h('div', { class: 'onboard-top' }, h('span', { class: 'eyebrow' }, '질문 ' + stepNo(step) + ' / ' + TOTAL), h('button', { class: 'iconbtn', type: 'button', 'aria-label': '닫기', onclick: skip }, GH.icon('close'))));
       if (step === 1) {
         /* 주로 연주할 악기 하나. 고르면 무엇이 바뀌는지 바로 보여 준다 */
         const main = draft.sessions[0];
-        box.appendChild(h('h2', { id: 'onboard-title' }, '주로 연주하는 악기는 무엇인가요?'));
-        box.appendChild(h('p', { class: 'muted' }, '고른 악기가 "내 악기"가 돼요. 소리, 기초 코스, 추천 순서, 백킹 트랙이 그 악기에 맞춰 바뀌고, 맨 위 악기 버튼으로 언제든 바꿀 수 있어요.'));
+        box.appendChild(h('h2', { id: 'onboard-title' }, '무엇을 배우고 싶으세요?'));
+        box.appendChild(h('p', { class: 'muted' }, '하나만 고르세요. 노래를 부른다면 보컬이에요. 레슨과 추천이 거기에 맞춰지고, 나중에 맨 위 버튼으로 바꿀 수 있어요.'));
         box.appendChild(h('div', { class: 'onboard-options goals sessions', role: 'radiogroup' }, SESSIONS.map(s => h('button', { class: 'onboard-option' + (main === s.id ? ' active' : ''), type: 'button', role: 'radio', 'aria-checked': main === s.id ? 'true' : 'false', onclick: () => { draft.sessions = [s.id].concat(draft.sessions.filter(x => x !== s.id)); draw(); } }, h('span', { class: 'onboard-icon', 'aria-hidden': 'true' }, GH.icon(s.icon)), h('b', null, s.ko), h('small', null, s.desc)))));
         const S0 = SESSIONS.find(x => x.id === main);
         box.appendChild(S0 ? h('div', { class: 'onboard-changes' }, h('b', null, josa(S0.ko, '을', '를') + ' 고르면'), h('ul', null, S0.changes.map(([k, v]) => h('li', null, h('span', null, k), v))))
@@ -272,18 +304,19 @@
           only ? h('button', { class: 'btn primary', type: 'button', disabled: !main, onclick: () => { setProfile({ sessions: draft.sessions }); closeModal(); if (opts.onDone) opts.onDone(); } }, '저장')
             : h('button', { class: 'btn primary', type: 'button', disabled: !main, onclick: () => { step = 2; draw(); } }, '다음 →')));
       } else if (step === 2) {
-        box.appendChild(h('h2', { id: 'onboard-title' }, '음악을 얼마나 알고 계세요?'));
-        box.appendChild(h('p', { class: 'muted' }, '수준에 맞춰 쉬운 것부터 순서대로 추천해 드립니다. 나중에 설정에서 언제든 바꿀 수 있어요.'));
-        box.appendChild(h('div', { class: 'onboard-options', role: 'radiogroup' }, LEVELS.map(l => h('button', { class: 'onboard-option' + (draft.level === l.id ? ' active' : ''), type: 'button', role: 'radio', 'aria-checked': draft.level === l.id ? 'true' : 'false', onclick: () => { draft.level = l.id; draw(); } }, h('i', { class: 'dyn-tag lv' + l.lv, 'aria-hidden': 'true', title: l.dyn + ' ' + l.tag }, l.dyn), h('b', null, levelText(l, draft.sessions[0]).ko), h('small', null, levelText(l, draft.sessions[0]).desc)))));
+        box.appendChild(h('h2', { id: 'onboard-title' }, '지금 어느 정도 하세요?'));
+        box.appendChild(h('p', { class: 'muted' }, '여기에 맞춰 쉬운 것부터 추천해 드려요. 나중에 바꿀 수 있어요.'));
+        box.appendChild(h('div', { class: 'onboard-options', role: 'radiogroup' }, LEVELS.map(l => h('button', { class: 'onboard-option' + (draft.level === l.id ? ' active' : ''), type: 'button', role: 'radio', 'aria-checked': draft.level === l.id ? 'true' : 'false', onclick: () => { draft.level = l.id; touched = true; draw(); } }, h('span', { class: 'lv-tag', 'aria-hidden': 'true' }, l.tag), h('b', null, levelText(l, draft.sessions[0]).ko), h('small', null, levelText(l, draft.sessions[0]).desc)))));
         box.appendChild(h('div', { class: 'onboard-actions' }, skipSess ? h('button', { class: 'btn', type: 'button', onclick: skip }, '나중에 할게요') : h('button', { class: 'btn', type: 'button', onclick: () => { step = 1; draw(); } }, '← 이전'), h('button', { class: 'btn primary', type: 'button', onclick: () => { step = 3; draw(); } }, '다음 →')));
       } else {
-        box.appendChild(h('h2', { id: 'onboard-title' }, '이 사이트에서 무엇을 얻고 싶으세요?'));
-        box.appendChild(h('p', { class: 'muted' }, '여러 개를 골라도 됩니다. 고른 순서대로 우선해서 추천합니다.'));
+        box.appendChild(h('h2', { id: 'onboard-title' }, '무엇을 하고 싶으세요?'));
+        box.appendChild(h('p', { class: 'muted' }, '여러 개를 골라도 돼요. 먼저 고른 것부터 추천합니다.'));
         box.appendChild(h('div', { class: 'onboard-options goals' }, GOALS.map(g => { const k = draft.goals.indexOf(g.id); return h('button', { class: 'onboard-option' + (k >= 0 ? ' active' : ''), type: 'button', 'aria-pressed': k >= 0 ? 'true' : 'false', onclick: () => { if (k >= 0) draft.goals.splice(k, 1); else draft.goals.push(g.id); draw(); } }, h('span', { class: 'onboard-icon', 'aria-hidden': 'true' }, k >= 0 ? String(k + 1) : GH.icon(g.icon)), h('b', null, g.ko), h('small', null, g.desc)); })));
         const preview = plan({ level: draft.level, goals: draft.goals, sessions: draft.sessions }).slice(0, 3);
         if (draft.goals.length) box.appendChild(h('div', { class: 'onboard-preview' }, h('span', { class: 'muted' }, '먼저 해 볼 것: '), preview.map((m, i) => h('span', { class: 'badge' }, (i + 1) + '. ' + m.title))));
+        else box.appendChild(h('p', { class: 'muted small onboard-need' }, '하나 이상 고르면 "추천 받기"를 누를 수 있어요.'));
         box.appendChild(h('div', { class: 'onboard-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => { step = 2; draw(); } }, '← 이전'),
-          h('button', { class: 'btn primary', type: 'button', disabled: !draft.goals.length, onclick: () => { setProfile({ level: draft.level, goals: draft.goals, sessions: draft.sessions, onboarded: true, skipped: false }); closeModal(); if (opts.onDone) opts.onDone(); } }, '추천 받기')));
+          h('button', { class: 'btn primary', type: 'button', disabled: !draft.goals.length, onclick: () => { setProfile({ level: draft.level, goals: draft.goals, sessions: draft.sessions, onboarded: true, skipped: false }); closeModal(); if (opts.onDone) opts.onDone(); toCard(); } }, '추천 받기 →')));
       }
       const first = box.querySelector('.onboard-option.active') || box.querySelector('.onboard-option'); if (first) first.focus({ preventScroll: true });
     };
@@ -297,47 +330,51 @@
   const shouldOnboard = () => !data.profile.onboarded && !data.profile.skipped;
 
   /* ---- 화면 조각 ---- */
-  const levelKo = () => { const l = LEVELS.find(x => x.id === data.profile.level); return l ? l.dyn + ' · ' + levelText(l, sessions()[0]).ko : '수준 미선택'; };
+  const levelKo = () => { const l = LEVELS.find(x => x.id === data.profile.level); return l ? levelText(l, sessions()[0]).ko : '수준 미선택'; };
   const sessionChips = () => sessions().map(id => { const s = SESSIONS.find(x => x.id === id); return h('span', { class: 'badge' }, GH.icon(s.icon, { cls: 'badge-ic' }), s.ko); });
   const goalChips = () => (data.profile.goals || []).map(id => { const g = GOALS.find(x => x.id === id); return g ? h('span', { class: 'badge' }, GH.icon(g.icon, { cls: 'badge-ic' }), g.ko) : null; });
-  function progressBar(list) { const done = list.filter(m => isDone(m.id)).length; return h('div', { class: 'guide-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': list.length, 'aria-valuenow': done }, h('span', { style: 'width:' + (list.length ? Math.round(100 * done / list.length) : 0) + '%' }), h('small', null, done + ' / ' + list.length + ' 완료')); }
+  function progressBar(list) { const done = list.filter(m => isDone(m.id)).length; return h('div', { class: 'guide-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': list.length, 'aria-valuenow': done }, h('span', { style: 'width:' + (list.length ? Math.round(100 * done / list.length) : 0) + '%' }), h('small', null, '추천 ' + list.length + '개 중 ' + done + '개 완료')); }
 
+  /* 설문 없이 시작할 때: 내 악기의 다음 레슨 */
+  const firstHref = () => { const s = sessions()[0] || 'guitar', l = GH.course && GH.course.next(s); return l ? GH.course.href(l.id, s) : '#/learn'; };
   /* 홈 카드: 설문 전에는 시작 안내, 후에는 다음 미션 */
   function homeCard() {
     const rerender = () => GH.router.rerender();
     if (!data.profile.onboarded) {
       return h('section', { class: 'guide-card start' },
-        h('div', null, h('span', { class: 'eyebrow' }, 'MY GUIDE'), h('h2', null, '나에게 맞는 순서를 추천받으세요'), h('p', { class: 'muted' }, '관심 있는 세션(기타 · 베이스 · 키보드 · 드럼 · 보컬), 음악 지식 수준, 목표를 세 번의 선택으로 알려 주시면 쉬운 것부터 차례로 할 일을 골라 드립니다.')),
+        h('div', null, h('span', { class: 'eyebrow' }, 'MY GUIDE'), h('h2', null, '나에게 맞는 순서를 추천받으세요'), h('p', { class: 'muted' }, '악기, 지금 수준, 하고 싶은 것. 세 가지만 고르면 쉬운 것부터 차례로 할 일을 골라 드립니다.')),
         h('div', { class: 'guide-start-btns' },
           h('button', { class: 'btn primary', type: 'button', onclick: () => openOnboarding({ onDone: rerender }) }, '30초 설문 시작 →'),
-          h('a', { class: 'btn', href: '#/learn/notes?coach=1' }, '설문 없이 첫 레슨부터')));
+          h('a', { class: 'btn', href: firstHref() }, '설문 없이 첫 레슨부터')));
     }
     const list = plan(); const n = next();
     return h('section', { class: 'guide-card' },
       h('div', { class: 'guide-card-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'MY GUIDE'), h('h2', null, n ? '다음에 할 일' : '추천 미션을 모두 마쳤어요')),
         h('div', { class: 'row', style: 'gap:6px' }, sessionChips(), h('span', { class: 'badge accent' }, levelKo()), goalChips(), h('button', { class: 'btn small', type: 'button', onclick: () => openOnboarding({ onDone: rerender }) }, '수정'))),
-      sessions().length ? null : h('button', { class: 'guide-session-ask', type: 'button', onclick: () => openOnboarding({ only: 'sessions', onDone: rerender }) }, GH.icon('spark'), '관심 있는 세션(악기)을 알려 주시면 그 세션의 기본기 연습도 추천해 드려요 →'),
+      sessions().length ? null : h('button', { class: 'guide-session-ask', type: 'button', onclick: () => openOnboarding({ only: 'sessions', onDone: rerender }) }, GH.icon('spark'), '악기를 알려 주시면 그 악기의 연습도 추천해 드려요 →'),
       n ? h('a', { class: 'guide-next', href: missionHref(n, { coach: 1 }) },
           h('span', { class: 'guide-now-tag' }, '지금 할 일 하나'),
           h('b', null, n.title), h('span', { class: 'muted' }, n.desc),
-          missionSteps(n).length ? h('ol', { class: 'guide-steps' }, missionSteps(n).slice(0, 3).map(t => h('li', null, t))) : null,
-          h('span', { class: 'guide-start' }, GH.icon('play', { size: 14 }), '누르면 페이지로 가서 하나씩 짚어 드려요'),
+          chapterOf(n) ? h('span', null, h('b', null, '레슨 ' + chapterOf(n).total + '개 중 ' + chapterOf(n).done + '개 완료'), ' · ' + (chapterOf(n).done ? '이어서' : '첫 레슨') + ': ' + chapterOf(n).next.title)
+            : missionSteps(n).length ? h('ol', { class: 'guide-steps' }, missionSteps(n).slice(0, 3).map(t => h('li', null, t))) : null,
+          h('span', { class: 'guide-start' }, GH.icon('play', { size: 14 }), '누르면 그 페이지로 가서 하나씩 짚어 드려요'),
           h('span', { class: 'guide-go', 'aria-hidden': 'true' }, GH.icon('arrow')))
         : h('p', null, '수준을 한 단계 올리거나 목표를 추가하면 새 미션이 나옵니다.'),
       progressBar(list),
-      h('a', { class: 'guide-all', href: '#/learn' }, '전체 추천 경로 보기 →'));
+      h('a', { class: 'guide-all', href: '#/learn?tab=plan' }, '추천 순서 전체 보기 →'));
   }
   /* 배우기 페이지의 맞춤 경로 */
   function planSection() {
     const rerender = () => GH.router.rerender();
-    if (!data.profile.onboarded) return h('section', { class: 'section guide-plan' }, h('h2', null, '나를 위한 경로'), h('p', { class: 'muted' }, '수준과 목표를 알려 주시면 아래 로드맵에서 지금 할 것만 골라 순서대로 보여 드립니다.'), h('button', { class: 'btn primary', type: 'button', onclick: () => openOnboarding({ onDone: rerender }) }, '수준 · 목표 고르기'));
+    if (!data.profile.onboarded) return h('section', { class: 'section guide-plan' }, h('h2', null, '나를 위한 경로'), h('p', { class: 'muted' }, '수준과 목표를 알려 주시면 지금 할 것만 골라 순서대로 보여 드려요.'), h('button', { class: 'btn primary', type: 'button', onclick: () => openOnboarding({ onDone: rerender }) }, '수준 · 목표 고르기'));
     const list = plan();
     return h('section', { class: 'section guide-plan' },
       h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { style: 'margin:0' }, '나를 위한 경로'), h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'badge accent' }, levelKo()), goalChips(), h('button', { class: 'btn small', type: 'button', onclick: () => openOnboarding({ onDone: rerender }) }, '수정'))),
       progressBar(list),
       h('ol', { class: 'mission-list' }, list.map((m, i) => h('li', { class: 'mission' + (isDone(m.id) ? ' done' : '') },
-        h('button', { class: 'mission-check', type: 'button', 'aria-pressed': isDone(m.id) ? 'true' : 'false', 'aria-label': m.title + (isDone(m.id) ? ' 완료 취소' : ' 완료로 표시'), onclick: () => { toggleDone(m.id); rerender(); } }, isDone(m.id) ? GH.icon('check') : String(i + 1).padStart(2, '0')),
-        h('a', { href: missionHref(m) }, h('b', null, m.title), h('small', null, m.desc))))));
+        m.course || m.lesson ? h('span', { class: 'mission-check auto', title: '레슨을 마치면 저절로 표시돼요' }, GH.icon('check'))
+          : h('button', { class: 'mission-check', type: 'button', 'aria-pressed': isDone(m.id) ? 'true' : 'false', 'aria-label': m.title + (isDone(m.id) ? ' 완료 취소' : ' 완료로 표시'), title: '해 봤으면 눌러서 완료로 표시', onclick: () => { toggleDone(m.id); rerender(); } }, GH.icon('check')),
+        h('a', { href: missionHref(m) }, h('b', null, (i + 1) + '. ' + m.title), h('small', null, (chapterOf(m) ? '레슨 ' + chapterOf(m).total + '개 중 ' + chapterOf(m).done + '개 완료 · ' : '') + m.desc))))));
   }
   /* 페이지 위 가이드 막대 */
   function pageInfo(path) { const hit = PAGES.filter(([p]) => path === p || path.startsWith(p.endsWith('/') ? p : p + '/') || (p.endsWith('/') && path.startsWith(p))).sort((a, b) => b[0].length - a[0].length)[0]; return hit || null; }
@@ -349,13 +386,12 @@
     if (route.path === '/' || route.path === '/learn' || route.path.startsWith('/learn/') || data.profile.showGuides === false) return;
     const info = pageInfo(route.path); const mission = data.profile.onboarded ? missionFor(route) : null;
     if (!info && !mission) return;
-    /* 처음 두 번 방문할 때만 펼쳐 둔다 (초보 수준일 때) */
-    const beginner = (!data.profile.onboarded || levelIdx() <= 1) && (data.visits[route.path] || 0) <= 2;
-    const open = openState[route.path] != null ? openState[route.path] : beginner;
+    /* 접어 둔다: 첫 쪽에 본문이 바로 보이게. 할 일을 하나씩 짚어 주는 것은 아래 막대의 ? 가 한다 */
+    const open = !!openState[route.path], plain = GH.app.PLAIN[route.path];
     const n = next();
     const S = GH.coach && GH.coach.stepsFor(route); const coachSteps = S ? S.map(x => x.say) : null;
     const box = h('details', { class: 'page-guide', open: open ? true : null, ontoggle: e => { openState[route.path] = e.currentTarget.open; } },
-      h('summary', null, h('span', { class: 'guide-dot', 'aria-hidden': 'true' }, GH.icon('note')), h('span', null, mission ? '미션 · ' + mission.title : '이 페이지에서 할 일'), mission && isDone(mission.id) ? h('span', { class: 'badge accent' }, '완료') : null, h('span', { class: 'pg-toggle', 'aria-hidden': 'true' }, GH.icon('sharp', { cls: 'when-closed' }), GH.icon('natural', { cls: 'when-open' }))),
+      h('summary', null, h('span', { class: 'guide-dot', 'aria-hidden': 'true' }, GH.icon('note')), h('span', null, mission ? '미션 · ' + mission.title : plain || '이 페이지에서 할 일', h('small', null, ' 할 일 보기')), mission && isDone(mission.id) ? h('span', { class: 'badge accent' }, '완료') : null, h('span', { class: 'pg-toggle', 'aria-hidden': 'true' }, GH.icon('sharp', { cls: 'when-closed' }), GH.icon('natural', { cls: 'when-open' }))),
       h('div', { class: 'page-guide-body' },
         info ? h('p', null, info[1]) : null,
         coachSteps ? h('ol', null, coachSteps.map(t => h('li', null, t))) : info ? h('ol', null, info[2].map(t => h('li', null, t))) : null,
@@ -365,10 +401,10 @@
           mission ? h('button', { class: 'btn small', type: 'button', onclick: () => { toggleDone(mission.id); decorate(GH.router.current()); } }, isDone(mission.id) ? '완료 취소' : [GH.icon('check'), '미션 완료']) : null,
           n && (!mission || n.id !== mission.id) ? h('a', { class: 'btn small', href: missionHref(n) }, '다음 미션: ' + n.title + ' →') : null,
           !data.profile.onboarded ? h('button', { class: 'btn small', type: 'button', onclick: () => openOnboarding({ onDone: () => GH.router.rerender() }) }, '맞춤 추천 받기') : null,
-          h('button', { class: 'btn small ghost', type: 'button', onclick: () => { setProfile({ showGuides: false }); decorate(GH.router.current()); } }, '가이드 숨기기'))));
+          h('button', { class: 'btn small ghost', type: 'button', onclick: () => { setProfile({ showGuides: false }); decorate(GH.router.current()); } }, '모든 페이지에서 이 안내 끄기'))));
     app.insertBefore(box, app.firstChild);
   }
   function resetProgress() { data.done = {}; data.visits = {}; save(); GH.events.emit('guide', data); }
 
-  GH.guide = { LEVELS, GOALS, SESSIONS, sessions, josa, levelText, sessionChips, MISSIONS, PAGES, missionHref, profile, setProfile, plan, next, isDone, toggleDone, missionFor, openOnboarding, shouldOnboard, homeCard, planSection, decorate, resetProgress, levelKo };
+  GH.guide = { novice: () => levelIdx() <= 1, LEVELS, GOALS, SESSIONS, sessions, josa, levelText, sessionChips, MISSIONS, PAGES, missionHref, profile, setProfile, plan, next, isDone, toggleDone, missionFor, openOnboarding, shouldOnboard, homeCard, planSection, decorate, resetProgress, levelKo, firstHref, starterOf: s => (levelIdx() === 0 ? s.first : s.starter) };
 })();

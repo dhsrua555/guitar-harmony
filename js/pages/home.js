@@ -156,12 +156,13 @@
     const mode = GH.mode.get(), shown = mode || 'guitar';
     const M = G.SESSIONS.find(s => s.id === shown);
     const chs = GH.course.chapters(shown), first = chs[0] && chs[0].lessons[0];
-    const nLessons = chs.reduce((a, c) => a + c.lessons.length, 0);
-    const ex = (GH.data.technique || []).find(e => e.id === M.starter.id);
-    const widget = ex && GH.course.WIDGETS.practice ? GH.course.WIDGETS.practice(M.starter, { sess: shown }) : null;
-    return h('section', { class: 'wrap home-mode reveal', 'aria-labelledby': 'home-mode-title' },
+    const nLessons = chs.reduce((a, c) => a + c.lessons.length, 0), nDone = chs.reduce((a, c) => a + c.lessons.filter(l => GH.course.isDone(l.id)).length, 0);
+    const next = GH.course.next(shown) || first;
+    const st = G.starterOf(M), ex = (GH.data.technique || []).find(e => e.id === st.id);   /* 완전히 처음이면 가장 쉬운 연습 */
+    const widget = ex && GH.course.WIDGETS.practice ? GH.course.WIDGETS.practice(st, { sess: shown }) : null;
+    return h('section', { class: 'wrap home-mode pg-page reveal', 'aria-labelledby': 'home-mode-title' },
       h('div', { class: 'display-head' }, h('span', { class: 'en' }, 'PICK YOUR INSTRUMENT'), h('h2', { id: 'home-mode-title' }, '내 악기로 바로 시작'),
-        h('p', null, '악기 하나만 누르세요. 소리 · 기초 코스 · 추천 · 백킹 트랙이 그 악기에 맞춰지고, 아래에서 바로 첫 연습을 따라 할 수 있어요.')),
+        h('p', null, '악기 하나만 누르세요. 레슨 · 소리 · 추천이 그 악기에 맞춰지고, 바로 첫 연습을 따라 할 수 있어요.')),
       h('div', { class: 'home-mode-picks', role: 'group', 'aria-label': '내 악기 고르기' }, G.SESSIONS.map(s => h('button', {
         class: 'home-mode-pick' + (s.id === shown ? ' active' : '') + (s.id === mode ? ' mine' : ''), type: 'button', 'aria-pressed': s.id === mode ? 'true' : 'false',
         onclick: () => { if (s.id !== mode) GH.mode.set(s.id); }
@@ -175,9 +176,17 @@
           h('ul', { class: 'mode-changes' }, M.changes.map(([k, v]) => h('li', null, h('span', null, k), v))),
           !mode ? h('p', { class: 'muted small' }, '아직 악기를 고르지 않아 기타로 보여 드려요. 위에서 하나를 누르면 바로 바뀝니다.') : null,
           h('div', { class: 'home-mode-links' },
-            first ? h('a', { class: 'btn primary', href: GH.course.href(first.id, shown) }, I('learn'), M.ko + ' 기초 코스 시작', h('small', { class: 'hm-count' }, chs.length + '장 · ' + nLessons + '레슨')) : null,
+            first ? h('a', { class: 'btn primary', href: GH.course.href(next.id, shown) }, I('learn'), nDone ? '이어서 하기: ' + next.title : M.ko + ' 기초 코스 시작', h('small', { class: 'hm-count' }, nDone ? '레슨 ' + nLessons + '개 중 ' + nDone + '개 완료' : chs.length + '장 · 레슨 ' + nLessons + '개')) : null,
             h('a', { class: 'btn', href: '#/' + shown }, I(M.icon), M.ko + ' 메뉴 전체'),
             h('a', { class: 'btn', href: '#/backing' }, I('backing'), '백킹 트랙에서 합주')))));
+  }
+
+  /* 첫 화면에서 바로 누를 것 하나: 설문 전에는 설문 · 첫 레슨, 후에는 다음에 할 일 */
+  function heroGo() {
+    const G = GH.guide; if (!G) return null;
+    const n = G.profile().onboarded ? G.next() : null;
+    return h('div', { class: 'hero-go' }, n ? h('a', { class: 'btn primary', href: G.missionHref(n, { coach: 1 }) }, '다음에 할 일: ' + n.title + ' →')
+      : [h('button', { class: 'btn primary', type: 'button', onclick: () => G.openOnboarding({ onDone: () => GH.router.rerender() }) }, '나에게 맞는 순서 추천받기'), h('a', { class: 'btn', href: G.firstHref() }, '바로 첫 레슨 →')]);
   }
 
   GH.pages['/'] = {
@@ -187,35 +196,37 @@
       const A = GH.app; const key = A.key();
 
       /* 히어로 + 큰 검색 */
-      const input = h('input', { type: 'search', class: 'home-search-input', placeholder: '코드, 스케일, 진행을 검색 (예: Cmaj7, 도리안, ii-V-I)', autocomplete: 'off', spellcheck: 'false', 'aria-label': '검색' });
+      const input = h('input', { type: 'search', class: 'home-search-input', placeholder: innerWidth <= 480 ? '검색 (예: 조율, 화음)' : '무엇이든 검색 (예: 조율, 화음, 박자, Am7)', autocomplete: 'off', spellcheck: 'false', 'aria-label': '검색' });
       const results = h('div', { class: 'search-results home-results', role: 'listbox', hidden: true });
       GH.search.bind(input, results);
-      el.appendChild(h('section', { class: 'home-hero' },
+      el.appendChild(h('section', { class: 'home-hero pg-page' },
         h('div', { class: 'wrap hero-grid' },
           h('div', { class: 'hero-copy' },
             h('span', { class: 'eyebrow' }, 'GUITAR · BASS · KEYS · DRUMS · VOCAL'),
             h('h1', { class: 'hero-title en', lang: 'en', 'aria-label': 'Band Harmony' }, h('span', { class: 'ln' }, 'BAND'), h('span', { class: 'ln hot' }, 'HARMONY')),
-            h('p', { class: 'hero-lead' }, '기타 · 베이스 · 키보드 · 드럼 · 보컬 기본기부터 코드 진행, 스케일, 음감 훈련까지. 쉬운 것은 앞에, 어려운 것은 안쪽에 두었습니다.'),
+            h('p', { class: 'hero-lead' }, '악기를 처음 잡는 사람도 됩니다. 기타 · 베이스 · 키보드 · 드럼 · 보컬을 눌러 보고 들으면서 하나씩 배워요. 합주를 하는 사람에게는 코드 진행 · 스케일 · 음감 훈련이 있어요.'),
+            heroGo(),
             h('div', { class: 'home-search', role: 'search' }, h('span', { class: 'search-icon', 'aria-hidden': 'true' }, I('search')), input, results)),
           heroArt())));
       el.appendChild(marquee(['GUITAR', 'BASS', 'KEYS', 'DRUMS', 'VOCAL', 'CHORDS', 'SCALES', 'PROGRESSIONS', 'EAR TRAINING', 'RHYTHM', 'VOICINGS', 'MODES']));
-      const hook = modeHook(); if (hook) el.appendChild(hook);
 
       /* 맞춤 가이드 (처음 방문이면 설문 창) */
       if (GH.guide) {
-        el.appendChild(h('div', { class: 'wrap home-guide reveal' }, GH.guide.homeCard()));
+        el.appendChild(h('div', { class: 'wrap home-guide pg-page reveal' }, GH.guide.homeCard()));
         if (GH.guide.shouldOnboard() && document.getElementById('app') === el) {
           const open = () => setTimeout(() => { if (document.body.contains(el) && GH.guide.shouldOnboard()) GH.guide.openOnboarding({ onDone: () => GH.router.rerender() }); }, 450);
           if (GH.intro && GH.intro.active()) GH.intro.after(open); else open();
         }
       }
 
+      const hook = modeHook(); if (hook) el.appendChild(hook);
+
       /* 무엇을 할까요: 세 갈래 */
       let root = key, q = 'maj';
       const rootSel = A.rootSelect(root, v => { root = v; });
       const qSel = A.qualitySelect(q, v => { q = v; }, x => x.level <= 2);
       const go = () => h('span', { class: 'path-go', 'aria-hidden': 'true' }, I('arrow'));
-      el.appendChild(h('section', { class: 'wrap home-paths reveal' },
+      el.appendChild(h('section', { class: 'wrap home-paths pg-page reveal' },
         displayHead('무엇을 할까요?', "WHAT'S NEXT", '세 갈래 중 하나를 고르세요. 어디서 시작해도 서로 이어집니다.'),
         h('div', { class: 'path-grid' },
           h('a', { href: '#/learn', class: 'path-card c-pink' },
@@ -230,20 +241,25 @@
             h('span', { class: 'path-num' }, '03'), h('span', { class: 'path-ic', 'aria-hidden': 'true' }, I('headphones')),
             h('div', { class: 'title' }, '귀와 손 연습하기'), h('p', null, '계이름 · 인터벌 · 코드 퀴즈로 음감을 기르고, 메트로놈과 백킹 트랙 위에서 연주합니다.'), go()))));
 
-      /* 더 깊이: 섹션별 링크 (둥근 경계의 색 띠) */
+      /* 더 깊이: 갈래 탭을 누르면 그 갈래의 페이지들 */
       const secs = A.SECTIONS.filter(s => s.items.length);
-      el.appendChild(h('section', { class: 'band band-pink curve-top home-more' },
-        h('div', { class: 'wrap reveal' },
-          displayHead('더 깊이 들어가기', 'DEEP DIVE', '기초는 앞에, 심화는 뒤에 있습니다. 옆의 p · mp · mf · f · ff 는 난이도예요 (p 입문 → ff 고급).'),
-          h('div', { class: 'home-more-grid' }, secs.map(s => h('div', { class: 'home-more-col' },
-            h('a', { class: 'home-more-head', href: '#' + s.path }, h('span', { class: 'hm-ic', 'aria-hidden': 'true' }, I(s.icon)), h('span', null, s.label, h('small', null, s.en))),
-            h('ul', { class: 'plain home-more-list' }, s.items.map(([p, label, level]) => h('li', null, h('a', { href: '#' + p }, I(GH.icon.forRoute(p), { cls: 'li-ic' }), label), A.levelBadge(level))))))))));
+      let sec = secs.find(s => s.id === (GH.mode && GH.mode.get())) || secs[0];
+      const tabRow = h('div', { class: 'home-more-tabs', role: 'tablist', 'aria-label': '갈래' }), grid = h('div', { class: 'home-more-col', role: 'tabpanel' });
+      const drawMore = () => {
+        GH.ui.clear(tabRow); GH.ui.clear(grid);
+        secs.forEach(s => tabRow.appendChild(h('button', { type: 'button', role: 'tab', class: 'chip' + (s === sec ? ' active' : ''), 'aria-selected': s === sec ? 'true' : 'false', onclick: () => { sec = s; drawMore(); tabRow.querySelector('.active').focus({ preventScroll: true }); } }, I(s.icon), s.label)));
+        grid.append(h('a', { class: 'home-more-head', href: '#' + sec.path }, h('span', { class: 'hm-ic', 'aria-hidden': 'true' }, I(sec.icon)), h('span', null, sec.label, h('small', null, sec.en))),
+          h('ul', { class: 'plain home-more-list' }, sec.items.map(([p, label, level]) => h('li', null, h('a', { href: '#' + p }, I(GH.icon.forRoute(p), { cls: 'li-ic' }), h('span', null, label, h('small', null, A.PLAIN[p]))), A.levelBadge(level)))));
+      };
+      drawMore();
+      el.appendChild(h('section', { class: 'band band-pink home-more pg-page' },
+        h('div', { class: 'wrap reveal' }, displayHead('더 깊이 들어가기', 'DEEP DIVE', '갈래를 누르면 그 안의 페이지가 나와요. 옆의 글자는 난이도예요 (입문 → 기초 → 중급 → 중상급 → 고급).'), tabRow, grid)));
 
       /* 현재 키의 다이어토닉 코드: 리드 시트처럼 */
       const dia = GH.chords.diatonic(key, 'ionian', false);
-      el.appendChild(h('section', { class: 'band band-sky curve-top home-key' },
+      el.appendChild(h('section', { class: 'band band-sky home-key pg-page' },
         h('div', { class: 'wrap reveal' },
-          h('div', { class: 'home-key-head' }, h('div', null, h('span', { class: 'en' }, 'KEY OF ' + N.pretty(key).toUpperCase()), h('h2', null, N.pretty(key) + ' 메이저의 기본 코드')), h('span', { class: 'home-key-note' }, '상단 키를 바꾸면 사이트 전체가 따라옵니다')),
+          h('div', { class: 'home-key-head' }, h('div', null, h('span', { class: 'en' }, 'KEY OF ' + N.pretty(key).toUpperCase()), h('h2', null, N.pretty(key) + ' 메이저의 기본 코드')), h('span', { class: 'home-key-note' }, '코드를 누르면 소리와 잡는 법이 나와요')),
           h('div', { class: 'sheet' }, A.chordStrip(dia.map(d => Object.assign(d.chord, { roman: d.roman, fn: d.fn })), { link: true })))));
     }
   };

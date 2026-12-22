@@ -98,15 +98,14 @@
     if (!svg) return;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxWidth = Math.round(W * (maxScale || 1)) + 'px';
-    svg.style.minWidth = Math.round(Math.min(W, 520) * 0.78) + 'px'; /* 너무 작아지면 가로 스크롤 */
   }
   /* 높은음자리표 맨 윗줄 F5 · 맨 아랫줄 E4 의 음 높이 (한 step = 5px) */
   const TOP_STEP = 38, BOTTOM_STEP = 30;
 
   /* 오선 그림판: div 안에 SVG 렌더러를 W × H 로 */
-  function board(VF, W, H, cls) {
-    const div = document.createElement('div');
-    div.className = 'staff-box rb' + (cls ? ' ' + cls : '');
+  const staffBox = cls => { const div = document.createElement('div'); div.className = 'staff-box rb' + (cls ? ' ' + cls : ''); return div; };
+  function board(VF, W, H, div) {
+    div = div || staffBox();
     const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
     renderer.resize(W, H);
     return { div, ctx: renderer.getContext(), svg: div.querySelector('svg') };
@@ -157,14 +156,17 @@
       lines.push({ padTop: hasChord ? chordLift + 22 : Math.max(28, above + 18), chordLift, padBottom: Math.max(30, below + 26) });
     }
     const headH = opts.title ? 68 : opts.style ? 28 : 0;
-    let y0 = headH + 4;
-    lines.forEach(L => { L.top = y0 + L.padTop; y0 += L.padTop + 40 + L.padBottom; });
-    const { div, ctx, svg } = board(VF, totalW, y0 + 4);
-    fitSvg(svg, totalW, y0 + 4, 1.3);
-    if (svg) sheetHeader(svg, totalW, opts.title, opts.style);
+    /* 한 줄 = SVG 하나: 화면이 낮으면 줄 단위로 다음 쪽에 넘긴다 (pager.js) */
+    const div = staffBox();
+    lines.forEach((L, li) => {
+      const y0 = li ? 4 : headH + 4, H = y0 + L.padTop + 40 + L.padBottom + 4;
+      const row = document.createElement('div'); div.appendChild(row);
+      Object.assign(L, board(VF, totalW, H, row)); L.top = y0 + L.padTop; fitSvg(L.svg, totalW, H, 1.3);
+    });
+    if (lines.length) sheetHeader(lines[0].svg, totalW, opts.title, opts.style);
     const chordMarks = [];
     measures.forEach((m, mi) => {
-      const line = Math.floor(mi / perLine), col = mi % perLine; const L = lines[line];
+      const line = Math.floor(mi / perLine), col = mi % perLine; const L = lines[line], ctx = L.ctx;
       const x = 10 + (col === 0 ? 0 : CLEF + col * MW);
       const stave = new Stave(x, L.top - 40, MW + (col === 0 ? CLEF : 0));
       if (col === 0) { stave.addClef('treble'); if (mi === 0) addTime(VF, stave); }
@@ -189,7 +191,7 @@
     let last = { line: -1, end: 0 };
     chordMarks.forEach(c => {
       const x = c.line === last.line ? Math.max(c.x, last.end + 6) : c.x;
-      if (svg) svg.appendChild(chordText(c.sym, x, c.y));
+      lines[c.line].svg.appendChild(chordText(c.sym, x, c.y));
       last = { line: c.line, end: x + chordWidth(c.sym) };
     });
     return div;
@@ -240,13 +242,13 @@
     const perBar = 4;
     const bars = []; for (let i = 0; i < columns.length; i += perBar) bars.push(columns.slice(i, i + perBar));
     const BW = 230, FIRST = 50;
-    const width = Math.max(360, opts.width || 900);
+    const width = opts.width || 900;
     const perLine = Math.max(1, Math.floor((width - FIRST - 20) / BW));
     const lines = Math.ceil(bars.length / perLine);
     const staffH = layout === 'grand' ? 190 : 110;
     const totalW = FIRST + Math.min(bars.length, perLine) * BW + 20;
-    const { div, ctx, svg } = board(VF, totalW, lines * staffH + 20, 'voices-staff');
-    fitSvg(svg, totalW, lines * staffH + 20, 1.25);
+    const div = staffBox('voices-staff');
+    const boards = Array.from({ length: lines }, () => { const row = document.createElement('div'); div.appendChild(row); const b = board(VF, totalW, staffH + 14, row); fitSvg(b.svg, totalW, staffH + 14, 1.25); return b; });
     const colors = opts.colors || [];
     const noteEls = [];
     const build = (col, part) => {
@@ -258,8 +260,8 @@
       return n;
     };
     bars.forEach((bar, bi) => {
-      const line = Math.floor(bi / perLine), colIdx = bi % perLine;
-      const x = 10 + (colIdx === 0 ? 0 : FIRST + colIdx * BW - 10), y = 10 + line * staffH;
+      const colIdx = bi % perLine, ctx = boards[Math.floor(bi / perLine)].ctx;
+      const x = 10 + (colIdx === 0 ? 0 : FIRST + colIdx * BW - 10), y = 10;
       const w = colIdx === 0 ? FIRST + BW - 10 : BW;
       const parts = layout === 'grand' ? ['treble', 'bass'] : [layout];
       const staves = parts.map((clef, k) => { const s = new Stave(x, y + k * 80, w); if (colIdx === 0) s.addClef(clef); s.setContext(ctx).draw(); return s; });

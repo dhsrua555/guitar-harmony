@@ -52,10 +52,10 @@
     if (GH.player) GH.player.stop();
     const app = document.getElementById('app');
     const prev = current;
-    /* 같은 페이지 안에서 다시 그릴 때(건반 누르기, 선택 바꾸기, 탭 등 rerender · go)는 스크롤 위치를 그대로 둔다.
-       가로로 스크롤되는 지판 · 표도 제자리로. 링크를 눌러 온 경우(hashchange, focus)는 맨 위로 */
+    /* 같은 페이지 안에서 다시 그릴 때(건반 누르기, 선택 바꾸기, 탭 등 rerender · go)는 보던 화면(쪽)을 그대로 둔다.
+       링크를 눌러 온 경우(hashchange, focus)는 첫 화면으로, 뒤로 온 경우는 떠날 때 보던 화면으로 (GH.pager, app.js 의 route) */
     const samePage = !!prev && prev.path === path && !options.focus;
-    const keep = samePage ? { y: window.scrollY, inner: innerScrolls(app) } : null;
+    const keep = samePage ? { inner: innerScrolls(app) } : null;
     GH.ui.clear(app);
     current = { path, query, params: m.params, page: m.page, samePage: !!keep };
     stamp(options.replace, !prev);
@@ -66,7 +66,6 @@
     if (!prev || prev.path !== path) { app.classList.remove('page-enter'); void app.offsetWidth; app.classList.add('page-enter'); }
     GH.events.emit('route', current);
     if (keep) restoreScroll(app, keep);
-    else if (!query.noscroll) window.scrollTo(0, 0);
     if (options.focus && !keep) app.focus({ preventScroll: true });
   }
   /* 가로 스크롤 상자: 클래스 이름 + 같은 클래스 안에서 몇 번째인지로 짝을 맞춘다 */
@@ -77,20 +76,7 @@
     });
     return out;
   }
-  function restoreScroll(root, keep) {
-    const html = document.documentElement; const sb = html.style.scrollBehavior;
-    const put = () => { html.style.scrollBehavior = 'auto'; window.scrollTo(0, keep.y); html.style.scrollBehavior = sb; };
-    put();
-    keep.inner.forEach(([cls, i, x]) => { const e = root.getElementsByClassName(cls)[i]; if (e) e.scrollLeft = x; });
-    /* 악보처럼 늦게 그려지는 것 때문에 페이지가 잠깐 짧아졌다면 몇 프레임 동안 다시 맞춘다 (그사이 직접 스크롤하면 멈춤) */
-    let n = 0, last = window.scrollY;
-    const again = () => {
-      if (++n > 12 || Math.abs(window.scrollY - last) > 2) return;
-      if (Math.abs(window.scrollY - keep.y) > 2) put();
-      last = window.scrollY; requestAnimationFrame(again);
-    };
-    requestAnimationFrame(again);
-  }
+  function restoreScroll(root, keep) { keep.inner.forEach(([cls, i, x]) => { const e = root.getElementsByClassName(cls)[i]; if (e) e.scrollLeft = x; }); }
   /* 이동. 같은 경로 안에서의 변화(탭, 필터, 마디 선택)는 히스토리를 쌓지 않고 바꿔치기한다 */
   function go(path, query, opts) {
     opts = opts || {};

@@ -29,7 +29,7 @@
     if (opts.title !== false) {
       el.appendChild(svg('text', { class: 'title', x: W / 2, y: 11 }, opts.title != null ? opts.title : (v.symbol || '')));
       const sub = opts.sub != null ? opts.sub : (v.name || '');
-      if (sub) el.appendChild(svg('text', { class: 'sub', x: W / 2, y: 24 }, sub));
+      if (sub && sub !== v.symbol) el.appendChild(svg('text', { class: 'sub', x: W / 2, y: 24 }, sub));
     }
     const grid = svg('g', { class: 'grid' });
     let gd = '';
@@ -59,7 +59,7 @@
         og.appendChild(S().path(S().ellipse(x, fy(0) - 8, 4.5, 4.3), 'dot open'));
         el.appendChild(og);
       }
-      const cls = v.labels && v.labels[i] ? N.ivClass(v.labels[i]) : 'iv-s';
+      const cls = !opts.plain && v.labels && v.labels[i] ? N.ivClass(v.labels[i]) : 'iv-s';
       if (f > 0) {
         const k = f - base + 1; const y = fy(k) - CH / 2;
         const midi = GH.voicings.STD[i] + f;

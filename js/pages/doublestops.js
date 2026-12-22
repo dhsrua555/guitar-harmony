@@ -21,7 +21,7 @@
     if (fallback) box.appendChild(h('p', { class: 'muted', style: 'font-size:.84rem' }, fallback + '개 음은 선택한 줄 간격으로는 잡을 수 없어 다른 줄 간격으로 배치했습니다.'));
     const tempo = () => (typeof cfg.tempo === 'function' ? cfg.tempo() : cfg.tempo) || 90;
     const lick = { key: 'C', tempo: tempo(), notes: path.map((p, i) => p ? { ns: p.ns, d: 1 } : { rest: true, d: 1 }) };
-    const tab = GH.render.tab(lick);
+    const tab = GH.render.tabLines(lick, { width: GH.ui.pageWidth() });
     /* 지판: 쓰인 자리만, 두 음 모두 */
     const used = path.filter(Boolean);
     const frets = [].concat(...used.map(p => p.ns.map(n => n[1])));
@@ -32,10 +32,10 @@
     const fb = GH.render.fretboard({ notes: fbNotes, pref: cfg.pref, from, to, tuning, capo, labelMode: 'degree' });
     const play = () => GH.player.playLick(lick, { tempo: tempo(), tuning, onNote: (i, ev) => { tab.highlight(i); fb.highlightMany(i >= 0 && ev && ev.ns ? ev.ns : []); } });
     box.appendChild(h('div', { class: 'row', style: 'margin:6px 0 10px' }, GH.app.playBtn('▶ 더블스탑 듣기', play, 'primary'), GH.app.stopBtn(), capo ? h('span', { class: 'muted', style: 'font-size:.84rem' }, '카포 ' + capo + '프렛 기준. TAB 숫자는 실제 프렛 번호입니다.') : null));
-    box.appendChild(h('div', { style: 'overflow-x:auto' }, tab.el));
+    box.appendChild(tab.el);
     box.appendChild(h('div', { style: 'margin-top:10px' }, fb.el));
     box.appendChild(h('div', { class: 'legend', style: 'margin-top:6px' }, h('span', { class: 'iv-3' }, h('span', { class: 'sw' }), '위 음 (높은 줄)'), h('span', { class: 'iv-5' }, h('span', { class: 'sw' }), '아래 음 (낮은 줄)')));
-    const staff = GH.render.staff(lick, { pref: cfg.pref, tuning, width: 1000 });
+    const staff = GH.render.staff(lick, { pref: cfg.pref, tuning, width: GH.ui.pageWidth() });
     if (staff) box.appendChild(h('div', { style: 'margin-top:10px' }, h('p', { class: 'muted', style: 'font-size:.82rem;margin:0 0 4px' }, '오선 (기타 악보 관례대로 실음보다 한 옥타브 높게 적음)'), staff));
     box.path = path;
     return box;

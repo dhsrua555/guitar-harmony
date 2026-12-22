@@ -26,7 +26,7 @@
   const state = {
     tab: 'degree',
     settings: { degree: { keyMode: 'fixed', ref: 'scale', range: '1' }, interval: { dir: 'asc', set: 'scale' }, root: { len: '1', pool: 'basic', ref: 'cadence', sevenths: '0' }, chord: { set: 'triads' }, mode: {}, prog: {}, rhythm: { level: '1', tempo: 80 } },
-    scores: {}, key: null, refDone: false, current: null, answered: false, lastPick: null, lastOk: false, picks: []
+    scores: {}, key: null, refDone: false, current: null, heard: false, answered: false, lastPick: null, lastOk: false, picks: []
   };
   const score = tab => state.scores[tab] || (state.scores[tab] = { ok: 0, total: 0, streak: 0, best: 0 });
   const ivSemi = iv => iv === '8' ? 12 : N.ivSemi(iv);
@@ -79,7 +79,8 @@
     return { events: evs, end: t };
   }
   const REF_OPTIONS = [{ value: 'scale', label: '스케일(도–레–미–파–솔–라–시–도)' }, { value: 'cadence', label: '케이던스(종지: I–IV–V7–I)' }, { value: 'both', label: '케이던스 + 스케일' }, { value: 'newkey', label: '키가 바뀔 때만 케이던스' }, { value: 'none', label: '기준음 없이' }];
-  function ensureKey(keyMode) { if (state.key == null || keyMode === 'random') { state.key = rand(12); state.refDone = false; } }
+  function ensureKey(keyMode) { if (state.key == null) { state.key = 0; state.refDone = false; } /* 처음은 C 메이저: 도 = C 로 배운 그대로 */
+    else if (keyMode === 'random') { state.key = rand(12); state.refDone = false; } }
   const keyLabel = () => N.pretty(N.niceName(state.key || 0)) + ' 메이저';
 
   /* ---- 퀴즈 정의 ---- */
@@ -111,7 +112,7 @@
       ],
       explain: c => {
         const octUp = c.midi - c.tonic >= 12 ? 12 : 0;
-        return [h('span', null, '정답: ', h('b', null, c.answer + ' ' + DEGREES[Number(c.answer) - 1][1]), ' · 음이름 ' + N.pretty(c.noteName) + ' (' + N.pretty(c.keyName) + ' 메이저)'),
+        return [h('span', null, '정답: ', h('b', null, c.answer + ' ' + DEGREES[Number(c.answer) - 1][1]), ' · 음이름 ' + N.pretty(c.noteName) + ' (' + N.pretty(c.keyName) + ' 메이저' + (c.keyName === 'C' ? '' : ': 여기서는 ' + N.pretty(c.keyName) + ' 음을 "도"로 불러요') + ')'),
           btn('▶ 도에서 정답까지 스케일로', () => playSequence(noteEvents(MAJOR_SEMIS.slice(0, Number(c.answer)).map(s => c.tonic + s + octUp), 0.3, 0.32).concat([{ at: Number(c.answer) * 0.3 + 0.2, midis: [c.midi], dur: 1.2, gain: 1 }]))),
           btn('▶ 토닉 → 정답 음', () => playSequence([{ at: 0, midis: [c.tonic], dur: 0.8, gain: 0.9 }, { at: 0.85, midis: [c.midi], dur: 1.4, gain: 1 }])),
           state.lastOk ? null : btn('▶ 내가 고른 ' + DEGREES[Number(state.lastPick) - 1][1], () => playSequence([{ at: 0, midis: [c.tonic], dur: 0.8, gain: 0.9 }, { at: 0.85, midis: [c.tonic + MAJOR_SEMIS[Number(state.lastPick) - 1] + octUp], dur: 1.4, gain: 1 }]))];
@@ -250,8 +251,10 @@
   /* ---- 진행 ---- */
   function newQuestion() {
     state.current = Object.assign(QUIZZES[state.tab].make(), { tab: state.tab });
-    state.answered = false; state.lastPick = null; state.lastOk = false; state.picks = [];
+    state.heard = false; state.answered = false; state.lastPick = null; state.lastOk = false; state.picks = [];
   }
+  const ask = c => (state.heard ? '이제 ' : '▶ 문제 듣기를 누른 뒤 ') + (c.multi > 1 ? '코드 순서대로 루트의 계이름을 고르세요.' : '답을 고르세요.');
+  const playQuestion = () => { state.heard = true; const s = document.querySelector('.quiz .quiz-ask'), fb = document.querySelector('.quiz .quiz-feedback'); if (s) s.textContent = ask(state.current); else if (fb && !state.answered) { GH.ui.clear(fb).appendChild(h('span', { class: 'muted quiz-ask' }, ask(state.current))); } QUIZZES[state.tab].play(state.current); };
   function refresh(box) { newQuestion(); renderQuiz(box); }
   function finish(box, v) {
     const c = state.current; const sc = score(state.tab);
@@ -264,13 +267,18 @@
   function answer(box, v) {
     if (state.answered) return;
     const c = state.current;
+    if (!state.heard) {   /* 듣기 전에 누른 답은 세지 않는다 */
+      const fb = GH.ui.clear(box.querySelector('.quiz-feedback')); fb.appendChild(h('b', null, '먼저 ▶ 문제 듣기를 눌러 소리를 들어 보세요.'));
+      box.querySelector('.quiz-play').focus({ preventScroll: true }); return;
+    }
     if (c.multi && c.multi > 1) {
       state.picks.push(v);
       if (state.picks.length < c.multi) { renderQuiz(box); return; }
       finish(box, state.picks.join('-'));
     } else finish(box, v);
   }
-  const keyHint = i => i < 9 ? String(i + 1) : String.fromCharCode(56 + i); /* 10번째부터 A, B, C */
+  /* 답을 고르는 자판: 답이 도수(1~8)면 그 숫자 그대로, 아니면 순서 (10번째부터 A, B, C) */
+  const keysOf = c => c.options.every(v => /^[1-9]$/.test(v)) ? c.options : c.options.map((_, i) => i < 9 ? String(i + 1) : String.fromCharCode(56 + i));
 
   function renderQuiz(box) {
     GH.ui.clear(box);
@@ -282,15 +290,16 @@
     card.appendChild(h('p', { class: 'muted', style: 'margin:0 0 10px' }, Q.prompt));
     const settingsNodes = Q.settings ? Q.settings(box) : [];
     if (settingsNodes.length) card.appendChild(h('div', { class: 'toolbar', style: 'margin:0 0 12px' }, settingsNodes));
-    const playBtn = h('button', { class: 'btn primary quiz-play', type: 'button', onclick: () => Q.play(c) }, '▶ 문제 듣기');
-    const nextBtn = h('button', { class: 'btn quiz-next', type: 'button', onclick: () => {
+    const playBtn = h('button', { class: 'btn quiz-play' + (state.answered ? '' : ' primary'), type: 'button', onclick: playQuestion }, state.answered ? '▶ 이 문제 다시 듣기' : '▶ 문제 듣기');
+    const nextBtn = h('button', { class: 'btn quiz-next' + (state.answered ? ' primary' : ''), type: 'button', onclick: () => {
       refresh(box);
-      setTimeout(() => { QUIZZES[state.tab].play(state.current); const pb = box.querySelector('.quiz-play'); if (pb) pb.focus({ preventScroll: true }); }, 60);
+      setTimeout(() => { playQuestion(); const pb = box.querySelector('.quiz-play'); if (pb) pb.focus({ preventScroll: true }); }, 60);
     } }, '다음 문제 →');
     const extras = (Q.extra ? Q.extra(c) : []).map(b => btn(b.label, b.fn));
-    card.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, playBtn, extras, GH.app.stopBtn(), nextBtn,
+    const stage = h('div', { class: 'pg-whole' }, h('div', { class: 'row', style: 'margin-bottom:10px' }, playBtn, extras, GH.app.stopBtn(), nextBtn)); card.appendChild(stage);
+    const scoreRow = h('div', { class: 'row' },
       h('span', { class: 'quiz-score' }, '점수 ', h('b', null, sc.ok + ' / ' + sc.total), sc.total ? ' (' + Math.round(100 * sc.ok / sc.total) + '%)' : '', ' · 연속 ' + sc.streak + ' · 최고 ' + sc.best),
-      btn('점수 초기화', () => { state.scores[state.tab] = null; renderQuiz(box); })));
+      btn('점수 초기화', () => { state.scores[state.tab] = null; renderQuiz(box); }));
     /* 순서 답 슬롯 */
     if (c.multi && c.multi > 1) {
       const answers = state.answered ? c.answer.split('-') : null; const picks = state.answered ? state.lastPick.split('-') : state.picks;
@@ -300,19 +309,20 @@
         slots.appendChild(h('span', { class: cls }, h('small', null, (i + 1) + '번째'), p ? DEGREES[Number(p) - 1][1] : '?', answers && p !== answers[i] ? h('small', { class: 'fix' }, '→ ' + DEGREES[Number(answers[i]) - 1][1]) : null));
       }
       if (!state.answered && picks.length) slots.appendChild(btn('← 지우기', () => { state.picks.pop(); renderQuiz(box); }));
-      card.appendChild(slots);
+      stage.appendChild(slots);
     }
     const feedback = h('div', { class: 'quiz-feedback' + (state.answered ? (state.lastOk ? ' ok' : ' bad') : ''), 'aria-live': 'polite' });
-    if (state.answered) feedback.appendChild(h('div', { class: 'row' }, h('b', { style: 'font-size:1.02rem' }, state.lastOk ? '정답!' : '아쉽다.'), Q.explain(c)));
-    else feedback.appendChild(h('span', { class: 'muted' }, c.multi > 1 ? '▶ 문제 듣기를 누른 뒤 코드 순서대로 루트의 계이름을 고르세요. 키보드: 숫자 = 답, Space = 다시 듣기, Enter = 다음 문제.' : '▶ 문제 듣기를 누른 뒤 답을 고르세요. 키보드: 숫자 = 답 고르기, Space = 다시 듣기, Enter = 다음 문제.'));
-    card.appendChild(feedback);
+    if (state.answered) feedback.appendChild(h('div', { class: 'row' }, h('b', { style: 'font-size:1.02rem' }, state.lastOk ? '정답!' : '아쉬워요.'), Q.explain(c)));
+    else feedback.appendChild(h('span', { class: 'muted' }, h('span', { class: 'quiz-ask' }, ask(c)), h('span', { class: 'kbd-only' }, ' 자판: 숫자 = 답 고르기, Space = 다시 듣기, Enter = 다음 문제.')));
+    stage.appendChild(feedback);
     const opts = h('div', { class: 'quiz-opts' + (Q.optsClass ? ' ' + Q.optsClass : '') });
     const answerSet = state.answered ? new Set(c.answer.split('-')) : null; const pickSet = state.answered ? new Set(state.lastPick.split('-')) : null;
+    const keys = keysOf(c);
     c.options.forEach((v, i) => {
       const cls = 'btn' + (state.answered ? (answerSet.has(v) ? ' correct' : (pickSet.has(v) ? ' wrong' : '')) : '');
-      opts.appendChild(h('button', { class: cls, type: 'button', disabled: state.answered, onclick: () => answer(box, v) }, h('span', { class: 'key', 'aria-hidden': 'true' }, keyHint(i)), c.label(v)));
+      opts.appendChild(h('button', { class: cls, type: 'button', disabled: state.answered, onclick: () => answer(box, v) }, h('span', { class: 'key kbd-only', 'aria-hidden': 'true' }, keys[i]), c.label(v)));
     });
-    card.appendChild(opts);
+    stage.appendChild(opts); card.appendChild(scoreRow);
     box.appendChild(card);
   }
 
@@ -325,13 +335,10 @@
       const ae = document.activeElement; const tag = ae ? ae.tagName : '';
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
       const c = state.current; if (!c) return;
-      let idx = -1;
-      if (/^[1-9]$/.test(e.key)) idx = Number(e.key) - 1;
-      else if (/^[a-cA-C]$/.test(e.key)) idx = 9 + e.key.toUpperCase().charCodeAt(0) - 65;
-      if (idx >= 0) { if (idx < c.options.length && !state.answered) { e.preventDefault(); answer(box, c.options[idx]); } return; }
+      if (/^[1-9a-cA-C]$/.test(e.key)) { const i = keysOf(c).indexOf(e.key.toUpperCase()); if (i >= 0 && !state.answered) { e.preventDefault(); answer(box, c.options[i]); } return; }
       if (e.key === 'Backspace' && c.multi > 1 && !state.answered && state.picks.length) { e.preventDefault(); state.picks.pop(); renderQuiz(box); return; }
       if (tag === 'BUTTON' || tag === 'A') return;
-      if (e.key === ' ') { e.preventDefault(); QUIZZES[state.tab].play(c); }
+      if (e.key === ' ') { e.preventDefault(); playQuestion(); }
       else if (e.key === 'Enter' && state.answered) { e.preventDefault(); const nb = box.querySelector('.quiz-next'); if (nb) nb.click(); }
     };
     document.addEventListener('keydown', keyHandler);
@@ -342,9 +349,11 @@
     staff: true,
     render(el, params) {
       const qy = params.query || {};
-      if (qy.tab && QUIZZES[qy.tab]) state.tab = qy.tab;
+      const mission = !qy.tab && GH.guide && GH.guide.profile().onboarded ? GH.guide.missionFor(GH.router.current()) : null;   /* 위 카드의 미션과 같은 탭을 연다 */
+      if (qy.tab && QUIZZES[qy.tab]) state.tab = qy.tab; else if (mission && mission.q && QUIZZES[mission.q.tab]) state.tab = mission.q.tab;
+      if (state.answered) newQuestion();   /* 풀고 나갔다 돌아오면 새 문제 */
       el.appendChild(h('h1', null, '이어 트레이닝'));
-      el.appendChild(h('p', { class: 'muted' }, '듣고 맞히는 음감 퀴즈입니다. 계이름과 진행 루트는 키 안에서 음의 위치를 듣는 상대음감 훈련이고, 인터벌 · 코드 퀄리티 · 모드 · 진행은 서로 다른 소리의 성격을 구분하는 연습입니다. 틀리면 정답과 내가 고른 답을 번갈아 들어 보세요.'));
+      el.appendChild(h('p', { class: 'muted' }, '듣고 맞히는 음감 퀴즈예요. 처음이면 계이름부터 해 보세요. 틀려도 정답과 내가 고른 답을 번갈아 들으며 차이를 익힐 수 있어요.'));
       el.appendChild(tabs(TAB_LIST, state.tab, id => GH.router.go('/ear', { tab: id })));
       const box = h('div'); el.appendChild(box);
       renderQuiz(box);

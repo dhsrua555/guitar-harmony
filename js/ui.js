@@ -92,9 +92,9 @@
         const cls = Array.isArray(r) ? '' : (r.class || '');
         const onClick = (!Array.isArray(r) && r.onClick) || null;
         const onKeydown = onClick ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e); } } : null;
-        return h('tr', { class: cls, onclick: onClick, onkeydown: onKeydown, role: onClick ? 'button' : null, tabindex: onClick ? 0 : null }, cells.map(c => h('td', null, c)));
+        return h('tr', { class: cls, onclick: onClick, onkeydown: onKeydown, role: onClick ? 'button' : null, tabindex: onClick ? 0 : null }, cells.map((c, i) => h('td', { 'data-th': headers && i && headers[i] ? headers[i] : null }, c)));
       })));
-    return opts && opts.wrap === false ? t : h('div', { class: 'table-wrap' }, t);
+    return opts && opts.wrap === false ? t : h('div', { class: 'table-wrap' + (headers && headers.length > 3 ? ' wide' : '') }, t);
   }
   function badge(text, cls) { return h('span', { class: 'badge ' + (cls || '') }, text); }
   function empty(text) { return h('div', { class: 'empty' }, text); }
@@ -154,8 +154,10 @@
     const width = opts.width || Math.max(3, String(isFinite(max) ? max : cur).length + (dec ? dec + 1 : 0) + 1);
     const input = h('input', { type: 'number', class: 'num-input', inputmode: dec ? 'decimal' : 'numeric', min: isFinite(min) ? min : null, max: isFinite(max) ? max : null, step, value: cur, id: opts.id || null, 'aria-label': opts.label || null, style: 'width:' + (width + 1.6) + 'ch' });
     const commit = (v, fire) => { const nv = fit(v); input.value = nv; if (nv !== cur) { cur = nv; if (fire !== false && opts.onChange) opts.onChange(nv); } };
-    input.addEventListener('change', () => commit(Number(input.value)));
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(Number(input.value)); } });
+    /* 비우거나 글자를 적으면(value 가 '') 전의 값으로 되돌린다 */
+    const typed = () => { const v = Number(input.value); if (input.value.trim() !== '' && (v < min || v > max) && GH.ui.toast) GH.ui.toast(min + ' ~ ' + max + (opts.suffix ? ' ' + opts.suffix : '') + ' 사이로 맞췄어요.'); commit(input.value.trim() === '' ? cur : v); };
+    input.addEventListener('change', typed);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); typed(); } });
     input.addEventListener('focus', () => { try { input.select(); } catch (e) { /* ignore */ } });
     if (opts.live) {
       let t = 0;
@@ -189,7 +191,9 @@
     return wrap;
   }
 
-  GH.ui = { h, svg, clear, select, chips, section, table, badge, empty, notice, callout, kv, tabs, legend, pills, level, LEVELS, numberInput, rangeNumber };
+  /* 본문에서 글 · 악보가 쓸 수 있는 너비 (본문 여백을 뺀 값) */
+  function pageWidth() { const a = document.getElementById('app'), c = a && getComputedStyle(a); return a && a.clientWidth ? a.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) : 700; }
+  GH.ui = { pageWidth, h, svg, clear, select, chips, section, table, badge, empty, notice, callout, kv, tabs, legend, pills, level, LEVELS, numberInput, rangeNumber };
   GH.events = events;
   GH.util = util;
   GH.store = store;

@@ -85,7 +85,7 @@
       el.appendChild(h('div', { class: 'row' }, GH.ui.level(lick.difficulty), GH.ui.badge(GH.data.lickGenres[lick.genre], 'accent'), GH.ui.badge('코드: ' + (chordChanges.length ? chordChanges.map(c => c.symbol).join(' – ') : lick.over)), GH.ui.badge('키 ' + N.pretty(target)), GH.ui.badge(lick.tempo + ' BPM · ' + (lick.feel === 'swing' ? '스윙' : lick.feel === 'shuffle' ? '셔플' : '스트레이트')), GH.ui.badge(lick.position)));
       el.appendChild(h('p', null, lick.desc));
       /* 컨트롤 */
-      const tabR = GH.render.tab(displayLick, { transpose: tr });
+      const tabR = GH.render.tabLines(displayLick, { transpose: tr, width: GH.ui.pageWidth() });
       /* 템포는 BPM 으로 직접 적는다 (원래 템포에 대한 비율로 저장) */
       const tempoLabel = h('span', { class: 'muted' }, '원래 ' + lick.tempo + ' BPM');
       const tempoRange = GH.ui.rangeNumber({ value: Math.round(lick.tempo * detailState.tempoRatio), min: Math.max(30, Math.round(lick.tempo * 0.3)), max: Math.round(lick.tempo * 1.5), suffix: 'BPM', label: '템포', onInput: v => { detailState.tempoRatio = v / lick.tempo; } });
@@ -101,9 +101,9 @@
         tr !== 0 ? h('span', { class: 'muted' }, '원래 키 ' + N.pretty(lick.key) + ' → ' + N.pretty(target) + ' (' + (tr > 0 ? '+' : '') + tr + '프렛)') : null);
       el.appendChild(tb);
       /* TAB */
-      el.appendChild(section('TAB', h('div', { style: 'overflow-x:auto' }, tabR.el), h('p', { class: 'muted', style: 'font-size:.8rem' }, 'H 해머온, P 풀오프, sl. 슬라이드, full/½ 벤딩, 물결은 비브라토. 아래 스템은 리듬 (꼬리 1개 8분음표, 2개 16분음표).')));
+      el.appendChild(section('TAB', tabR.el, h('p', { class: 'muted', style: 'font-size:.8rem' }, 'H 해머온, P 풀오프, sl. 슬라이드, full/½ 벤딩, 물결은 비브라토. 아래 스템은 리듬 (꼬리 1개 8분음표, 2개 16분음표).')));
       /* 오선 */
-      const staff = GH.render.staff(displayLick, { transpose: tr, pref, width: Math.min(1100, el.clientWidth || 1000), title: lick.ko, style: GH.render.feelMark(lick.tempo, lick.feel) });
+      const staff = GH.render.staff(displayLick, { transpose: tr, pref, width: Math.min(1100, GH.ui.pageWidth()), title: lick.ko, style: GH.render.feelMark(lick.tempo, lick.feel) });
       el.appendChild(section('오선', staff || h('p', { class: 'muted' }, GH.render.hasVexFlow() ? '오선을 그릴 수 없습니다.' : '오선 표기는 VexFlow 라이브러리를 인터넷에서 불러와야 합니다. 온라인 상태에서 다시 열어 주세요.')));
       /* 지판 */
       const noteEntries = [];

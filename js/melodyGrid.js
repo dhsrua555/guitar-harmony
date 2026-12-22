@@ -9,6 +9,7 @@
   const MODES = ['ionian', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'];
   const EXAMPLES = {
     twinkle: { ko: '반짝반짝 작은 별', bars: 4, res: 2, notes: [[0, 2, 60], [2, 2, 60], [4, 2, 67], [6, 2, 67], [8, 2, 69], [10, 2, 69], [12, 4, 67], [16, 2, 65], [18, 2, 65], [20, 2, 64], [22, 2, 64], [24, 2, 62], [26, 2, 62], [28, 4, 60]] },
+    plane: { ko: '비행기 (메리의 어린 양)', bars: 4, res: 2, notes: [[0, 1, 64], [1, 1, 62], [2, 1, 60], [3, 1, 62], [4, 1, 64], [5, 1, 64], [6, 2, 64], [8, 1, 62], [9, 1, 62], [10, 2, 62], [12, 1, 64], [13, 1, 67], [14, 2, 67], [16, 1, 64], [17, 1, 62], [18, 1, 60], [19, 1, 62], [20, 1, 64], [21, 1, 64], [22, 2, 64], [24, 1, 62], [25, 1, 62], [26, 1, 64], [27, 1, 62], [28, 4, 60]] },
     joy: { ko: '환희의 송가 (베토벤)', bars: 4, res: 2, notes: [[0, 2, 64], [2, 2, 64], [4, 2, 65], [6, 2, 67], [8, 2, 67], [10, 2, 65], [12, 2, 64], [14, 2, 62], [16, 2, 60], [18, 2, 60], [20, 2, 62], [22, 2, 64], [24, 3, 64], [27, 1, 62], [28, 4, 62]] },
     pop: { ko: '팝 발라드 풍 (예시)', bars: 4, res: 2, notes: [[0, 3, 64], [3, 1, 62], [4, 2, 64], [6, 2, 67], [8, 4, 69], [12, 2, 67], [14, 2, 64], [16, 3, 65], [19, 1, 64], [20, 2, 62], [22, 2, 60], [24, 2, 62], [26, 2, 64], [28, 4, 60]] }
   };
@@ -71,8 +72,8 @@
       if (baseRoman(last) === 'I' && last.fn === 'T') b.score += 0.8; else if (last.fn === 'D') b.score += 0.15;
       const rs = cs.map(baseRoman); b.tags = [];
       PATTERNS.forEach(([a, bb, c, d, ko]) => { for (let i = 0; i + 2 < rs.length; i++) if (rs[i] === a && rs[i + 1] === bb && rs[i + 2] === c && (d == null || rs[i + 3] === d)) { b.score += 0.25; if (!b.tags.includes(ko)) b.tags.push(ko); } });
-      if (cs.length > 1 && cs[cs.length - 2].fn === 'D' && baseRoman(last) === 'I') b.tags.unshift('마지막 V → I 완전 종지');
-      else if (last.fn === 'S' && baseRoman(last) !== 'I' && cs.length > 1 && baseRoman(cs[cs.length - 1]) === 'I') b.tags.unshift('IV → I 변격 종지');
+      if (cs.length > 1 && cs[cs.length - 2].fn === 'D' && baseRoman(last) === 'I') b.tags.unshift('마지막 V → I 케이던스 (끝난 느낌)');
+      else if (last.fn === 'S' && baseRoman(last) !== 'I' && cs.length > 1 && baseRoman(cs[cs.length - 1]) === 'I') b.tags.unshift('IV → I 케이던스 (부드러운 끝)');
       const bor = cs.filter(c => c.kind === 'borrowed'); if (bor.length) b.tags.push('스케일 밖 코드 ' + bor.map(c => c.roman).join(' · '));
     });
     beam.sort((x, y) => y.score - x.score);
@@ -120,22 +121,28 @@
 
   /* ---- 격자 그리기 ---- */
   function svgEl(tag, attrs, text) { const e = document.createElementNS(SVG, tag); Object.keys(attrs || {}).forEach(k => { if (attrs[k] != null) e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
+  let firstBar = 0;                                  /* 좁은 화면에서 지금 보이는 첫 마디 */
   function gridView(keyName, prog, harm, onCommit) {
-    const CW = st.res === 4 ? 20 : 28, RH = 18, LW = 46, TOP = 30;
+    const CW = st.res === 4 ? 20 : 28, RH = 18, LW = 58, TOP = 30;
+    /* 좁은 화면: 옆으로 끌지 않고 들어가는 마디만큼 끊어서 넘겨 본다 */
+    const see = Math.max(1, Math.min(st.bars, Math.floor((GH.ui.pageWidth() / 0.8 - LW) / (spb() * CW)))), x0 = () => firstBar * spb() * CW;
+    firstBar = Math.max(0, Math.min(firstBar, st.bars - see));
     const rows = []; for (let m = high(); m >= st.low; m--) rows.push(m);
-    const W = LW + total() * CW + 2, H = TOP + rows.length * RH + 2;
+    const W = LW + see * spb() * CW + 2, H = TOP + rows.length * RH + 2;
     const svg = svgEl('svg', { class: 'mgrid', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'grid', 'aria-label': '멜로디 격자. 칸을 누르면 음이 들어가고, 음을 다시 누르면 지워집니다.' });
     const keyPcs = new Set(GH.chords.MAJOR_DEG.map(d => mod(N.pcOf(keyName) + d, 12)));
     const yOf = m => TOP + (high() - m) * RH, xOf = s => LW + s * CW;
     const pref = GH.state.pref(keyName);
     const draw = () => {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.setAttribute('viewBox', `${x0()} 0 ${W} ${H}`);
+      const names = svgEl('g', { transform: `translate(${x0()},0)` }); names.appendChild(svgEl('rect', { class: 'mg-side', x: 0, y: 0, width: LW, height: H }));   /* 음 이름은 늘 왼쪽에 */
       rows.forEach(m => {
         const black = [1, 3, 6, 8, 10].includes(mod(m, 12));
         svg.appendChild(svgEl('rect', { class: 'mg-row' + (black ? ' black' : '') + (keyPcs.has(mod(m, 12)) ? ' inkey' : '') + (mod(m, 12) === N.pcOf(keyName) ? ' tonic' : ''), x: LW, y: yOf(m), width: total() * CW, height: RH }));
-        const lab = svgEl('text', { class: 'mg-lab' + (mod(m, 12) === 0 ? ' c' : ''), x: LW - 6, y: yOf(m) + RH / 2 }, N.pretty(N.midiName(m, pref)));
+        const lab = svgEl('text', { class: 'mg-lab' + (mod(m, 12) === 0 ? ' c' : ''), x: LW - 6, y: yOf(m) + RH / 2 }, (black ? '' : N.koName(N.noteName(mod(m, 12), pref)) + ' ') + N.pretty(N.midiName(m, pref)));
         lab.addEventListener('click', () => { if (GH.audio.context()) GH.audio.pluck(m, GH.audio.now(), 0.8, { preset: 'piano' }); });
-        svg.appendChild(lab);
+        names.appendChild(lab);
       });
       /* 고른 진행: 코드톤 · 텐션 칸 힌트 */
       if (prog && st.hints) prog.chords.forEach((c, k) => {
@@ -154,15 +161,16 @@
         if (n.m > high() || n.m < st.low) return;
         const g = svgEl('g', { class: 'mg-note' });
         g.appendChild(svgEl('rect', { x: xOf(n.s) + 1, y: yOf(n.m) + 1, width: n.l * CW - 2, height: RH - 2, rx: 5 }));
-        if (n.l * CW > 22) g.appendChild(svgEl('text', { x: xOf(n.s) + 5, y: yOf(n.m) + RH / 2 }, N.pretty(N.noteName(mod(n.m, 12), pref))));
+        if (n.l * CW > 22) g.appendChild(svgEl('text', { x: xOf(n.s) + 5, y: yOf(n.m) + RH / 2 }, N.koName(N.noteName(mod(n.m, 12), pref))));
         svg.appendChild(g);
       });
+      svg.appendChild(names);
       svg.appendChild(play.line = svgEl('line', { class: 'mg-play', x1: -10, y1: TOP - 4, x2: -10, y2: H - 2 }));
     };
     const play = { line: null };
     draw();
     /* 입력: 빈 칸을 누르면 음, 음을 누르면 지우기. 마우스는 끌어서 길이 조절 */
-    const cellAt = e => { const r = svg.getBoundingClientRect(); const sx = W / r.width, sy = H / r.height; const x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sy; return { s: Math.floor((x - LW) / CW), m: high() - Math.floor((y - TOP) / RH), inGrid: x >= LW && y >= TOP }; };
+    const cellAt = e => { const r = svg.getBoundingClientRect(); const sx = W / r.width, sy = H / r.height; const x = (e.clientX - r.left) * sx, y = (e.clientY - r.top) * sy; return { s: Math.floor((x + x0() - LW) / CW), m: high() - Math.floor((y - TOP) / RH), inGrid: x >= LW && y >= TOP }; };
     const trim = keep => { st.notes = st.notes.filter(o => o === keep || o.s + o.l <= keep.s || o.s >= keep.s + keep.l); };
     let drag = null, lastType = 'mouse';
     /* 마우스는 누르는 순간 · 끌기, 터치는 스크롤과 헷갈리지 않게 탭(click)으로 */
@@ -179,7 +187,15 @@
     svg.addEventListener('pointermove', e => { if (!drag) return; const c = cellAt(e); const l = Math.max(1, Math.min(total() - drag.s, c.s - drag.s + 1)); if (l !== drag.l) { drag.l = l; trim(drag); draw(); } });
     const end = () => { if (drag) { drag = null; onCommit(); } };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    return { el: h('div', { class: 'mgrid-scroll' }, svg), setPlay: s => { if (!play.line) return; const x = s == null || s < 0 ? -10 : xOf(s); play.line.setAttribute('x1', x); play.line.setAttribute('x2', x); } };
+    const el = h('div', { class: 'mgrid-scroll pg-solid' }, svg);
+    let turn = () => {};
+    if (see < st.bars) {
+      const label = h('span', { class: 'fb-range' }), nav = (d, text, name) => h('button', { class: 'btn small', type: 'button', 'aria-label': name, onclick: () => turn(firstBar + d) }, text);
+      const prev = nav(-1, '◀', '앞 마디 보기'), next = nav(1, '▶', '다음 마디 보기');
+      turn = (k, first) => { k = Math.max(0, Math.min(k, st.bars - see)); if (k === firstBar && !first) return; firstBar = k; draw(); label.textContent = (k + 1) + (see > 1 ? ' ~ ' + (k + see) : '') + ' / ' + st.bars + '마디'; prev.disabled = k === 0; next.disabled = k === st.bars - see; };
+      turn(firstBar, true); el.appendChild(h('div', { class: 'fb-nav' }, prev, label, next));
+    }
+    return { el, setPlay: s => { if (!play.line) return; if (s >= 0) { const b = Math.floor(s / spb()); if (b < firstBar || b >= firstBar + see) turn(b); } const x = s == null || s < 0 ? -10 : xOf(s); play.line.setAttribute('x1', x); play.line.setAttribute('x2', x); } };
   }
 
   /* ---- 재생 ---- */
@@ -227,52 +243,57 @@
     const harm = prog ? harmonyVoices(ns, keyName, prog) : {};
 
     /* 1. 격자 */
-    const lenChips = chips({ options: [{ value: 1, label: st.res === 4 ? '16분' : '8분' }, { value: 2, label: st.res === 4 ? '8분' : '4분' }, { value: st.res === 4 ? 4 : 3, label: st.res === 4 ? '4분' : '점4분' }, { value: st.res * 2, label: '2분' }, { value: st.res * 4, label: '온음표' }], value: st.len, onChange: v => { st.len = v; save(); } });
+    const lens = [[0.25, '¼박 (16분음표)'], [0.5, '반 박 (8분음표)'], [1, '1박 (4분음표)'], [1.5, '1박 반 (점4분음표)'], [2, '2박 (2분음표)'], [4, '4박 (온음표)']].filter(([b]) => b * st.res >= 1);
+    const lenSel = select({ options: lens.map(([b, label]) => ({ value: b * st.res, label })), value: st.len, onChange: v => { st.len = Number(v); save(); } });
     const grid = gridView(keyName, prog, harm, commit);
+    /* 재생하는 동안 같은 버튼이 정지로 바뀐다 */
+    const listen = (label, cls, go) => { let on = false; const b = h('button', { class: 'btn small ' + cls, type: 'button', onclick: () => { if (on) { GH.player.stop(); return; } go({ onStep: s => { grid.setPlay(s); on = s != null; b.textContent = on ? '■ 정지' : label; } }); } }, label); return b; };
+    const sameAs = x => x.bars === st.bars && x.res === st.res && JSON.stringify(x.notes) === JSON.stringify(ns.map(n => [n.s, n.l, n.m]));
+    const exNow = Object.keys(EXAMPLES).find(k => sameAs(EXAMPLES[k])) || '';
     el.appendChild(section('1. 격자에 멜로디 찍기',
-      h('p', { class: 'muted' }, '칸을 누르면 음이 들어가요 (아래에서 고른 길이). 음을 다시 누르면 지워지고, 컴퓨터에서는 누른 채 오른쪽으로 끌면 길이가 늘어나요. 왼쪽 음 이름을 누르면 소리를 들을 수 있어요.'),
+      h('p', { class: 'muted' }, exNow ? '지금 들어 있는 노래: ' + EXAMPLES[exNow].ko + '. ▶ 로 먼저 들어 보고 음을 바꿔 보세요. ' : '', '빈 칸을 누르면 음이 들어가고, 음을 다시 누르면 지워져요. 컴퓨터에서는 누른 채 오른쪽으로 끌면 길어져요.'),
+      h('div', { class: 'toolbar', 'data-pin': '' }, prog ? listen('▶ 듣기', 'primary', hooks => start(prog, harm, hooks)) : null, h('label', { class: 'mg-len' }, '찍을 길이', lenSel)),
+      grid.el,
       h('div', { class: 'toolbar mg-tools' },
-        h('div', { class: 'mg-len' }, h('span', { class: 'tech-lab' }, '찍을 음 길이'), lenChips),
         h('label', null, '마디', select({ options: [2, 4, 8].map(b => ({ value: b, label: b + '마디' })), value: st.bars, onChange: v => { st.bars = Number(v); st.notes = st.notes.filter(n => n.s < total()).map(n => Object.assign(n, { l: Math.min(n.l, total() - n.s) })); commit(); } })),
         h('label', null, '칸', select({ options: [{ value: 2, label: '8분음표 칸' }, { value: 4, label: '16분음표 칸' }], value: st.res, onChange: v => { const r = Number(v); const f = r / st.res; st.notes = st.notes.map(n => ({ s: Math.round(n.s * f), l: Math.max(1, Math.round(n.l * f)), m: n.m })); st.len = Math.max(1, Math.round(st.len * f)); st.res = r; commit(); } })),
         h('label', null, '음역', select({ options: [{ value: 48, label: 'C3 – C5 (낮게)' }, { value: 55, label: 'G3 – G5' }, { value: 60, label: 'C4 – C6 (높게)' }], value: st.low, onChange: v => { st.low = Number(v); commit(); } })),
-        h('label', null, '예시', select({ options: [{ value: '', label: '불러오기…' }].concat(Object.entries(EXAMPLES).map(([k, x]) => ({ value: k, label: x.ko }))), value: '', onChange: v => { const x = EXAMPLES[v]; if (!x) return; st.bars = x.bars; st.res = x.res; st.notes = x.notes.map(([s, l, m]) => ({ s, l, m })); st.pick = 0; commit(); } })),
+        h('label', null, '예시', select({ options: (exNow ? [] : [{ value: '', label: '내 멜로디' }]).concat(Object.entries(EXAMPLES).map(([k, x]) => ({ value: k, label: x.ko }))), value: exNow, onChange: v => { const x = EXAMPLES[v]; if (!x) return; st.bars = x.bars; st.res = x.res; st.notes = x.notes.map(([s, l, m]) => ({ s, l, m })); st.pick = 0; commit(); } })),
         h('button', { class: 'btn small', type: 'button', onclick: () => { if (!st.notes.length || confirm('격자의 음을 모두 지울까요?')) { st.notes = []; commit(); } } }, '모두 지우기')),
-      grid.el,
-      prog ? h('label', { class: 'tech-chk mg-hintchk' }, h('input', { type: 'checkbox', checked: st.hints, onchange: e => { st.hints = e.target.checked; commit(); } }), '고른 코드 진행의 코드톤(초록) · 텐션(파랑) 칸을 격자에 표시') : null));
+      prog ? h('label', { class: 'tech-chk mg-hintchk' }, h('input', { type: 'checkbox', checked: st.hints, onchange: e => { st.hints = e.target.checked; commit(); } }), '고른 진행에 어울리는 칸 색칠하기 (초록 = 코드에 든 음, 파랑 = 더하면 색이 짙어지는 음)') : null));
     if (!ns.length) { el.appendChild(GH.ui.empty('격자에 음을 찍으면 어울리는 코드 진행을 추천해 드려요.')); return; }
 
     /* 2. 키 · 진행 후보 */
     const keySel = select({ options: [{ value: 'auto', label: '자동 추정 (' + N.pretty(N.niceName(guesses[0].pc)) + ' 메이저)' }].concat(N.rootList(pref).map(r => ({ value: r, label: N.pretty(r) + ' 메이저' }))), value: st.key, onChange: v => { st.key = v; st.pick = 0; commit(); } });
     const rel = N.pretty(N.noteName(mod(keyPc + 9, 12), pref)) + ' 마이너';
-    const list = h('ol', { class: 'mg-progs' }, progs.map((p, i) => h('li', { class: 'mg-prog' + (i === st.pick ? ' active' : '') },
+    const list = h('ol', { class: 'mg-progs' }, progs.map((p, i) => h('li', { class: 'pg-whole mg-prog' + (i === st.pick ? ' active' : '') },
       h('button', { class: 'mg-prog-pick', type: 'button', 'aria-pressed': i === st.pick ? 'true' : 'false', onclick: () => { st.pick = i; commit(); } },
         h('span', { class: 'mg-rank' }, (i + 1) + '위'),
         h('span', { class: 'mg-prog-chords' }, p.chords.map(c => h('span', { class: 'mg-pc ' + A.fnClass(c.fn) }, h('b', null, c.symbol), h('small', null, c.roman)))),
         h('span', { class: 'mg-fit', title: '멜로디 음이 코드톤 · 텐션으로 들어가는 정도' }, '멜로디 일치 ' + p.pct + '%')),
-      h('div', { class: 'mg-prog-meta' }, p.strongPct != null ? h('span', { class: 'badge' }, '강박 음 코드톤 ' + p.strongPct + '%') : null, p.tags.map(t => h('span', { class: 'badge' }, t)),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { st.pick = i; save(); start(p, harmonyVoices(ns, keyName, p), { onStep: s => grid.setPlay(s) }); } }, '▶ 이 진행으로 듣기')))));
-    el.appendChild(section('2. 어울리는 코드 진행 추천',
-      h('div', { class: 'toolbar' }, h('label', null, '키', keySel), h('span', { class: 'muted' }, '나란한조: ' + rel),
+      h('div', { class: 'mg-prog-meta' }, p.tags.map(t => h('span', { class: 'badge' }, t)),
+        listen('▶ 이 진행으로 듣기', '', hooks => { st.pick = i; save(); start(p, harmonyVoices(ns, keyName, p), hooks); })))));
+    const progSet = h('div', { class: 'toolbar', style: 'margin-top:12px' }, h('label', null, '키', keySel),
         h('label', null, '코드 바꾸기', select({ options: [{ value: 1, label: '한 마디에 하나' }, { value: 2, label: '한 마디에 둘 (2박씩)' }], value: st.hr, onChange: v => { st.hr = Number(v); st.pick = 0; commit(); } })),
-        h('label', { class: 'tech-chk' }, h('input', { type: 'checkbox', checked: st.sevenths, onchange: e => { st.sevenths = e.target.checked; st.pick = 0; commit(); } }), '세븐 코드로')),
-      h('p', { class: 'muted' }, '길게 끄는 음과 마디 첫 박(강박)의 음이 코드톤이 되는 코드를 먼저 고르고, 토닉 → 서브도미넌트 → 도미넌트 → 토닉 흐름과 자주 쓰는 진행 모양, 끝의 종지까지 따져 순위를 매겼어요. 그래서 멜로디 일치가 조금 낮아도 흐름이 자연스러운 진행이 위에 올 수 있어요. 진행을 누르면 아래에 자세히 나와요.'),
-      list));
+        h('label', { class: 'tech-chk' }, h('input', { type: 'checkbox', checked: st.sevenths, onchange: e => { st.sevenths = e.target.checked; st.pick = 0; commit(); } }), '세븐 코드로'));
+    el.appendChild(section('2. 어울리는 코드 진행 추천',
+      h('p', { class: 'muted' }, '멜로디와 잘 맞고 흐름이 자연스러운 순서예요. ▶ 로 하나씩 들어 보고, 마음에 드는 줄을 누르면 그 진행으로 바뀌어요.'),
+      list, progSet, A.deep('순위는 어떻게 매기나요', h('p', null, '길게 끄는 음과 마디 첫 박(강박)의 음이 코드톤이 되는 코드를 먼저 골라요. 그다음 토닉 → 서브도미넌트 → 도미넌트 → 토닉 흐름, 자주 쓰는 진행 모양, 끝맺음(케이던스)까지 따져요. 그래서 멜로디 일치가 조금 낮아도 흐름이 자연스러운 진행이 위에 올 수 있어요. 같은 음을 쓰는 마이너 키(나란한조)는 ' + rel + '예요.'))));
 
     /* 3. 고른 진행: 음 판정 · 더할 수 있는 음 */
     const rows = prog.chords.map((c, k) => {
       const room = chordRoom(c, keyName); const sg = prog.segs[k];
       const judged = sg.notes.map(x => { const j = GH.melodyTheory.judgeNote(c, mod(x.m, 12)); return h('span', { class: 'pill ' + j.cls, title: j.text }, N.pretty(N.noteName(mod(x.m, 12), pref)) + ' ' + j.iv); });
-      return h('div', { class: 'mg-room' },
+      return h('div', { class: 'mg-room pg-whole' },
         h('div', { class: 'mg-room-head' }, h('span', { class: 'mg-bar-no' }, (st.hr === 1 ? (k + 1) + '마디' : (Math.floor(k / 2) + 1) + '마디 ' + (k % 2 ? '뒤' : '앞'))), h('a', { class: 'mg-room-chord', href: A.chordHref(c.root, c.qId) }, c.symbol), h('span', { class: A.fnClass(c.fn) }, c.roman + ' · ' + (GH.chords.FN_KO[c.fn] || ''))),
         h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '멜로디'), judged.length ? judged : h('span', { class: 'muted' }, '(쉼)')),
         h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '코드톤'), room.tones.map(x => h('span', { class: 'pill iv-1' }, x))),
-        room.tensions.length ? h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '텐션 (더하면 색이 짙어져요)'), room.tensions.map(x => h('span', { class: 'pill iv-t' }, x))) : null,
-        room.avoid.length ? h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '길게 쓰면 부딪히는 음'), room.avoid.map(x => h('span', { class: 'pill iv-x' }, x))) : null,
-        h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '쓸 수 있는 스케일' + (room.scaleName ? ' · ' + room.scaleName : '')), h('span', { class: 'muted' }, room.scale.join(' '))));
+        room.tensions.length ? h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '텐션'), room.tensions.map(x => h('span', { class: 'pill iv-t' }, x))) : null,
+        room.avoid.length ? h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '부딪히는 음'), room.avoid.map(x => h('span', { class: 'pill iv-x' }, x))) : null,
+        h('div', { class: 'mg-room-line' }, h('span', { class: 'tech-lab' }, '스케일'), h('span', { class: 'muted' }, room.scale.join(' ') + (room.scaleName ? ' · ' + room.scaleName : ''))));
     });
     el.appendChild(section('3. 이 진행 안에서 쓸 수 있는 음',
-      h('p', { class: 'muted' }, '코드톤은 언제 써도 안정적이고, 텐션은 색채를 더해요. 멜로디를 바꾸거나 필(fill)을 넣을 때는 스케일 음을 쓰면 돼요. 격자의 초록 · 파랑 칸이 같은 정보예요.'),
+      h('p', { class: 'muted' }, '코드톤은 코드에 든 음이라 언제 써도 안정적이고, 텐션은 더하면 색이 짙어지는 음이에요. 부딪히는 음은 길게 끌지 말고 지나가듯 써요. 멜로디를 바꿀 때는 스케일 음 가운데서 골라요.'),
       A.chordStrip(prog.chords, { link: true }),
       h('div', { class: 'mg-rooms' }, rows)));
 
@@ -291,11 +312,10 @@
       const sh = GH.render.sheet({ kind: 'line', clef: st.low < 55 ? 'treble8vb' : 'treble', written: st.low < 55 ? 12 : 0, width: Math.min(1100, el.clientWidth || 800), pref, events, chordAbove: true });
       sheetBox = sh ? h('div', { class: 'tech-sheet' }, sh.el) : h('p', { class: 'muted' }, '악보는 VexFlow 를 불러오는 중이에요.');
     }
-    el.appendChild(section('4. 화음 넣고 함께 듣기',
+    el.appendChild(section('4. 화음 넣고 ▶ 로 함께 듣기',
       h('div', { class: 'mg-voices' }, h('span', { class: 'tech-lab' }, '멜로디에 얹을 화음 (여러 개 가능)'), voiceChips),
       h('p', { class: 'muted' }, '3도 · 6도는 키의 스케일 안에서 평행하게 움직이는 화음, "코드톤 아래"는 그 박의 코드 음 가운데 멜로디 바로 아래의 음이에요. 격자에 색 테두리로 표시돼요.'),
       h('div', { class: 'toolbar' },
-        A.playBtn('▶ 모두 재생', () => start(prog, harm, { onStep: s => grid.setPlay(s) }), 'primary'), A.stopBtn(),
         h('label', { class: 'tech-tempo' }, '템포', tempoIn),
         h('label', null, '반주', select({ options: [{ value: 'pad', label: '길게 (패드)' }, { value: 'beat', label: '4분음표로' }], value: st.comp, onChange: v => { st.comp = v; save(); } }))),
       h('div', { class: 'toolbar tech-play-opts' }, partChk('melody', '멜로디'), partChk('harmony', '화음'), partChk('chords', '코드'), partChk('bass', '베이스'),

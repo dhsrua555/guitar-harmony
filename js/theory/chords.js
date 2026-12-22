@@ -163,7 +163,7 @@
       return { degree: i + 1, iv, root: degRoot, pc: degPc, qId, roman, fn, chord: qId ? buildChord(degRoot, qId) : null };
     });
   }
-  const FN_KO = { T: '토닉', S: '서브도미넌트', D: '도미넌트', X: '기타' };
+  const FN_KO = { T: '토닉', S: '서브도미넌트', D: '도미넌트', X: '키 밖 코드' };
 
   /* ---- 로마 숫자 ---- */
   const MAJOR_DEG = [0, 2, 4, 5, 7, 9, 11];

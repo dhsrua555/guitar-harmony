@@ -45,6 +45,7 @@
   /* 장을 모두 마치면 맞춤 가이드의 미션도 완료로 (세션마다) */
   function syncGuide() {
     if (!GH.guide) return;
+    GH.guide.MISSIONS.filter(m => m.lesson && isDone(m.lesson) && !GH.guide.isDone(m.id)).forEach(m => GH.guide.toggleDone(m.id, true));
     SESS_IDS.forEach(s => chaptersFor(s).forEach(ch => { const id = missionIdOf(s, ch); if (ch.lessons.every(l => isDone(l.id)) && !GH.guide.isDone(id)) GH.guide.toggleDone(id, true); }));
   }
   function setDone(id, on) {
@@ -116,8 +117,9 @@
       const notes = strs.map((s, i) => ({ s, f: 0, label: names[i], cls: 'iv-3' }));
       const all = () => bass ? GH.player.playNotes(BASS_TUN(), { tempo: 100, inst: 'bass' }) : together(STD);
       return h('div', { class: 'lesson-stack' },
-        h('div', { class: 'lesson-pills' }, strs.map((s, i) => h('button', { class: 'btn small', type: 'button', onclick: () => { if (bass) { GH.player.stop(); GH.audio.bass(openMidi(s, 'bass'), GH.audio.now() + 0.02, 1.6, {}); } else one(openMidi(s)); } }, s + '번 줄 · ' + names[i])), btn('▶ 모두 치기', all, 'primary')),
-        board({ from: 0, to: 5, notes }, bass ? 'bass' : null));
+        h('div', { class: 'lesson-pills' }, btn('▶ 모두 치기', all, 'primary')),   /* 줄 하나씩은 튜너의 줄 버튼으로 */
+        board({ from: 0, to: 5, notes }, bass ? 'bass' : null),
+        GH.tuner ? GH.tuner.widget(strs.map((s, i) => ({ s, name: names[i], midi: openMidi(s, bass ? 'bass' : null) })), x => { GH.player.stop(); if (bass) GH.audio.bass(x.midi, GH.audio.now() + 0.02, 1.6, {}); else one(x.midi); }) : null);
     },
     fretNotes(w) {
       const to = w.to || 12; const notes = []; const strs = w.strings || [6, 5];
@@ -143,8 +145,6 @@
         if (semis) notes.push({ s: S, f: 3 + semis, label: nameOf((root + semis) % 12, 'flat'), cls: 'iv-3' });
         const fb = board({ from: 0, to: 15, notes }, sess === 'bass' ? 'bass' : null);
         fbBox.appendChild(fb);
-        /* 좁은 화면: 고른 음이 보이게 가로로 밀어 둔다 */
-        requestAnimationFrame(() => { if (fb.scrollWidth > fb.clientWidth) fb.scrollLeft = Math.max(0, (3 + semis / 2 + 1) / 16.5 * fb.scrollWidth - fb.clientWidth / 2); });
       };
       const rows = h('div', { class: 'iv-rows' });
       w.list.forEach(([name, semis, sub], i) => {
@@ -202,10 +202,10 @@
     },
     chords(w) {
       const pref = 'sharp';
-      return h('div', { class: 'grid diagrams lesson-chords' }, w.list.map(([r, q]) => {
+      return h('div', { class: 'lesson-stack' }, w.note ? h('p', { class: 'muted small' }, w.note) : null, h('div', { class: 'grid diagrams lesson-chords' }, w.list.map(([r, q]) => {
         const v = voicingOf(r, q); const c = chordOf(r, q);
-        return h('div', { class: 'lesson-chord' }, v ? GH.render.chordCard(v, { labelMode: 'finger', meta: false, pref }) : btn('▶ ' + c.symbol, () => playRQ(r, q)));
-      }));
+        return h('div', { class: 'lesson-chord' }, v ? GH.render.chordCard(v, { labelMode: 'finger', plain: true, meta: false, pref }) : btn('▶ ' + c.symbol, () => playRQ(r, q)));
+      })));
     },
     symbols(w) {
       const rows = w.list.map(([q, read, feel]) => {
@@ -239,19 +239,27 @@
           btn('▶ 듣기', () => { GH.player.stop(); GH.rhythm.playPattern(GH.rhythm.parse(p), { tempo: 80, countIn: 1, click: true }); }));
       }));
     },
+    /* 스트로크: 패턴을 하나씩 골라 느리게 되풀이하며 따라 친다 */
     strum(w) {
       const chords = w.chords.map(([r, q]) => Object.assign(chordOf(r, q), { beats: 4 }));
-      const names = chords.map(c => c.symbol).join(' – ');
-      return h('div', { class: 'strum-rows' }, w.ids.map(id => {
-        const S = GH.data.strums.find(x => x.id === id); if (!S) return null;
-        const slots = S.p.trim().split(/\s+/);
-        const cells = slots.map((x, i) => h('span', { class: 'ls-slot' + (x === '-' ? ' rest' : '') + (i % (S.grid / 4) === 0 ? ' beat' : '') }, x === '-' ? '·' : x));
-        const box = h('div', { class: 'ls-slots', style: 'grid-template-columns:repeat(' + slots.length + ',minmax(0,1fr))' }, cells);
-        const lightSlot = k => cells.forEach((c, i) => c.classList.toggle('on', i === k));
-        return h('div', { class: 'strum-row card' }, h('div', { class: 'row', style: 'gap:10px;justify-content:space-between;flex-wrap:wrap' }, h('b', null, S.ko),
-          h('div', { class: 'row', style: 'gap:6px' }, btn('▶ ' + names, () => { GH.player.stop(); GH.rhythm.playStrum(S, chords, { tempo: Math.max(60, S.tempo - 10), metronome: true, onSlot: k => lightSlot(k), onStop: () => lightSlot(-1) }); }, 'primary'), stopBtn())),
-          box, h('p', { class: 'muted small' }, S.desc));
-      }));
+      let id = w.ids[0], tempo = 60, ctl = null;
+      const pats = h('div', { class: 'lesson-pills', role: 'group', 'aria-label': '패턴' }), slotBox = h('div'), desc = h('p', { class: 'muted small' });
+      const cards = w.chords.map(([r, q]) => { const v = voicingOf(r, q); return h('div', { class: 'strum-chord' }, v ? GH.render.chordCard(v, { labelMode: 'finger', plain: true, meta: false, play: false }) : null); });
+      const go = h('button', { class: 'btn primary', type: 'button', onclick: () => playing() ? GH.rhythm.stop() : play() }, '▶ 시작');
+      const playing = () => ctl && GH.rhythm.current() === ctl;
+      const S = () => GH.data.strums.find(x => x.id === id);
+      const light = (k, bar) => { slotBox.querySelectorAll('.ls-slot').forEach((c, i) => c.classList.toggle('on', i === k)); cards.forEach((c, i) => c.classList.toggle('on', k >= 0 && i === bar % cards.length)); };
+      const play = () => { GH.player.stop(); ctl = GH.rhythm.playStrum(S(), chords, { tempo, loop: true, metronome: true, onSlot: light, onStop: () => { light(-1, 0); go.textContent = '▶ 시작'; go.classList.remove('playing'); } }); if (ctl) { go.textContent = '■ 멈춤'; go.classList.add('playing'); } };
+      const draw = () => {
+        const s = S(), slots = s.p.trim().split(/\s+/);
+        clear(pats); w.ids.forEach((x, i) => pats.appendChild(h('button', { class: 'chip' + (x === id ? ' active' : ''), type: 'button', 'aria-pressed': x === id ? 'true' : 'false', onclick: () => { const on = playing(); if (on) GH.rhythm.stop(); id = x; draw(); if (on) play(); } }, (i + 1) + '. ' + GH.data.strums.find(y => y.id === x).ko.split(' (')[0])));
+        clear(slotBox).appendChild(h('div', { class: 'ls-slots', style: 'grid-template-columns:repeat(' + slots.length + ',minmax(0,1fr))' }, slots.map((x, i) => h('span', { class: 'ls-slot' + (x === '-' ? ' rest' : '') + (i % 2 === 0 ? ' beat' : '') }, h('b', null, x === 'D' ? '↓' : x === 'U' ? '↑' : '·'), h('small', null, i % 2 === 0 ? String(i / 2 + 1) : '앤')))));
+        desc.textContent = s.desc;
+      };
+      draw();
+      return h('div', { class: 'lesson-stack' }, pats, slotBox, h('div', { class: 'strum-chords' }, cards),
+        h('div', { class: 'row', style: 'gap:8px 14px;flex-wrap:wrap;align-items:center' }, go, GH.ui.rangeNumber({ value: tempo, min: 40, max: 120, suffix: 'BPM', label: '템포', onInput: v => { tempo = v; if (playing()) ctl.tempo = v; } })), desc,
+        h('p', { class: 'muted small' }, '↓ 내려치기, ↑ 올려치기, · 손만 지나가기. 코드 그림은 한 마디(4박)마다 바뀝니다.'));
     },
     scale(w, ctx) {
       const sess = (ctx && ctx.sess) || 'guitar';
@@ -350,17 +358,17 @@
     jam(w, ctx) {
       const off = { bass: 'bass', keys: 'comp', drums: 'drums' }[(ctx && ctx.sess) || 'guitar'];
       return h('div', { class: 'grid cols-2' }, w.links.map(x => h('a', { class: 'card link jam-card', href: GH.router.href('/backing', Object.assign({ id: x.href[0], key: x.href[1], style: x.href[2] }, off ? { off } : {})) },
-        h('span', { class: 'eyebrow' }, 'BACKING TRACK'), h('div', { class: 'title' }, x.title), h('p', { class: 'muted' }, x.desc), h('span', { class: 'btn small primary' }, '▶ MR 열기'))));
+        h('span', { class: 'eyebrow' }, 'BACKING TRACK'), h('div', { class: 'title' }, x.title), h('p', { class: 'muted' }, (x.by && x.by[ctx && ctx.sess]) || x.desc), h('span', { class: 'btn small primary' }, '▶ MR 열기'))));
     },
     /* 기본기 연습 하나를 레슨 안에서: 악보 + 악기 그림 + 메트로놈 재생 (기본기 연습 페이지와 같은 엔진) */
     practice(w) {
       const T = GH.technique; const ex = T && (GH.data.technique || []).find(e => e.id === w.id); if (!ex) return null;
       const o = T.options(ex, w.q || {}); const B = T.build(ex, o);
-      let sheet = T.sheetFor(ex, B, 760, o), shownTr = 0; const view = T.viewFor(ex, B);
+      let sheet = T.sheetFor(ex, B, Math.min(760, GH.ui.pageWidth()), o), shownTr = 0; const view = T.viewFor(ex, B);
       const sheetBox = h('div', { class: 'tech-sheet lesson-practice-sheet' });
       const paint = () => { clear(sheetBox); sheetBox.appendChild(sheet ? sheet.el : h('p', { class: 'muted small' }, GH.render.hasVexFlow && GH.render.hasVexFlow() ? '악보를 그릴 수 없어요.' : '악보는 잠시 뒤 나타나요.')); };
-      const cNow = T.chordNow(T.chordTrack(ex, B, o, 0));   /* 무슨 코드인지: 지금 코드 → 다음 */
-      const repaint = tr => { if (B.kind !== 'vocal' || tr === shownTr) return; shownTr = tr; sheet = T.sheetFor(ex, B, 760, o, tr); cNow.set(T.chordTrack(ex, B, o, tr)); paint(); };
+      const cNow = T.chordNow(T.chordTrack(ex, B, o, 0), B.kind === 'drums' ? '세는 말' : null);   /* 무슨 코드인지: 지금 코드 → 다음 */
+      const repaint = tr => { if (B.kind !== 'vocal' || tr === shownTr) return; shownTr = tr; sheet = T.sheetFor(ex, B, Math.min(760, GH.ui.pageWidth()), o, tr); cNow.set(T.chordTrack(ex, B, o, tr)); paint(); };
       paint();
       let tempo = w.tempo || ex.tempo[0];
       const beats = B.seq.length ? B.seq[B.seq.length - 1].at + B.seq[B.seq.length - 1].d : 4;
@@ -467,12 +475,12 @@
           onCorrect();
         } else {
           b.classList.add('wrong'); b.disabled = true;
-          clear(fb).appendChild(h('span', null, h('b', null, '아쉬워요. '), '다른 답을 골라 보세요.' + (q.play ? ' 한 번 더 들어 봐도 좋아요.' : '')));
+          clear(fb).appendChild(h('span', null, h('b', null, '아쉬워요. '), (q.play ? '한 번 더 듣고 다른 답을 골라 보세요.' : '다른 답을 골라 보세요.'), l.remember ? h('span', { class: 'quiz-hint' }, h('b', null, '힌트 '), rich(l.remember)) : null));
         }
       });
       opts.appendChild(b);
     });
-    return h('div', null, h('p', { class: 'quiz-q' }, q.q), q.play ? h('div', { class: 'lesson-pills' }, btn('▶ 문제 듣기', listen, 'primary')) : null, opts, fb);
+    return h('div', { class: 'pg-whole' }, h('p', { class: 'quiz-q' }, q.q), q.play ? h('div', { class: 'lesson-pills' }, btn('▶ 문제 듣기', listen, 'primary')) : null, opts, fb);
   }
 
   /* ---- 레슨 페이지 ---- */
@@ -507,6 +515,8 @@
     el.appendChild(h('header', { class: 'lesson-head' },
       h('span', { class: 'eyebrow' }, 'LESSON ' + pad(k + 1) + ' · ' + ch.en),
       h('h1', null, l.title), h('p', { class: 'lesson-lead' }, l.lead)));
+    const G = GH.guide, M1 = G && G.missionFor({ path: '/learn/' + l.id, query: q });
+    if (k && M1 && M1.first && !isDone(l.id)) el.appendChild(h('p', { class: 'muted small' }, '앞 레슨을 안 봤어도 괜찮아요. 처음이면 여기부터 시작해도 돼요.'));
     el.appendChild(h('div', { class: 'lesson-body' }, l.body.map(p => h('p', null, rich(p)))));
     const ctx = { sess };
     if (l.widget && WIDGETS[l.widget.type]) { const wEl = WIDGETS[l.widget.type](l.widget, ctx); if (wEl) el.appendChild(h('section', { class: 'lesson-box lesson-widget' }, h('h2', null, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon('headphones')), l.widget.type === 'practice' ? '듣고 따라 하기' : '듣고 눌러 보기'), wEl)); }
@@ -515,24 +525,27 @@
     if (l.terms) el.appendChild(h('section', { class: 'lesson-terms-box' }, h('h2', null, '이 레슨의 용어'),
       h('dl', { class: 'lesson-terms' }, l.terms.map(([ko, en, d]) => h('div', null, h('dt', null, ko, h('span', { class: 'en' }, en)), h('dd', null, d))))));
     const doneNote = h('p', { class: 'muted small lesson-done-note' });
-    const markBtn = h('button', { class: 'btn small ghost', type: 'button' });
+    const markBtn = h('button', { class: 'btn small ghost', type: 'button' }), goBtn = h('a', { class: 'btn small primary', hidden: true });
     const refresh = () => {
       const d = isDone(l.id);
-      doneNote.textContent = d ? '이 레슨을 마쳤어요. 다음 레슨으로 넘어가세요.' : '문제를 맞히면 레슨 완료로 기록됩니다.';
+      doneNote.textContent = !d ? '문제를 맞히면 레슨 완료로 기록됩니다.' : chapterDone(ch) === ch.lessons.length ? ch.n + '장을 모두 마쳤어요! ' + (next ? '다음 장으로 넘어가 보세요.' : '기초 코스가 끝났어요.') : '이 레슨을 마쳤어요. 다음 레슨으로 넘어가세요.';
+      /* 설문으로 추천을 받은 사람: 코스의 다음 레슨 말고 추천 순서의 다음 할 일도 바로 가게 */
+      const m = d && G && G.profile().onboarded && G.next(); goBtn.hidden = !m;
+      if (m) { goBtn.href = G.missionHref(m, { coach: 1 }); goBtn.textContent = '추천 순서의 다음: ' + m.title + ' →'; }
       markBtn.textContent = d ? '완료 표시 지우기' : '문제 건너뛰고 완료로 표시';
       el.querySelectorAll('.lesson-steps li')[i].classList.toggle('done', d);
       const n = el.querySelectorAll('.lesson-steps li .n')[i]; if (n) n.textContent = d ? '✓' : String(i + 1);
     };
     markBtn.addEventListener('click', () => { setDone(l.id, !isDone(l.id)); refresh(); });
-    if (l.quiz) el.appendChild(h('section', { class: 'lesson-box lesson-quiz' }, h('h2', null, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon('check')), '확인 문제'), quizBox(l, () => { setDone(l.id); refresh(); }), h('div', { class: 'row', style: 'gap:10px;align-items:center;flex-wrap:wrap' }, doneNote, markBtn)));
-    else el.appendChild(h('div', { class: 'row lesson-quiz-none', style: 'gap:10px;align-items:center;flex-wrap:wrap' }, doneNote, markBtn));
+    if (l.quiz) el.appendChild(h('section', { class: 'lesson-box lesson-quiz' }, h('h2', null, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon('check')), '확인 문제'), quizBox(l, () => { setDone(l.id); refresh(); }), h('div', { class: 'row', style: 'gap:10px;align-items:center;flex-wrap:wrap' }, doneNote, goBtn, markBtn)));
+    else el.appendChild(h('div', { class: 'row lesson-quiz-none', style: 'gap:10px;align-items:center;flex-wrap:wrap' }, doneNote, goBtn, markBtn));
     refresh();
     if (l.more) el.appendChild(h('div', { class: 'lesson-more' }, h('span', { class: 'muted' }, '더 알아보기 '), h('div', { class: 'toc' }, l.more.map(([hr, label]) => h('a', { href: hr }, label)))));
     const lastOfCh = i === ch.lessons.length - 1;
     el.appendChild(h('nav', { class: 'lesson-nav', 'aria-label': '이전 · 다음 레슨' },
       prev ? h('a', { class: 'lesson-prev', href: href(prev.l.id, sess) }, h('small', null, '← 이전'), h('span', null, prev.l.title)) : h('a', { class: 'lesson-prev', href: '#/learn' }, h('small', null, '←'), h('span', null, '코스 목록')),
       next ? h('a', { class: 'lesson-next', href: href(next.l.id, sess) }, h('small', null, lastOfCh ? '다음 장 · ' + next.ch.n + '장 ' + next.ch.title + ' →' : '다음 →'), h('span', null, next.l.title))
-        : h('a', { class: 'lesson-next', href: '#/learn' }, h('small', null, '기초 코스 끝 →'), h('span', null, '다음 단계 로드맵 보기'))));
+        : h('a', { class: 'lesson-next', href: '#/learn?tab=next' }, h('small', null, '기초 코스 끝 →'), h('span', null, '다음 단계 로드맵 보기'))));
   }
   GH.pages['/learn/:id'] = { title: '기초 코스', staff: true, render: renderLesson };
 
@@ -543,10 +556,10 @@
     const nx = nextLesson(sess);
     const wrap = h('section', { class: 'section course-overview' });
     wrap.appendChild(h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'BEGINNER COURSE' + (sess !== 'guitar' ? ' · ' + (M.en || sess.toUpperCase()) : '')), h('h2', null, '기초 코스' + (sess !== 'guitar' ? ' · ' + M.ko : '')),
-      h('p', null, '레슨 한 장에 개념 하나. 읽고, 듣고, 눌러 보고, ' + M.verb + ' 해 본 뒤 짧은 문제로 확인합니다. ' + (M.desc || '') + ' 음악을 처음 배운다면 1장부터 순서대로 따라오세요.')));
+      h('p', null, (M.desc ? M.desc + ' ' : '') + '1장부터 순서대로 따라오면 돼요.')));
     wrap.appendChild(sessSwitch(sess, s => { chooseSess(s); GH.router.rerender(); }));
     wrap.appendChild(h('div', { class: 'course-resume card' },
-      h('div', null, h('b', null, done ? '진행 ' + done + ' / ' + total + ' 레슨' : '총 ' + total + '개 레슨 · 한 레슨 5~10분'),
+      h('div', null, h('b', null, done ? '레슨 ' + total + '개 중 ' + done + '개를 마쳤어요' : '총 ' + total + '개 레슨 · 한 레슨 5~10분'),
         h('div', { class: 'course-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done }, h('i', { style: 'width:' + Math.round(done / total * 100) + '%' }))),
       nx ? h('a', { class: 'btn primary', href: href(nx.id, sess) }, (done ? '이어서 하기: ' : '첫 레슨 시작: ') + nx.title.split(':')[0] + ' →') : h('span', { class: 'badge' }, '기초 코스를 모두 마쳤어요!')));
     wrap.appendChild(h('div', { class: 'grid cols-3 course-chapters' }, chaptersFor(sess).map(ch => {

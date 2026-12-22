@@ -129,7 +129,8 @@
       /* 마디 너비: 한 마디 안에서 음표가 놓이는 서로 다른 시각의 수로 */
       let dense = 1;
       for (let mi = 0; mi < 64; mi++) { const ats = new Set(), ghosts = new Set(); staffs.forEach(s => s.voices.forEach(v => (v[mi] || []).forEach(n => { ats.add(Math.round(n.__at * 1000)); if (n.__ghost) ghosts.add(Math.round(n.__at * 1000)); }))); dense = Math.max(dense, ats.size + ghosts.size * 0.4); }   /* 고스트 노트 괄호는 자리를 더 차지한다 */
-      const MW = Math.max(200, Math.min(620, 90 + dense * (spec.kind === 'drum' ? 27 : 24))), CLEF = 46;
+      const slim = (spec.width || 700) < 480;   /* 폰: 음표 사이를 좁혀 한 마디가 덜 줄어들게 */
+      const MW = Math.max(200, Math.min(620, (slim ? 60 : 90) + dense * ((spec.kind === 'drum' ? 27 : 24) - (slim ? 5 : 0)))), CLEF = 46;
       const W = Math.max(spec.width || 700, 480);
       const perLine = Math.max(1, Math.min(4, Math.floor((W - CLEF - 20) / MW)));
       const lineCount = Math.ceil(nMeasures / perLine);
@@ -150,17 +151,22 @@
         lines.push(ss);
       }
       const div = document.createElement('div'); div.className = 'staff-box sheet';
-      const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
-      let y = 6; const gapStaff = 14;
-      lines.forEach(ss => { ss.forEach((L, k) => { L.top = y + L.padTop; y += L.padTop + 40 + L.padBottom + (k < ss.length - 1 ? gapStaff : 0); }); y += 8; });
-      renderer.resize(totalW, y + 4);
-      const ctx = renderer.getContext();
-      const svg = div.querySelector('svg');
+      /* 한 줄 = SVG 하나: 화면이 낮으면 줄 단위로 다음 쪽에 넘긴다 (pager.js) */
+      const gapStaff = 14;
+      const boards = lines.map(ss => {
+        let y = 6; ss.forEach((L, k) => { L.top = y + L.padTop; y += L.padTop + 40 + L.padBottom + (k < ss.length - 1 ? gapStaff : 0); }); y += 12;
+        const row = document.createElement('div'); row.className = 'sheet-line'; div.appendChild(row);
+        const r = new VF.Renderer(row, VF.Renderer.Backends.SVG); r.resize(totalW, y);
+        const svg = row.querySelector('svg');
+        svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + y);
+        svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxWidth = Math.round(totalW * 1.25) + 'px';
+        return { ctx: r.getContext(), svg };
+      });
       const drawn = [], beamed = [];                   /* {n, stave, staffIdx, line} · 꼬리 묶음 (점검용) */
       const texts = [];
       const topStave = [];
       for (let mi = 0; mi < nMeasures; mi++) {
-        const line = Math.floor(mi / perLine), col = mi % perLine;
+        const line = Math.floor(mi / perLine), col = mi % perLine, ctx = boards[line].ctx;
         const x = 10 + (col === 0 ? 0 : CLEF + col * MW), w = MW + (col === 0 ? CLEF : 0);
         const staves = staffs.map((s, k) => {
           const L = lines[line][k];
@@ -206,7 +212,7 @@
       const stDone = new Set();                        /* 손 · 발이 같은 칸이면 스티킹은 한 번만 */
       drawn.forEach(({ n, stave, k, line }) => {
         if (n.__rest && !n.__fg) return;
-        const L = lines[line][k]; let cx = n.getAbsoluteX() + 5; try { const b = n.getNoteHeadBeginX(), e = n.getNoteHeadEndX(); if (isFinite(b) && isFinite(e) && e > b) cx = (b + e) / 2; } catch (err) { /* 음표 머리 가운데 (임시표가 있어도) */ }
+        const L = lines[line][k], svg = boards[line].svg; let cx = n.getAbsoluteX() + 5; try { const b = n.getNoteHeadBeginX(), e = n.getNoteHeadEndX(); if (isFinite(b) && isFinite(e) && e > b) cx = (b + e) / 2; } catch (err) { /* 음표 머리 가운데 (임시표가 있어도) */ }
         if (n.__fg != null && n.__fg !== '') texts.push(txt(svg, spec.chordAbove ? cx - 4 : cx, stave.getYForLine(0) - L.above - 14, n.__fg, spec.chordAbove ? 'sheet-ch' : 'sheet-fg'));
         if (n.__rest) return;
         let yb = stave.getYForLine(4) + L.below + 18;
@@ -219,15 +225,11 @@
       (spec.chords || []).forEach(c => {
         const at = d => Math.abs(d.n.__at - c.at) < 1e-6;
         const hit = drawn.filter(at).sort((a, b) => a.k - b.k)[0] || drawn.filter(d => d.n.__at < c.at && d.n.__at + d.n.__d > c.at + 1e-6).sort((a, b) => a.k - b.k)[0];
-        if (!hit || !svg) return;
+        if (!hit) return;
         const st0 = topStave[hit.mi] || hit.stave; const L0 = lines[hit.line][0];
-        const t = txt(svg, hit.n.getAbsoluteX() - 2, st0.getYForLine(0) - L0.above - 16 - (L0.hasFg ? 18 : 0), c.sym, 'sheet-chord');
+        const t = txt(boards[hit.line].svg, hit.n.getAbsoluteX() - 2, st0.getYForLine(0) - L0.above - 16 - (L0.hasFg ? 18 : 0), c.sym, 'sheet-chord');
         t.setAttribute('text-anchor', 'start'); chordEls.push({ at: c.at, el: t });
       });
-      if (svg) {
-        svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + (y + 4));
-        svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.maxWidth = Math.round(totalW * 1.25) + 'px';
-      }
       /* 연주 중 표시: 같은 시각(at)에 시작하는 음표 */
       const byAt = new Map();
       drawn.forEach(({ n }) => {
@@ -243,12 +245,14 @@
         /* 적힌 음 (점검용): 시각 · 보표 · VexFlow 키 */
         notes: drawn.filter(x => !x.n.__rest).map(({ n, k }) => ({ at: n.__at, staff: k, keys: n.getKeys ? n.getKeys() : [] })),
         beams: beamed.map(b => b.getNotes().map(n => ({ dir: n.getStemDirection(), auto: !!n.__auto, len: (() => { try { const e = n.getStemExtents(); return Math.abs(e.topY - e.baseY); } catch (e) { return null; } })() }))),
+        /* 칠한 음을 돌려준다 (그 줄이 있는 쪽으로 넘기려고) */
         highlight(at) {
           cur.forEach(e => e.classList.remove('cur')); cur = [];
           if (at == null || at < 0) return;
           cur = byAt.get(Math.round(at * 1000)) || [];
           const c = chordEls.filter(x => x.at <= at + 1e-6).pop(); if (c) cur = cur.concat([c.el]);   /* 지금 코드 이름도 */
           cur.forEach(e => e.classList.add('cur'));
+          return cur[0];
         }
       };
     } catch (e) {
