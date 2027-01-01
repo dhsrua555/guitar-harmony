@@ -158,7 +158,7 @@
     }
     const TITLE = 'h1,h2,h3,summary,.title';
     /* until: 이 조각 뒤에 나오는 제목은 아직 이 쪽의 이름이 아니다 */
-    const nameOf = (e, until) => { const t = e && (e.matches(TITLE) ? e : Array.from(e.querySelectorAll(TITLE)).find(x => !x.closest('.page-guide'))); return t && !t.closest('.page-guide') && !(until >= 0 && unitOf(t) > until) ? words(t) : ''; };
+    const nameOf = (e, until) => { const t = e && (e.matches(TITLE) ? e : e.querySelector(TITLE)); return t && !(until >= 0 && unitOf(t) > until) ? words(t) : ''; };
     function titles() {
       let last = nameOf(box.querySelector('h1') || (box.id === 'app' && document.querySelector('#side h1'))) || '처음';
       return pages.map(([a, b]) => {

@@ -558,7 +558,7 @@
       const d = chapterDone(ch);
       return h('article', { class: 'card course-ch' + (d === ch.lessons.length ? ' complete' : '') },
         h('div', { class: 'course-ch-top' }, h('span', { class: 'course-ch-n', 'aria-hidden': 'true' }, pad(ch.n)), h('span', { class: 'muted small' }, d + ' / ' + ch.lessons.length)),
-        h('h3', null, ch.title), h('p', { class: 'muted small' }, ch.desc),
+        h('h2', null, ch.title), h('p', { class: 'muted small' }, ch.desc),
         h('ol', { class: 'course-lessons' }, ch.lessons.map(x => h('li', { class: isDone(x.id) ? 'done' : '' }, h('a', { href: href(x.id, sess) }, h('span', { class: 'chk', 'aria-hidden': 'true' }, isDone(x.id) ? '✓' : ''), x.title.split(':')[0])))));
     })));
     return wrap;

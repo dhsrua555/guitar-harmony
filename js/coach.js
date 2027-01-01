@@ -199,7 +199,7 @@
   function visible(e) { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }
   function find(step) {
     let list = []; try { list = (step.sel[0] === '#' ? [document] : ['side', 'app', 'pg-pin'].map(id => document.getElementById(id))).flatMap(r => r ? Array.from(r.querySelectorAll(step.sel)) : []); } catch (e) { return null; }
-    return list.find(e => (visible(e) || e.closest('.pg-off')) && !e.closest('.page-guide') && (!step.has || (e.textContent || '').includes(step.has))) || null;
+    return list.find(e => (visible(e) || e.closest('.pg-off')) && (!step.has || (e.textContent || '').includes(step.has))) || null;
   }
 
   /* ---- 코치 상태 ---- */

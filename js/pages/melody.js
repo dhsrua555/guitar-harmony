@@ -84,7 +84,7 @@
       const A = GH.app; const qy = params.query || {};
       if (qy.mode === 'grid' || qy.mode === 'list') state.mode = qy.mode;
       if (!state.mode) state.mode = qy.notes ? 'list' : 'grid';
-      const modeTabs = h('div', { class: 'mg-mode', role: 'tablist' }, [['grid', '격자 (리듬까지)'], ['list', '음 나열']].map(([v, l]) => h('button', { class: 'chip' + (state.mode === v ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': state.mode === v ? 'true' : 'false', onclick: () => { state.mode = v; GH.router.rerender(); } }, l)));
+      const modeTabs = h('div', { class: 'mg-mode', 'data-more': '', role: 'tablist' }, [['grid', '격자 (리듬까지)'], ['list', '음 나열']].map(([v, l]) => h('button', { class: 'chip' + (state.mode === v ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': state.mode === v ? 'true' : 'false', onclick: () => { state.mode = v; GH.router.rerender(); } }, l)));
       if (state.mode === 'grid' && GH.melodyGrid) {
         el.appendChild(h('h1', null, '멜로디 → 코드 찾기'));
         el.appendChild(h('p', { class: 'muted' }, '멜로디를 격자에 리듬째 찍으면, 어울리는 코드 진행을 순위별로 추천하고 그 진행 안에서 쓸 수 있는 음과 화음을 보여 줘요. 모두 함께 재생해 들어 볼 수 있어요.'));

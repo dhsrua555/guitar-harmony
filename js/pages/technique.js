@@ -255,10 +255,6 @@
     paintTimer();
   }
   GH.events.on('route', r => { if (!r || !/^\/technique/.test(r.path)) { stopTimer(); timer.key = null; } });
-  function sessionsOrder() {
-    const sel = GH.guide && GH.guide.sessions ? GH.guide.sessions() : [];
-    return GH.data.techInst.slice().sort((a, b) => { const x = sel.indexOf(a.id), y = sel.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-  }
   function suggestedRoutine(inst, qy) {
     const own = GH.data.techRoutines.filter(r => r.inst === inst);
     if (own.some(r => r.id === qy.r)) return qy.r;

@@ -59,7 +59,7 @@ ul.plain { margin:.45em 0; padding-left:1.25em; }
 .empty { padding:24px 16px; border:1px dashed var(--line-strong); border-radius:var(--radius); color:var(--fg-muted); text-align:center; }
 /* Controls */
 select,input[type=text],input[type=number],input[type=search] { height:40px; padding:6px 12px; border:1px solid var(--line-strong); border-radius:12px; outline:0; background:rgba(255,255,255,.07); color:var(--fg); font-size:.9375rem; }
-select { padding-inline:14px 28px; border-radius:var(--pill); cursor:pointer; }
+select { text-overflow:ellipsis; padding-inline:14px 28px; border-radius:var(--pill); cursor:pointer; }
 select:hover,input:hover { border-color:var(--fg-muted); }
 select:focus,input:focus { border-color:var(--light); box-shadow:0 0 0 3px var(--light-glow); }
 input[type=range] { accent-color:var(--light); }
@@ -132,6 +132,10 @@ input[type=checkbox] { width:18px; height:18px; accent-color:var(--light); }
 svg.fretboard { width:100%; height:auto; display:block; }
 .fb-nav { display:flex; align-items:center; justify-content:center; gap:14px; padding:4px 8px 2px; }
 .fb-nav .btn { min-width:52px; }
+.mgrid-scroll .fb-nav { color:var(--dark-ink); }
+.mgrid-scroll .fb-nav span { color:inherit; }
+.mgrid-scroll .fb-nav .btn { color:var(--dark-ink); background:none; border:1px solid color-mix(in srgb,var(--dark-ink) 45%,transparent); box-shadow:none; }
+@media (max-width:600px) { .chord-line .note-list+.note-list { display:none; } }
 .fb-range { min-width:7.5em; color:var(--fg-soft); font-size:.9375rem; text-align:center; }
 svg.fretboard .board { fill:var(--wood); }
 svg.fretboard .board-edge { fill:none; stroke:var(--ink-line); stroke-width:1.1; stroke-linecap:round; opacity:.6; }
@@ -255,7 +259,7 @@ svg.tab .chordname { font-family:var(--hand); font-size:15px; font-weight:700; t
 .kv dt { color:var(--fg-muted); }
 .kv dd { min-width:0; margin:0; }
 .brightness { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
-.brightness .m { position:relative; display:grid; gap:4px; align-content:center; padding:14px 8px 12px; border:1px solid var(--line-strong); border-top:3px solid var(--mc,var(--light)); border-radius:14px; background:var(--fill); color:var(--fg); font-weight:800; text-align:center; cursor:pointer; transition:border-color .16s ease,background-color .16s ease; }
+.brightness .m { position:relative; display:grid; gap:4px; align-content:center; padding:14px 8px 12px; border:1px solid var(--line-strong); border-radius:14px; background:linear-gradient(var(--mc,var(--light)),var(--mc,var(--light))) 50% 6px/28px 3px no-repeat,var(--fill); color:var(--fg); font-weight:800; text-align:center; cursor:pointer; transition:border-color .16s ease,background-color .16s ease; }
 .brightness .m:hover { border-color:var(--mc,var(--light)); background:var(--fill-2); text-decoration:none; }
 .brightness .m small { display:block; color:var(--fg-muted); font-size:.9375rem; font-weight:600; }
 .brightness .m.active { border-color:#fff; background:rgba(255,255,255,.14); }
@@ -721,7 +725,7 @@ svg.piano g[style*="cursor"] rect.black:hover { fill:#3A342D; }
 .course-bar i { display:block; height:100%; border-radius:inherit; background:var(--light); }
 .course-chapters { align-items:start; gap:14px 24px; }
 .course-ch { padding:12px 2px 4px; }
-.course-ch h3 { margin:4px 0 2px; font-size:1.12rem; font-weight:800; }
+.course-ch h2 { margin:4px 0 2px; font-size:1.12rem; font-weight:800; }
 .course-ch.complete { border-top-color:var(--iv-5); }
 .course-ch-top { display:flex; justify-content:space-between; align-items:baseline; }
 .course-ch-n { color:var(--light); font-family:var(--display); font-size:1.55rem; font-weight:800; line-height:1; }
@@ -1314,7 +1318,7 @@ svg.tab .strname,.strname { fill:var(--fg-muted); font-size:9px; font-weight:700
   .course-resume { padding:8px 10px; margin-bottom:8px; gap:6px; }
   .course-resume .btn.primary { min-height:36px; padding:5px 12px; font-size:.875rem; }
   .course-ch { padding:7px 2px 2px; }
-  .course-ch h3 { font-size:1.05rem; margin:2px 0; }
+  .course-ch h2 { font-size:1.05rem; margin:2px 0; }
   .course-ch > p { line-height:1.35; }
   .course-lessons { margin-top:4px; }
   .course-lessons a { padding:4px 2px; font-size:.875rem; }

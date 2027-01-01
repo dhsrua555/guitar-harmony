@@ -165,12 +165,12 @@
       h('label', null, '루트', A.rootSelect(root, v => navigate({ root: v }))),
       h('label', null, '코드 퀄리티', A.qualitySelect(qId, v => navigate({ q: v }))),
       inst === 'keys' ? h('div', { class: 'chips' }, [['basic', '기본 보이싱'], ['advanced', '재즈 · 확장']].map(([lv, l]) => h('a', { class: 'chip' + ((level || 'basic') === lv ? ' active' : ''), href: GH.router.href(lv === 'advanced' ? '/keys/voicings/advanced' : '/keys/voicings', { root, q: qId }) }, l))) : null));
-    el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord), h('a', { class: 'btn small', href: A.chordHref(root, qId) }, '코드 상세 →')), h('p', { class: 'muted', style: 'margin:.6em 0 0' }, chord.quality.desc)));
-    el.appendChild(h('div', { style: 'margin:8px 0' }, A.ivLegend()));
+    el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row chord-line' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'muted' }, chord.quality.desc), h('a', { class: 'btn small', href: A.chordHref(root, qId) }, '코드 상세 →'), h('p', { class: 'muted' }, inst === 'keys' ? '건반 숫자는 도수예요. 같은 모양을 다른 루트로도 옮겨 쳐 보세요.' : '색이 뜻하는 도수'), A.ivLegend()));
     if (inst === 'keys') {
       const r = keysVoicings(chord, level);
       if (r.note) el.appendChild(GH.ui.notice(r.note));
-      el.appendChild(section(level === 'advanced' && !r.note ? '재즈 · 확장 보이싱' : '기본 보이싱', h('p', { class: 'muted' }, '건반 숫자는 도수예요. ▶ 로 들어 보고, 같은 모양을 다른 루트로도 옮겨 쳐 보세요.'), h('div', { class: 'grid cols-3' }, r.list.map(v => keysVoiceCard(chord, v, pref)))));
+      el.appendChild(section(level === 'advanced' && !r.note ? '재즈 · 확장 보이싱' : '기본 보이싱', h('div', { class: 'grid cols-3' }, r.list.map(v => keysVoiceCard(chord, v, pref)))));
       el.appendChild(keysVoiceLeading(r.note ? 'basic' : level, pref));
       el.appendChild(section('건반 전체의 코드톤', GH.render.piano({ from: 36, to: 84, on: Object.fromEntries(chord.notes.map(n => [n.pc, { label: n.iv, cls: n.cls }])), pref, preset: 'piano' })));
     } else if (inst === 'bass') {
@@ -270,7 +270,8 @@
     el.appendChild(h('h1', null, title));
     el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '루트', A.rootSelect(root, v => go({ root: v }))), h('label', null, '트라이어드', A.qualitySelect(q, v => go({ q: v }), x => x.intervals.length === 3)), h('label', null, '아르페지오 코드', A.qualitySelect(arpQ, v => go({ arpQ: v })))));
     const chord = GH.chords.buildChord(root, q), arp = GH.chords.buildChord(root, arpQ);
-    el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord), A.ivLegend()));
+    el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord)));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'muted' }, '색이 뜻하는 도수'), A.ivLegend()));
     if (inst === 'keys') {
       const inv = keysVoicings(chord, 'basic').list.filter(v => /기본형|전위/.test(v.name));
       el.appendChild(section('트라이어드 인버전', h('p', { class: 'muted' }, '기본형 → 1전위 → 2전위. 오른손 운지는 1-3-5 / 1-2-5 / 1-3-5, 왼손은 5-3-1 / 5-3-1 / 5-2-1.'), h('div', { class: 'grid cols-3' }, inv.map(v => keysVoiceCard(chord, v, pref)))));
@@ -309,7 +310,12 @@
       midis = vstate.bassFrets.map((f, i) => f == null ? null : tun[i] + f).filter(m => m != null);
     }
     el.appendChild(h('div', { class: 'row', style: 'margin:10px 0' }, A.playBtn('▶ 듣기', () => { if (inst === 'keys') playBlock([], midis); else { GH.player.stop(); const t = GH.audio.now() + 0.05; midis.forEach((m, i) => GH.audio.bass(m, t + i * 0.03, 1.8, {})); } }), A.playBtn('지우기', () => { vstate.finder.clear(); vstate.bassFrets = [null, null, null, null]; GH.router.rerender(); })));
-    if (midis.length < 2) { el.appendChild(GH.ui.empty('두 음 이상 골라 주세요.')); return; }
+    if (midis.length < 2) {
+      const fill = { keys: [['C', [60, 64, 67]], ['G', [55, 59, 62]], ['Am', [57, 60, 64]], ['Dm7', [50, 53, 57, 60]]], bass: [['C', [null, 3, 2, 0]], ['G', [3, 2, 0, null]], ['Am', [null, 0, 2, 5]]] }[inst];
+      el.appendChild(h('div', { class: 'empty' }, h('div', null, '두 음 이상 골라 주세요. 아래 예제를 눌러 바로 채워 볼 수도 있어요.'),
+        h('div', { class: 'finder-starters' }, h('span', null, '예제 채우기'), fill.map(([name, x]) => h('button', { class: 'btn small', type: 'button', onclick: () => { if (inst === 'keys') vstate.finder = new Set(x); else vstate.bassFrets = x.slice(); GH.router.rerender(); } }, name)))));
+      return;
+    }
     el.appendChild(h('p', null, '고른 음: ', midis.map(m => N.pretty(N.midiName(m, pref))).join(', ')));
     const res = GH.chords.identifyAll(midis.map(m => m % 12), pref); const bassPc = midis[0] % 12;
     if (!res.length) { el.appendChild(GH.ui.notice('정확히 일치하는 코드 이름이 없어요. 음을 하나 빼거나 더해 보세요.')); return; }
