@@ -95,7 +95,7 @@
       vec2 cq = px - uCalmBox.xy - ch;
       float cr = min(38.0 * uDpr, min(ch.x, ch.y));
       float dc = box(cq, ch, cr);
-      float cm = smoothstep(82.0 * uDpr, -12.0 * uDpr, dc);
+      float cm = smoothstep(190.0 * uDpr, -12.0 * uDpr, dc);
       if (cm > 0.001) {
         c = mix(c, blurred, cm * 0.96);
         /* 부드럽게 어둡히고, 그림 영역 내부의 잔여 밝은 픽셀을 14% 이하로 부드럽게 압축 */
@@ -116,7 +116,7 @@
       vec2 dq = px - dr.xy - dh;
       float rad = min(20.0 * uDpr, min(dh.x, dh.y));
       float dd = box(dq, dh, rad);
-      float m = smoothstep(46.0 * uDpr, -4.0 * uDpr, dd);
+      float m = smoothstep(120.0 * uDpr, -4.0 * uDpr, dd);
       txtDark = max(txtDark, m);
     }
     if (txtDark > 0.001) {

@@ -12,7 +12,7 @@
     guitar: { css: '#F2B44B', rgb: [0.96, 0.72, 0.30], focal: [0.30, 0.42], land: [0.62, 0.54, 0.52, 0], port: [0.68, 0.82, 0.56, 1] },
     bass: { css: '#6FB8FF', rgb: [0.38, 0.70, 1.00], focal: [0.32, 0.42], land: [0.50, 0.48, 0.48, 0], port: [0.64, 0.78, 0.52, 1] },
     keys: { css: '#4CE09B', rgb: [0.28, 0.88, 0.60], focal: [0.26, 0.38], land: [0.48, 0.48, 0.44, 0], port: [0.66, 0.88, 0.50, 1] },
-    drums: { css: '#FF7D96', rgb: [1.00, 0.36, 0.48], focal: [0.44, 0.42], land: [0.56, 0.50, 0.54, 0], port: [0.66, 0.80, 0.52, 1] },
+    drums: { css: '#EE8A5B', rgb: [0.96, 0.44, 0.30], focal: [0.44, 0.42], land: [0.56, 0.50, 0.54, 0], port: [0.66, 0.80, 0.52, 1] },
     vocal: { css: '#56E0E8', rgb: [0.34, 0.88, 0.92], focal: [0.30, 0.38], land: [0.68, 0.60, 0.72, 0], port: [0.78, 0.86, 0.66, 1] }
   };
   const INSTS = [['guitar', '기타'], ['bass', '베이스'], ['keys', '키보드'], ['drums', '드럼'], ['vocal', '보컬']];
@@ -82,7 +82,7 @@
   function tick(now) {
     raf = 0;
     const more = stage ? stage.step(now) : false;
-    if (G.ok && !solid.matches) { G.S.time = now / 1000; G.draw(stage ? stage.box() : null); }
+    if (G.ok && !solid.matches) { G.S.time = now / 1000; G.draw(...(stage ? stage.zones() : [null])); }
     if (more || G.fading) frame();
   }
 
@@ -101,8 +101,8 @@
     if (!tall.matches && KEYED.test(r.path) && r.path !== '/chord') side.appendChild(h('label', { class: 'keysel' }, h('span', null, '기준 키'), h('select', { onchange: e => GH.state.set({ key: e.target.value }) }, GH.app.keyOptions())));
     /* 옆 칸에 다 못 들어가면 설명 글부터, 그다음은 아래 것부터 본문으로 돌려보낸다 */
     while (side.scrollHeight > side.clientHeight + 1 && kept.length > 1) { const k = kept.filter(e => e.matches('p,.course-hint')).pop() || kept[kept.length - 1]; kept.splice(kept.indexOf(k), 1); k.remove(); }
-    /* 폰: 첫 화면에 바로 눌러 볼 것이 오도록 설명 글은 맨 뒤로 보낸다 */
-    const rest = heads.filter(e => !kept.includes(e)), later = tall.matches ? rest.filter(e => e.matches('p,.course-hint')) : [];
+    /* 첫 화면에 바로 눌러 볼 것이 오도록, 옆 칸에 못 들어간 설명 글은 맨 뒤로 보낸다 */
+    const rest = heads.filter(e => !kept.includes(e)), later = rest.filter(e => e.matches('p,.course-hint'));
     app.prepend(...rest.filter(e => !later.includes(e))); app.append(...later);
     if (was >= 0) { const f = side.querySelectorAll(FOCUS)[was]; if (f) f.focus({ preventScroll: true }); }
   }

@@ -577,7 +577,7 @@
       h('a', { class: 'btn small primary', href: href(l.id, sess) }, l.title.split(':')[0] + ' 레슨 →'));
   }
   function resetCourse() { progress = { done: {} }; save(); GH.events.emit('course', progress); }
-  GH.course = { overview, hint, next: nextLesson, isDone, setDone, reset: resetCourse, WIDGETS, SESSIONS: SESS_IDS, meta: META, currentSess, chooseSess, spotFor, missionIdOf,
+  GH.course = { overview, hint, href, next: nextLesson, isDone, setDone, reset: resetCourse, WIDGETS, SESSIONS: SESS_IDS, meta: META, currentSess, chooseSess, spotFor, missionIdOf,
     lessons: () => Object.keys(BASE).map(id => BASE[id]), chapters: sess => chaptersFor(sess || 'guitar'), index: sess => indexOf(sess || 'guitar'),
     href: (id, sess) => href(id, sess) };
 })();
