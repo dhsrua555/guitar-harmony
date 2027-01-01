@@ -10,7 +10,7 @@
   const state = {
     q: { basic: 'maj', advanced: 'maj7' },
     types: { basic: ['open', 'caged', 'power'], advanced: ['shell', 'jazz', 'drop2'] },
-    labelMode: 'iv', strSet: 'all', inv: 'all', progId: 'ii-V-I', vlKind: 'drop2', vlSet: '5-4-3-2'
+    labelMode: { basic: 'finger', advanced: 'iv' }, strSet: 'all', inv: 'all', progId: 'ii-V-I', vlKind: 'drop2', vlSet: '5-4-3-2'
   };
 
   function breadcrumb(level) {
@@ -65,7 +65,7 @@
 
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
       h('div', { class: 'toolbar' },
-        h('label', null, '다이어그램 표기', select({ options: [{ value: 'iv', label: '도수' }, { value: 'finger', label: '손가락 번호' }, { value: 'name', label: '음이름' }], value: state.labelMode, onChange: v => { state.labelMode = v; GH.router.rerender(); } })),
+        h('label', null, '다이어그램 표기', select({ options: [{ value: 'iv', label: '도수' }, { value: 'finger', label: '손가락 번호' }, { value: 'name', label: '음이름' }], value: state.labelMode[level], onChange: v => { state.labelMode[level] = v; GH.router.rerender(); } })),
         h('label', null, '현 세트', select({ options: [{ value: 'all', label: '전체' }, '6-5-4-3', '5-4-3-2', '4-3-2-1', '6-4-3-2', '5-3-2-1'], value: state.strSet, onChange: v => { state.strSet = v; GH.router.rerender(); } })),
         h('label', null, '인버전', select({ options: [{ value: 'all', label: '전체' }, { value: '0', label: '기본위치' }, { value: '1', label: '1전위' }, { value: '2', label: '2전위' }, { value: '3', label: '3전위' }], value: state.inv, onChange: v => { state.inv = v; GH.router.rerender(); } }))),
       h('div', null, h('span', { class: 'muted', style: 'display:block;margin-bottom:4px' }, '보이싱 타입'), chips({ options: allowed.map(k => ({ value: k, label: GH.data.voicingTypes[k] })), value: state.types[level], multi: true, onChange: v => { state.types[level] = v; navigate({ types: v.join(',') }); } }))));
@@ -76,6 +76,7 @@
         h('a', { href: '#/guitar/voicings/' + (level === 'basic' ? 'advanced' : 'basic') }, level === 'basic' ? '재즈·확장 보이싱 보기 →' : '기본 코드 폼 보기 →'),
         h('a', { href: '#/theory/chords?root=' + encodeURIComponent(root) + '&q=' + qId + '&tab=builder' }, '화성학 →'))));
 
+    if (state.labelMode[level] === 'finger') el.appendChild(h('p', { class: 'muted' }, '점 안의 숫자는 누를 손가락: 1 검지 · 2 중지 · 3 약지 · 4 새끼손가락. 줄 위의 ○는 그냥 튕기고, ×는 치지 않아요.'));
     let list = GH.voicings.forChord(root, qId, state.types[level]);
     if (state.strSet !== 'all') list = list.filter(v => (v.strSet || v.strings.join('-')) === state.strSet || v.strings.join('-') === state.strSet);
     if (state.inv !== 'all') list = list.filter(v => String(v.inversion) === state.inv);
@@ -96,7 +97,7 @@
       const sec = section(GH.data.voicingTypes[t] + ' (' + g.length + ')', h('p', { class: 'muted' }, desc));
       const grid = h('div', { class: 'grid diagrams' });
       g.sort((a, b) => (a.strSet || '').localeCompare(b.strSet || '') || a.baseFret - b.baseFret);
-      g.forEach(v => grid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode, pref, arpeggio: false })));
+      g.forEach(v => grid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode[level], pref, arpeggio: false })));
       sec.appendChild(grid); el.appendChild(sec);
     });
     if (!any) el.appendChild(GH.ui.empty('조건에 맞는 보이싱이 없습니다. 보이싱 타입이나 필터를 바꿔 보세요.'));
@@ -121,7 +122,7 @@
       A.playBtn('▶ 진행 듣기', () => GH.player.playProgression(A.toPlayable(chords, seq), { tempo: P.tempo || 100, style: P.style, onChord: i => strip.setCurrent(i) }), 'primary'), A.stopBtn()));
     strip = A.chordStrip(chords, { link: true }); vlSec.appendChild(strip);
     const grid = h('div', { class: 'grid diagrams', style: 'margin-top:10px' });
-    seq.forEach((v, i) => { if (v) grid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode, pref, title: chords[i].symbol, sub: v.name })); });
+    seq.forEach((v, i) => { if (v) grid.appendChild(GH.render.chordCard(v, { labelMode: state.labelMode.advanced, pref, title: chords[i].symbol, sub: v.name })); });
     vlSec.appendChild(grid); el.appendChild(vlSec);
     el.appendChild(callout(h('b', null, '4-way close 보이싱이란? '), '네 보이스를 한 옥타브 안에 밀집시킨 클로즈 보이싱입니다. 기타에서는 스트레치가 커지기 쉽기 때문에, 특정 보이스를 한 옥타브 내린 드롭 보이싱으로 연주합니다.'));
   }

@@ -41,7 +41,8 @@
     drums: { ko: '드럼', off: 'drums', muteKey: 'drums', muteLabel: '드럼 끄기', idea: '8비트로 박을 지키며 마디를 세고, 4마디마다 마지막 박에 짧은 필 → 다음 첫 박에 크래시. 그루브를 바꿔 같은 진행을 셔플 · 펑크 · 보사노바로도 쳐 보세요.' },
     vocal: { ko: '보컬', off: null, muteKey: 'comp', muteLabel: '반주 끄기', idea: '코드마다 루트나 3도를 길게 불러 보세요 (색 있는 음이 코드 음이에요). 익숙해지면 펜타토닉으로 두 마디 흥얼거리고 두 마디 쉬기를 반복하며 애드리브해 보세요.' }
   };
-  let resume = false;  /* 재생 중에 키 · 진행 · 그루브를 바꾸면 새 설정으로 이어서 재생 */
+  let resume = false;  /* 재생 중에 키 · 진행 · 그루브 · 악기를 바꾸거나 화면을 돌리면 새 설정으로 이어서 재생 */
+  GH.events.on('redraw', r => { if (r.path === '/backing' && GH.backing.isPlaying()) resume = true; });
   /* 직접 적은 코드를 키 바꾸기에 맞춰 옮긴다 */
   const transpose = (text, from, to) => { const d = N.mod(N.pcOf(to) - N.pcOf(from), 12), pref = GH.state.pref(to); return text.replace(/(^|[\s|/])([A-G](?:b(?!\d)|#)?)/g, (m, a, r) => a + N.niceName(N.pcOf(r) + d, pref)); };
   let offFor = null;   /* 이 세션으로 이미 기본 파트를 껐는지 */
@@ -71,7 +72,7 @@
       const pStyle = state.source === 'prog' ? (STYLE_MAP[P.style] || P.style) : null;
       const style = state.style || (pStyle && S[pStyle] ? pStyle : 'pop');
       const tempo = state.tempo || (state.source === 'prog' && P.tempo) || S[style].tempo;
-      const go = patch => { resume = GH.backing.isPlaying(); GH.router.go('/backing', Object.assign({ id: state.source === 'prog' ? state.id : null, chords: state.source === 'text' ? state.text : null, key: state.key, style: state.style, tempo: state.tempo, noscroll: 1 }, patch)); };
+      const go = patch => { GH.router.go('/backing', Object.assign({ id: state.source === 'prog' ? state.id : null, chords: state.source === 'text' ? state.text : null, key: state.key, style: state.style, tempo: state.tempo, noscroll: 1 }, patch)); };
 
       el.appendChild(h('h1', null, '백킹 트랙'));
       const where = sess === 'bass' ? '베이스 지판' : sess === 'keys' || sess === 'vocal' ? '건반' : sess === 'drums' ? '마디 흐름' : '지판';
@@ -81,7 +82,7 @@
       const src = h('div', { class: 'toolbar backing-pick' });
       const sourceSel = select({ options: [{ value: 'prog', label: '목록에서 고르기' }, { value: 'text', label: '직접 적기' }], value: state.source, onChange: v => { state.source = v; go({}); } });
       if (state.source === 'prog') {
-        const sel = h('select', { onchange: e => { state.id = e.target.value; state.tempo = null; state.style = null; go({ id: e.target.value, style: null, tempo: null }); } });
+        const sel = h('select', { class: 'long', onchange: e => { state.id = e.target.value; state.tempo = null; state.style = null; go({ id: e.target.value, style: null, tempo: null }); } });
         const groups = progGroups();
         Object.keys(GH.data.genres).forEach(g => { const list = groups[g]; if (!list) return; const og = h('optgroup', { label: GH.data.genres[g] }); list.forEach(p => { const syms = A.progressionChords(p, key).map(c => c.symbol); const o = h('option', { value: p.id }, p.ko + ' · ' + syms.slice(0, 6).join('–') + (syms.length > 6 ? '…' : '')); if (p.id === P.id) o.selected = true; og.appendChild(o); }); sel.appendChild(og); });
         src.appendChild(h('label', null, '진행', sel));
@@ -110,8 +111,20 @@
         muteBtn.setAttribute('aria-pressed', state[SS.muteKey] ? 'false' : 'true');
         if (mixChecks[SS.muteKey]) mixChecks[SS.muteKey].checked = state[SS.muteKey];
       } }, h('i', { 'aria-hidden': 'true' }), SS.muteLabel);
+      /* 드럼: 지금 고른 그루브의 한 마디 (backing.js 의 실제 패턴) */
+      const DRUM_ROWS = [['하이햇', '×', 'hat', 'hatopen'], ['라이드', '×', 'ride'], ['셰이커', '×', 'shaker'], ['스네어', '●', 'snare'], ['림', '×', 'rim'], ['킥 (발)', '●', 'kick'], ['왼발', '×', 'pedal']];
+      const grooveFig = h('div', { class: 'backing-groove' });
+      const drawGroove = (bar, beat) => {
+        if (sess !== 'drums') return;
+        const S = GH.backing.STYLES[style], k = bar % S.bars, cols = S.drums.some(d => d.t * 2 % 1) ? 16 : 8, per = cols / 4, at = S.drums.filter(d => Math.floor(d.t / 4) === k), cell = d => Math.round(d.t % 4 * per);
+        const rows = DRUM_ROWS.map(([name, sym, ...ks]) => { const D = at.filter(d => ks.includes(d.k)); return { name, sym, hits: D.map(cell), soft: D.filter(d => d.k === 'snare' && d.g < .3).map(cell), open: D.filter(d => d.k === 'hatopen').map(cell) }; }).filter(r => r.hits.length);
+        grooveFig.innerHTML = GH.render.groove(rows, { cols, cur: beat < 0 ? -1 : beat * per, label: S.ko + ' 드럼 패턴 한 마디' });
+      };
+      drawGroove(0, -1);
       const onBeat = (b, bar) => {
         dots.querySelectorAll('.beat-dot').forEach((d, i) => { d.classList.toggle('on', i === b); d.classList.toggle('count', bar === -1 && i === b); });
+        drawGroove(bar > 0 ? bar : 0, bar >= 0 ? b : -1);
+        if (bar === -1) { const s = nowBox.querySelector('.backing-head-meta span'); if (s) s.textContent = '준비 ' + ['하나', '둘', '셋', '넷'][b]; }
         if (curGlass) { curGlass.fill = bar < 0 ? 0 : (b + 1) / 4; if (GH.shell && GH.shell.frame) GH.shell.frame(); }
       };
       const onChord = i => {
@@ -185,11 +198,12 @@
           novice ? h('button', { class: 'btn small', type: 'button', onclick: () => { state.more = !state.more; renderNow(i); } }, easy ? '솔로 음도 보기' : '쉬운 그림으로') : null,
           h('a', { class: 'btn small', href: A.chordHref(c.root, c.qId) }, c.symbol + ' 자세히 →'),
           easy ? null : h('a', { class: 'btn small', href: A.scaleHref(sc.id, c.root) }, '스케일 →'));
-        const head = h('div', { class: 'backing-head' }, headMeta, curGlass, links());
+        if (sess === 'drums' && matchMedia('(max-width:520px)').matches) curGlass = null;     /* 폰의 드럼: 코드 글자 대신 그루브 그림을 크게 */
+        const head = h('div', { class: 'backing-head' }, headMeta, curGlass, sess === 'drums' ? null : links());
         if (sess === 'drums') {
           const beatsBefore = chords.slice(0, idx).reduce((a, x) => a + x.beats, 0), totalBars = chords.reduce((a, x) => a + x.beats, 0) / 4;
           const bar = Math.floor(beatsBefore / 4) + 1;
-          nowBox.appendChild(h('div', { class: 'backing-now-grid wide-fig' }, head,
+          nowBox.appendChild(h('div', { class: 'backing-now-grid wide-fig drum' }, head, grooveFig,
             h('p', { class: 'muted' }, h('b', null, bar + ' / ' + totalBars + '마디'), ' · 코드가 바뀌는 곳이 마디의 첫 박(하나)이에요. 처음에는 필 없이 8비트만 끝까지. 익숙해지면 ' + (totalBars % 4 === 0 ? '4마디마다 마지막 박에 필(짧게 채워 치기)을 넣고, 다음 첫 박에 크래시.' : '진행이 한 바퀴 돌기 직전 마디에 필(짧게 채워 치기)을 넣어 보세요.'), ' ', h('a', { href: '#/technique/drums/d-8beat' }, '8비트 치는 법 보기 →'))));
           return;
         }

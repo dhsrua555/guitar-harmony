@@ -11,7 +11,7 @@
 
   /* 한 장에 다 싣지 않고 탭으로 나눈다: 인터벌 표 (기초) · 컴파운드 인터벌 · 인버전과 협화음 */
   const TABS = [{ id: 'table', label: '인터벌 표' }, { id: 'compound', label: '컴파운드 인터벌 (9 · 11 · 13)' }, { id: 'inversion', label: '인버전 · 협화음' }];
-  const moreLinks = () => h('div', { class: 'toc' }, h('a', { href: '#/ear?tab=interval' }, '이어 트레이닝으로 인터벌 익히기 →'), h('a', { href: '#/theory/chords' }, '코드 화성학으로 넘어가기 →'));
+  const moreLinks = () => h('div', { class: 'toc' }, h('a', { href: '#/ear?tab=interval' }, '음감 퀴즈로 인터벌 익히기 →'), h('a', { href: '#/theory/chords' }, '코드 화성학으로 넘어가기 →'));
   function renderCompound(el) {
     el.appendChild(section('컴파운드 인터벌 (Compound Interval)', h('p', null, '한 옥타브를 넘는 인터벌입니다. 심플 인터벌에 7을 더해 2도는 9도, 4도는 11도, 6도는 13도로 부릅니다. 코드에서는 이들을 주로 텐션으로 사용합니다.'),
       table(['텐션', '심플 인터벌', '이름', '쓰임'], GH.data.compoundIntervals.map(c => [h('span', { class: 'pill iv-t' }, c.iv), c.simple, c.ko, c.note]))));

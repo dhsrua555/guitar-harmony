@@ -101,7 +101,7 @@
     const sn = {1:'G',2:'D',3:'A',4:'E'};
     for (let str = 1; str <= 4; str++) {
       s += `<line x1="74" y1="${sy[str]}" x2="550" y2="${sy[str]}" stroke="#FFFFFF" stroke-opacity="0.94" stroke-width="${2.2 + str * 0.72}"/>`;
-      s += `<text x="22" y="${sy[str]+7}" font-size="21" font-weight="900" fill="#FFFFFF" text-anchor="middle">${sn[str]}</text>`;
+      if (![b.root, b.fifth].some(n => !n.f && n.s === str)) s += `<text x="22" y="${sy[str]+7}" font-size="21" font-weight="900" fill="#FFFFFF" text-anchor="middle">${sn[str]}</text>`;     /* 개방현은 점이 이름 자리를 쓴다 */
     }
     [[b.root, beat < 3], [b.fifth, beat > 2]].forEach(([n, now]) => {
       const x = fx(n.f), y = sy[n.s];
@@ -150,36 +150,11 @@
   }
 
   function renderDrums(beat) {
-    const curSlot = (beat - 1) * 2;
-    const rows = [
-      {name:'하이햇', hits:[0,1,2,3,4,5,6,7], sym:'×'},
-      {name:'스네어', hits:[2,6], sym:'●'},
-      {name:'킥 (발)', hits:[0,4], sym:'●'}
-    ];
-    const counts = ['1','&','2','&','3','&','4','&'];
-    let s = `<svg class="wide-svg" viewBox="0 0 584 388" role="img" aria-label="8비트 드럼 패턴, ${beat}박째">`;
-    const colX = 118 + curSlot * 56;
-    s += `<rect x="${colX-10}" y="12" width="60" height="360" rx="18" fill="var(--light-soft)" stroke="var(--light)" stroke-width="2.6"/>`;
-    counts.forEach((ct, i) => {
-      const x = 138 + i * 56;
-      s += `<text x="${x}" y="46" font-size="21" font-weight="${i === curSlot ? 900 : 700}" fill="${i === curSlot ? 'var(--light)' : 'rgba(255,255,255,.88)'}" text-anchor="middle">${ct}</text>`;
-    });
-    rows.forEach((r, ri) => {
-      const y = 116 + ri * 104;
-      s += `<text x="12" y="${y+8}" font-size="21" font-weight="800" fill="#FFFFFF">${r.name}</text>`;
-      s += `<line x1="108" y1="${y}" x2="562" y2="${y}" stroke="#FFFFFF" stroke-opacity="0.60" stroke-width="2.4"/>`;
-      for (let i = 0; i < 8; i++) {
-        const x = 138 + i * 56, hit = r.hits.includes(i), live = hit && i === curSlot;
-        if (hit) {
-          if (live) s += `<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="var(--light)" stroke-width="3.2"/>`;
-          s += `<circle cx="${x}" cy="${y}" r="${live ? 22 : 21}" fill="${live ? 'var(--light)' : '#FFFFFF'}"/>`;
-          s += `<text x="${x}" y="${y+7}" font-size="20" font-weight="900" fill="#090C0F" text-anchor="middle">${r.sym}</text>`;
-        } else {
-          s += `<circle cx="${x}" cy="${y}" r="6" fill="#FFFFFF" opacity="0.52"/>`;
-        }
-      }
-    });
-    return s + '</svg>';
+    return GH.render.groove([
+      { name: '하이햇', hits: [0, 1, 2, 3, 4, 5, 6, 7], sym: '×' },
+      { name: '스네어', hits: [2, 6], sym: '●' },
+      { name: '킥 (발)', hits: [0, 4], sym: '●' }
+    ], { cur: (beat - 1) * 2, label: '8비트 드럼 패턴, ' + beat + '박째' });
   }
 
   function renderVocal(c, beatNum) {

@@ -134,7 +134,7 @@
     input.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown') { sel = Math.min(results.length - 1, sel + 1); render(); e.preventDefault(); }
       else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
-      else if (e.key === 'Enter') { const r = sel >= 0 ? results[sel] : results[0] && results[0].score >= 50 ? results[0] : null; if (r) { location.hash = r.route; box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.value = ''; input.blur(); } }
+      else if (e.key === 'Enter') { const r = sel >= 0 ? results[sel] : results[0] && results[0].score >= 50 ? results[0] : null; if (r) { const d = input.closest('dialog'); if (d) d.close(); location.hash = r.route; box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.value = ''; input.blur(); } }
       else if (e.key === 'Escape') { box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.blur(); }
     });
     document.addEventListener('click', e => { if (!box.contains(e.target) && e.target !== input) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); } });

@@ -126,11 +126,11 @@
     /* '세부 설정' 단추 자리를 먼저 잡아 둔다: 나중에 넣으면 옆 칸 아래로 잘린다 */
     const more = extra.length ? h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { $('more-dlg').showModal(); fitMore(0); } }) : null;
     if (more) side.insertBefore(more, wide.matches ? null : side.firstChild);
-    /* 옆 칸에 다 못 들어가면 설명 글부터, 그다음은 아래 것부터 본문으로 돌려보낸다 */
-    while (side.scrollHeight > side.clientHeight + 1 && kept.length > 1) { const k = kept.filter(e => e.matches('p,.course-hint')).pop() || kept[kept.length - 1]; kept.splice(kept.indexOf(k), 1); k.remove(); }
+    /* 옆 칸에 다 못 들어가면 설명 글부터, 레슨 번호 줄, 그다음은 아래 것부터 본문으로 돌려보낸다 */
+    while (side.scrollHeight > side.clientHeight + 1 && kept.length > 1) { const k = kept.filter(e => e.matches('p,.course-hint')).pop() || kept.find(e => e.matches('.lesson-steps')) || kept[kept.length - 1]; kept.splice(kept.indexOf(k), 1); k.remove(); }
     fillMore(r, side, extra, more);
     /* 첫 화면에 바로 눌러 볼 것이 오도록, 옆 칸에 못 들어간 설명 글은 맨 뒤로 보낸다 */
-    const rest = heads.filter(e => !kept.includes(e)), later = rest.filter(e => e.matches('p,.course-hint'));
+    const rest = heads.filter(e => !kept.includes(e)), later = rest.filter(e => e.matches(tall.matches ? 'p,.course-hint' : 'p,.course-hint,.lesson-steps'));
     app.prepend(...rest.filter(e => !later.includes(e))); app.append(...later);
     if (was >= 0) { const f = side.querySelectorAll(FOCUS)[was]; if (f) f.focus({ preventScroll: true }); }
   }
@@ -207,8 +207,11 @@
     new ResizeObserver(sync).observe(document.body); new ResizeObserver(frame).observe($('pg-pin')); new ResizeObserver(frame).observe($('pager'));
     document.addEventListener('visibilitychange', frame);
     new MutationObserver(() => { if (letterEl()) frame(); }).observe($('app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-letter', 'class'] });
-    wide.addEventListener('change', () => GH.router.rerender());
-    if (document.fonts) document.fonts.ready.then(sync);
+    /* 화면을 돌리면 옆 칸 · 무대를 다시 나눈다 (메트로놈 · 리듬이 도는 동안은 그대로) */
+    [wide, tall].forEach(m => m.addEventListener('change', () => { if (!GH.rhythm.running()) GH.router.rerender(); }));
+    $('more-dlg').addEventListener('close', () => { const b = $('side').querySelector('.more-btn'); if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); });
+    /* 글꼴이 늦게 오면 글이 길어져 옆 칸이 넘칠 수 있다 */
+    if (document.fonts) document.fonts.ready.then(() => { sync(); const s = $('side'); if (s.scrollHeight > s.clientHeight + 1) GH.router.rerender(); });
   }
 
   GH.shell = { FONT, init, onRoute, onPage, openSearch, menuOf, routeFor, frame, paint, glass: () => G, setStage(s) { stage = s; } };

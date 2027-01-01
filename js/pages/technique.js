@@ -288,13 +288,12 @@
       const openAll = GH.store.get(OPEN_KEY, {}); const opened = only ? cats.map(c => c.id) : openAll[I.id] || [cats[0] && cats[0].id];
       const remember = () => { if (only) return; openAll[I.id] = Array.from(el.querySelectorAll('details.tech-cat')).filter(d => d.open).map(d => d.dataset.cat); GH.store.set(OPEN_KEY, openAll); };
       const total = GH.data.technique.filter(e => e.inst === I.id && cats.some(c => c.id === e.cat)).length;
-      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'more-note' }, '이름 옆의 p · mp · mf · f · ff 는 난이도예요. p(입문)가 가장 쉽고 ff(고급)가 가장 어려워요.')));
       const listSec = h('section', { class: 'section' },
         h('div', { class: 'tech-cats-bar', style: 'margin-top:0' }, h('h2', null, '연습 목록 ', h('span', { class: 'muted' }, total + '가지')),
           h('div', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = true; }); remember(); } }, '모두 펼치기'), h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = false; }); remember(); } }, '모두 접기'))));
       cats.forEach(c => {
         const list = GH.data.technique.filter(e => e.cat === c.id).sort((a, b) => a.level - b.level);
-        const lv = list.map(e => e.level); const range = GH.ui.LEVELS[Math.min(...lv)].dyn + (Math.max(...lv) !== Math.min(...lv) ? ' ~ ' + GH.ui.LEVELS[Math.max(...lv)].dyn : '');
+        const lv = list.map(e => e.level); const range = GH.ui.LEVELS[Math.min(...lv)].ko + (Math.max(...lv) !== Math.min(...lv) ? ' ~ ' + GH.ui.LEVELS[Math.max(...lv)].ko : '');
         const d = h('details', { class: 'tech-cat', 'data-cat': c.id, open: opened.includes(c.id) ? '' : null },
           h('summary', { class: 'tech-cat-head' }, h('span', { class: 'tech-cat-ic', 'aria-hidden': 'true' }, GH.icon(c.icon)), h('span', { class: 'tech-cat-title' }, h('b', null, c.ko), h('small', null, list.length + '가지 · ' + range)), h('span', { class: 'tech-cat-en', 'aria-hidden': 'true' }, c.en), h('span', { class: 'tech-cat-chev', 'aria-hidden': 'true' }, GH.icon('arrow'))),
           h('p', { class: 'muted' }, c.desc),
@@ -337,7 +336,7 @@
       el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/technique' }, '기본기 연습'), ' › ', h('a', { href: '#/technique/' + I.id }, I.ko), ' › ', cat.ko));
       el.appendChild(h('h1', null, ex.ko));
       const lvInfo = GH.ui.LEVELS[ex.level];
-      const metaParts = [lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null, I.ko + ' · ' + cat.ko, goalLo === goalHi ? goalLo + ' BPM' : '권장 ' + goalLo + '→' + goalHi + ' BPM', rhOptions(ex) ? RH[o.rh].ko : null].filter(Boolean);
+      const metaParts = [lvInfo ? lvInfo.ko : null, I.ko + ' · ' + cat.ko, goalLo === goalHi ? goalLo + ' BPM' : '권장 ' + goalLo + '→' + goalHi + ' BPM', rhOptions(ex) ? RH[o.rh].ko : null].filter(Boolean);
       el.appendChild(h('p', { class: 'tech-meta' }, metaParts.join(' · ')));
 
       /* 연습 설정 (주요 선택은 왼쪽 칸 / 폰 상단) */

@@ -10,7 +10,7 @@
   const MAJOR_SEMIS = [0, 2, 4, 5, 7, 9, 11];
   const IVS_ALL = ['b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7', '8'];
   const IV_SETS = {
-    scale: { ko: '스케일 인터벌 (M2 · M3 · P4 · P5 · M6 · M7 · 옥타브)', list: ['2', '3', '4', '5', '6', '7', '8'] },
+    scale: { ko: '스케일 인터벌 (M2 ~ 옥타브)', list: ['2', '3', '4', '5', '6', '7', '8'] },
     small: { ko: '반음 단위 작은 인터벌 (m2 · M2 · m3 · M3)', list: ['b2', '2', 'b3', '3'] },
     perfect: { ko: '퍼펙트 인터벌과 트라이톤 (P4 · #4 · P5 · 옥타브)', list: ['4', '#4', '5', '8'] },
     all: { ko: '반음 포함 전부 (12개)', list: IVS_ALL }
@@ -296,7 +296,6 @@
     const c = state.current;
     const card = h('div', { class: 'card quiz' });
     card.appendChild(h('h2', { class: 'quiz-title' }, Q.title));
-    card.appendChild(h('p', { class: 'muted quiz-prompt' }, Q.prompt));
     const playBtn = h('button', { class: 'btn quiz-play' + (state.answered ? '' : ' primary'), type: 'button', onclick: playQuestion }, state.answered ? '▶ 이 문제 다시 듣기' : '▶ 문제 듣기');
     const nextBtn = h('button', { class: 'btn quiz-next' + (state.answered ? ' primary' : ''), type: 'button', onclick: () => {
       refresh(box);
@@ -329,7 +328,7 @@
       const cls = 'btn' + (state.answered ? (answerSet.has(v) ? ' correct' : (pickSet.has(v) ? ' wrong' : '')) : '');
       opts.appendChild(h('button', { class: cls, type: 'button', disabled: state.answered, onclick: () => answer(box, v) }, h('span', { class: 'key kbd-only', 'aria-hidden': 'true' }, keys[i]), c.label(v)));
     });
-    stage.appendChild(opts); card.appendChild(scoreRow);
+    stage.appendChild(opts); card.append(h('p', { class: 'muted quiz-prompt' }, Q.prompt), scoreRow);
     box.appendChild(card);
   }
 
@@ -352,15 +351,15 @@
   }
 
   GH.pages['/ear'] = {
-    title: '이어 트레이닝',
+    title: '음감 퀴즈',
     staff: true,
     render(el, params) {
       const qy = params.query || {};
       const mission = !qy.tab && GH.guide && GH.guide.profile().onboarded ? GH.guide.missionFor(GH.router.current()) : null;   /* 위 카드의 미션과 같은 탭을 연다 */
       if (qy.tab && QUIZZES[qy.tab]) state.tab = qy.tab; else if (mission && mission.q && QUIZZES[mission.q.tab]) state.tab = mission.q.tab;
       if (state.answered) newQuestion();   /* 풀고 나갔다 돌아오면 새 문제 */
-      el.appendChild(h('h1', null, '이어 트레이닝'));
-      el.appendChild(h('p', { class: 'muted' }, '듣고 맞히는 음감 퀴즈예요. 처음이면 계이름부터 해 보세요. 틀려도 정답과 내가 고른 답을 번갈아 들으며 차이를 익힐 수 있어요.'));
+      el.appendChild(h('h1', null, '음감 퀴즈'));
+      el.appendChild(h('p', { class: 'muted' }, '듣고 맞혀 보세요. 처음이면 계이름부터 해 보세요. 틀려도 정답과 내가 고른 답을 번갈아 들으며 차이를 익힐 수 있어요.'));
       el.appendChild(tabs(TAB_LIST, state.tab, id => GH.router.go('/ear', { tab: id })));
       const box = h('div'); el.appendChild(box);
       const Q = QUIZZES[state.tab];

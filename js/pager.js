@@ -175,7 +175,8 @@
     function draw() {
       const n = pages.length;
       bar.hidden = n < 2 && !opts.fixedBar; bar.classList.toggle('one', n < 2); if (opts.onBar) opts.onBar(!bar.hidden);
-      btnPrev.disabled = at === 0; btnNext.disabled = at >= n - 1;
+      const on = document.activeElement; btnPrev.disabled = at === 0; btnNext.disabled = at >= n - 1;
+      if (on && on.disabled && (on === btnPrev || on === btnNext) && n > 1) (on === btnNext ? btnPrev : btnNext).focus({ preventScroll: true });     /* 끝에 오면 반대쪽 단추로 */
       clear(mid);
       mid.appendChild(h('b', null, (n ? at + 1 : 1) + ' / ' + Math.max(1, n)));
       if (n > 1) {

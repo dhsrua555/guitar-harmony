@@ -17,8 +17,8 @@
     const NS = tuning.length, MID = (NS - 1) / 2;          /* 줄 수 (기타 6 · 베이스 4) */
     const nFrets = to - from;
     /* 좁은 화면: 지판을 옆으로 끌지 않고 몇 칸씩 끊어서 넘겨 본다. cols = 한 번에 보이는 칸 수, 줄 사이도 손가락으로 누를 만큼 넓힌다 */
-    const room = Math.min(document.documentElement.clientWidth, 1180) - 44, small = room < 700;
-    const cols = Math.max(4, Math.min(nFrets, Math.floor((room / (small ? 0.8 : 0.6) - 66) / 62)));
+    const room = Math.min(GH.ui.pageWidth(), 1180), small = room < 700;
+    const cols = Math.max(4, Math.min(nFrets, Math.floor((room / (small ? 0.8 : 0.92) - 66) / 62)));
     const FW = 62, LEFT = 46, RIGHT = 14, TOP = 14, SH = small ? 30 : 24, BOTTOM = 26;
     const W = LEFT + nFrets * FW + RIGHT + (from === 0 ? 20 : 0), H = TOP + (NS - 1) * SH + BOTTOM;
     const el = svg('svg', { class: 'fretboard', viewBox: `0 0 ${W} ${H}`, width: W, height: H });

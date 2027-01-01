@@ -52,4 +52,28 @@
     };
   }
   GH.render.drumkit = drumkit;
+
+  /* 그루브 칸 그림: 한 마디를 왼쪽에서 오른쪽으로. rows: [{name, hits:[칸], soft:[여린 칸], sym}], o: {cols 8|16, cur 지금 박의 첫 칸, label} */
+  GH.render.groove = (rows, o) => {
+    const cols = o.cols || 8, dx = 448 / cols, gap = rows.length > 3 ? 84 : 104, H = 76 + gap * rows.length, R = cols > 8 ? 13 : 21, per = cols / 4;
+    let s = `<svg class="wide-svg" viewBox="0 0 584 ${H}" role="img" aria-label="${o.label}">`;
+    if (o.cur >= 0) s += `<rect x="${138 + o.cur * dx - 30}" y="12" width="60" height="${H - 28}" rx="18" fill="var(--light-soft)" stroke="var(--light)" stroke-width="2.6"/>`;
+    for (let i = 0; i < cols; i++) {
+      const on = i === o.cur, t = i % per === 0 ? i / per + 1 : i % per === per / 2 ? '&' : '';
+      if (t) s += `<text x="${138 + i * dx}" y="46" font-size="21" font-weight="${on ? 900 : 700}" fill="${on ? 'var(--light)' : 'rgba(255,255,255,.88)'}" text-anchor="middle">${t}</text>`;
+    }
+    rows.forEach((r, k) => {
+      const y = 64 + gap / 2 + k * gap;
+      s += `<text x="12" y="${y + 8}" font-size="21" font-weight="800" fill="#FFFFFF">${r.name}</text><line x1="108" y1="${y}" x2="562" y2="${y}" stroke="#FFFFFF" stroke-opacity="0.60" stroke-width="2.4"/>`;
+      for (let i = 0; i < cols; i++) {
+        const x = 138 + i * dx, live = i === o.cur;
+        if (!r.hits.includes(i)) { s += `<circle cx="${x}" cy="${y}" r="${cols > 8 ? 4 : 6}" fill="#FFFFFF" opacity="0.52"/>`; continue; }
+        const q = (r.soft || []).includes(i) ? R * .6 : R;
+        if (live) s += `<circle cx="${x}" cy="${y}" r="${q + 8}" fill="none" stroke="var(--light)" stroke-width="3.2"/>`;
+        s += `<circle cx="${x}" cy="${y}" r="${q}" fill="${live ? 'var(--light)' : '#FFFFFF'}"/>`;
+        if (cols === 8 && q === R) s += `<text x="${x}" y="${y + 7}" font-size="20" font-weight="900" fill="#090C0F" text-anchor="middle">${(r.open || []).includes(i) ? '○' : r.sym}</text>`;
+      }
+    });
+    return s + '</svg>';
+  };
 })();

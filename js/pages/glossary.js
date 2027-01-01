@@ -12,7 +12,7 @@
       if (qy.q != null) state.q = qy.q;
       if (qy.cat && (qy.cat === 'all' || cats.some(c => c.id === qy.cat))) state.cat = qy.cat;
       el.appendChild(h('h1', null, '용어집'));
-      el.appendChild(h('p', { class: 'muted' }, '모르는 말을 아래 칸에 적거나 분야를 골라 보세요.'));
+      el.appendChild(h('p', { class: 'muted' }, '모르는 말을 적거나 분야를 골라 보세요.'));
       const count = id => GH.data.glossary.filter(g => id === 'all' || g.cat === id).length;
       const catOpts = [{ value: 'all', label: '전체 ' + count('all') }].concat(cats.map(c => ({ value: c.id, label: c.ko + ' ' + count(c.id) })));
       let catChips = null;

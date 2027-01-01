@@ -70,7 +70,7 @@
     '/drums/rudiments': '북 하나로 하는 스틱 연습', '/drums/grooves': '노래에 까는 기본 비트와 채우기', '/drums/chops': '손과 발을 섞는 빠른 연습',
     '/vocal/scales': '도레미를 따라 부르기', '/vocal/arpeggios': '도미솔을 따라 부르기', '/vocal/chords': '합창에서 내 음 찾아 부르기',
     '/theory/intervals': '두 음이 얼마나 떨어져 있는지', '/theory/chords': '음 여러 개가 코드가 되는 법', '/theory/scales': '노래 한 곡에 쓰는 음 고르기', '/theory/progressions': '코드를 어떤 차례로 놓는지', '/theory/modes': '같은 음으로 다른 분위기 내기', '/theory/reharm': '같은 멜로디에 다른 코드 붙이기',
-    '/ear': '듣고 맞히는 퀴즈', '/backing': '반주를 틀어 놓고 함께 연주하기', '/rhythm': '메트로놈 켜기 · 박자 맞춰 치기', '/tools/finder': '누른 자리가 무슨 코드인지 찾기', '/tools/melody': '멜로디를 적으면 어울리는 코드 추천', '/tools/harmony': '멜로디에 화음 한 줄 더 얹기', '/songs': '노래 한 곡을 마디마다 뜯어보기'
+    '/ear': '듣고 맞히는 퀴즈', '/backing': '반주를 틀어 놓고 함께 연주하기', '/rhythm': '메트로놈 켜기 · 리듬 따라 치기', '/tools/finder': '누른 자리가 무슨 코드인지 찾기', '/tools/melody': '멜로디를 적으면 어울리는 코드 추천', '/tools/harmony': '멜로디에 화음 한 줄 더 얹기', '/songs': '노래 한 곡을 마디마다 뜯어보기'
   };
   function sectionOf(path) {
     const under = p => path === p || path.startsWith(p + '/');
@@ -113,8 +113,8 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
   GH.ui.toast = toast;
-  /* 난이도는 셈여림 기호 다섯 단계 (ui.js 의 LEVELS): p 입문 · mp 기초 · mf 중급 · f 중상급 · ff 고급 */
-  const LEVEL_KO = {}; Object.keys(GH.ui.LEVELS).forEach(k => { LEVEL_KO[k] = GH.ui.LEVELS[k].dyn + ' ' + GH.ui.LEVELS[k].ko; });
+  /* 난이도 다섯 단계 (ui.js 의 LEVELS) */
+  const LEVEL_KO = {}; Object.keys(GH.ui.LEVELS).forEach(k => { LEVEL_KO[k] = GH.ui.LEVELS[k].ko; });
 
   /* ---- 공용 헬퍼 ---- */
   const app = {
@@ -143,7 +143,7 @@
     },
     /* 코드 타입 선택: 구성별 그룹 */
     qualitySelect(value, onChange, filter) {
-      const el = h('select', { onchange: e => onChange(e.target.value) });
+      const el = h('select', { class: 'long', onchange: e => onChange(e.target.value) });
       const C = GH.chords;
       C.CATEGORY_ORDER.forEach(cat => {
         const list = C.QUALITIES.filter(q => q.category === cat && (!filter || filter(q))); if (!list.length) return;
@@ -154,7 +154,7 @@
       return el;
     },
     scaleSelect(value, onChange, filter) {
-      const el = h('select', { onchange: e => onChange(e.target.value) });
+      const el = h('select', { class: 'long', onchange: e => onChange(e.target.value) });
       const groups = GH.scales.byCategory();
       GH.scales.CATEGORY_ORDER.forEach(c => {
         const list = groups[c].filter(s => !filter || filter(s)); if (!list.length) return;
@@ -237,7 +237,7 @@
     SET_TABS.forEach(([id, ko]) => tabs.appendChild(h('button', { type: 'button', role: 'tab', class: 'chip' + (id === setTab ? ' active' : ''), 'aria-selected': id === setTab ? 'true' : 'false', onclick: () => { setTab = id; renderSettings(); root.querySelector('.set-tabs .active').focus(); } }, ko)));
     const all = {}; SET_TABS.forEach(([id]) => { all[id] = h('div', { class: 'set-tab' }); }); let panel = all.view;
     const s = GH.state.get();
-    const field = (label, ctl) => h('div', { class: 'field' }, h('label', null, label), ctl);
+    const field = (label, ctl) => { const c = ctl.matches('select,input') ? ctl : ctl.querySelector('select,input'); if (c && !c.getAttribute('aria-label')) c.setAttribute('aria-label', label); return h('div', { class: 'field' }, h('label', null, label), ctl); };
     const check = (label, on, set) => h('label', { class: 'set-check' }, h('input', { type: 'checkbox', checked: on, onchange: e => set(e.target.checked) }), label);
     panel.appendChild(h('div', { class: 'field' }, check('글자 크게', !!s.bigText, v => GH.state.set({ bigText: v }))));
     if (GH.guide) {
@@ -315,14 +315,16 @@
     GH.shell.init();
     document.getElementById('settings-btn').addEventListener('click', openSettings);
     document.getElementById('settings-backdrop').addEventListener('click', closeSettings);
-    GH.events.on('settings', () => GH.router.rerender());
+    /* 소리 설정은 화면에 보이는 것이 없으니 다시 그리지 않는다 (울리던 반주가 이어진다) */
+    const seen = () => JSON.stringify(Object.assign({}, GH.state.get(), { volume: 0, guitarTone: 0, compTone: 0, sound: 0 })); let shown = seen();
+    GH.events.on('settings', () => { const now = seen(); if (now !== shown) { shown = now; GH.router.rerender(); } });
     /* 한 화면씩 넘기기: 몇 번째 화면을 보고 있었는지는 브라우저 기록에 함께 남겨, 뒤로 오면 그 자리로 */
     const P = GH.pager.main = GH.pager.create(document.getElementById('app'), document.getElementById('pager'), {
       onTurn: () => { if (GH.coach) GH.coach.onTurn(); },
       onPage: at => { GH.shell.onPage(at); try { if (!history.state || history.state.pg !== at) history.replaceState(Object.assign({}, history.state, { pg: at }), ''); } catch (e) { /* ignore */ } }
     });
-    /* 악보 · 격자(page.staff)는 그릴 때의 본문 크기에 맞춰 그린다. 그 크기가 달라졌는가 (fitHeight: 높이도 본다) */
-    const app = document.getElementById('app'), misfit = (r, high) => r.page.staff && (Math.abs(r.box[0] - app.clientWidth) > 8 || (high && r.page.fitHeight && Math.abs(r.box[1] - app.clientHeight) > 8));
+    /* 악보 · 격자(page.staff) · 지판은 그릴 때의 본문 크기에 맞춰 그린다. 그 크기가 달라졌는가 (fitHeight: 높이도 본다) */
+    const app = document.getElementById('app'), misfit = (r, high) => (r.page.staff || app.querySelector('.fretboard-scroll')) && (Math.abs(r.box[0] - app.clientWidth) > 8 || (high && r.page.fitHeight && Math.abs(r.box[1] - app.clientHeight) > 8));
     /* 화면을 돌리거나 창 너비를 바꾸면 다시 (소리가 나는 동안은 그대로) */
     let sized = 0;
     addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { const r = GH.router.current(); if (r && misfit(r) && !GH.player.isPlaying() && !GH.backing.isPlaying() && !GH.rhythm.running()) GH.router.rerender(); }, 250); });
@@ -330,7 +332,8 @@
       let pg = 0; try { pg = (history.state && history.state.pg) || 0; } catch (e) { /* ignore */ }
       GH.shell.onRoute(r);
       P.start(r.samePage ? P.page() : pg);
-      if (!r.samePage && misfit(r, true)) GH.router.rerender();      /* 옆 칸 · 아래 막대가 채워지며 본문 크기가 달라졌으면 맞는 크기로 한 번 더 */
+      const side = document.getElementById('side');
+      if (!r.samePage && (misfit(r, true) || side.scrollHeight > side.clientHeight + 1)) GH.router.rerender();      /* 아래 막대가 나타나며 본문 · 옆 칸 크기가 달라졌으면 맞는 크기로 한 번 더 */
       if (GH.coach) GH.coach.onRoute(r);
     });
     /* 탭을 누르면 그 내용의 첫 화면부터 */

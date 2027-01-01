@@ -71,7 +71,7 @@
     const pool = GH.data.rhythms.filter(r => r.level === t.level);
     if (!pool.some(r => r.id === t.id)) t.id = pool[0].id;
     const pat = GH.data.rhythms.find(r => r.id === t.id); const ev = R().parse(pat.p);
-    const picks = h('div', { class: 'toolbar rhythm-picks' },
+    const picks = h('div', { class: 'toolbar rhythm-picks', 'data-more': '' },
       h('label', null, '단계', select({ options: Object.entries(GH.data.rhythmLevels).map(([v, l]) => ({ value: v, label: v + '. ' + l })), value: t.level, onChange: v => { t.level = Number(v); t.last = null; GH.router.rerender(); } })),
       h('label', null, '리듬', select({ options: pool.map((r, i) => ({ value: r.id, label: (i + 1) + '번 · ' + r.p.replace(/r/g, '쉼') })), value: t.id, onChange: v => { t.id = v; t.last = null; GH.router.rerender(); } })),
       h('button', { class: 'btn small', type: 'button', onclick: () => { const others = pool.filter(r => r.id !== t.id); t.id = GH.util.pick(others.length ? others : pool).id; t.last = null; GH.router.rerender(); } }, '무작위'));
@@ -81,7 +81,8 @@
     const intro = () => h('span', { class: 'muted' }, '▶ 시작을 누르면 "하나 둘 셋 넷"을 세요. 그다음 음표가 나오는 순간마다 노란 판을 누르세요.');
     const result = h('div', { class: 'tap-result', 'aria-live': 'polite' }, t.last ? t.last : intro());
     /* 도중에 멈추면 표시를 지우고 처음 안내로 */
-    const reset = () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); GH.ui.clear(result); result.appendChild(t.last || intro()); };
+    const again = () => { startBtn.textContent = t.last ? '▶ 다시 하기' : '▶ 시작'; };
+    const reset = () => { ctl = null; again(); line.setCurrent(-1); if (staff) staff.setCurrent(-1); GH.ui.clear(result); result.appendChild(t.last || intro()); };
     const said = h('small', { class: 'tap-said' }, '누르거나 Space'); const pad = h('button', { class: 'tap-pad', type: 'button' }, h('b', null, 'TAP'), said);
     const startBtn = h('button', { class: 'btn primary', type: 'button' }, '▶ 시작');
     let ctl = null;
@@ -93,6 +94,7 @@
     const keyHandler = e => { if (!document.body.contains(pad)) { document.removeEventListener('keydown', keyHandler); return; } if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); if (!e.repeat) hit(); } };
     document.addEventListener('keydown', keyHandler);
     startBtn.addEventListener('click', () => {
+      if (ctl && R().running()) { GH.player.stop(); return; }
       tapTimes = []; line.reset(); stage.classList.remove('done');
       GH.ui.clear(result); result.appendChild(h('span', { class: 'muted' }, '카운트 인…'));
       ctl = R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: t.bars, click: true, sound: t.sound === 'hear' ? 'wood' : 'none', onStop: reset,
@@ -107,20 +109,19 @@
           const tend = Math.abs(sc.meanErr) < 0.015 ? '박에 잘 맞았습니다' : sc.meanErr < 0 ? '평균 ' + Math.round(-sc.meanErr * 1000) + 'ms 빨랐습니다' : '평균 ' + Math.round(sc.meanErr * 1000) + 'ms 늦었습니다';
           const counts = {}; sc.items.forEach(x => { counts[x.grade] = (counts[x.grade] || 0) + 1; });
           const hits = sc.items.length - (counts.miss || 0);
-          stage.classList.add('done'); startBtn.textContent = '▶ 다시 하기';
+          stage.classList.add('done');
           t.last = !hits ? h('p', { style: 'margin:0' }, h('b', null, '아직 맞은 음이 없어요. '), tapTimes.length ? '먼저 들어 보고, 템포를 60쯤으로 늦춰 다시 해 보세요.' : '음표가 나오는 순간마다 노란 판을 누르거나 Space 키를 쳐 보세요.')
             : h('div', null, h('div', { class: 'tap-score' }, h('b', null, sc.score + '점'), h('span', { class: 'muted' }, ' / 100점 · 지금까지 최고 ' + best + '점')),
-            h('p', { style: 'margin:4px 0' }, tend + '. 정확 ' + (counts.good || 0) + ' · 조금 빠름/늦음 ' + ((counts.early || 0) + (counts.late || 0)) + ' · 많이 어긋남 ' + ((counts.veryEarly || 0) + (counts.veryLate || 0)) + ' · 놓침 ' + (counts.miss || 0) + (sc.extra ? ' · 음표가 없는데 친 것 ' + sc.extra : '')),
-            h('p', { class: 'muted', style: 'margin:0' }, '위 칸의 색: 초록 정확, 주황 조금 어긋남, 분홍 많이 어긋남 또는 놓침. 작은 세로선이 내가 친 위치(마지막 마디)입니다.'));
-          GH.ui.clear(result); result.appendChild(t.last);
+            h('p', { style: 'margin:4px 0' }, tend + '. 정확 ' + (counts.good || 0) + ' · 조금 빠름/늦음 ' + ((counts.early || 0) + (counts.late || 0)) + ' · 많이 어긋남 ' + ((counts.veryEarly || 0) + (counts.veryLate || 0)) + ' · 놓침 ' + (counts.miss || 0) + (sc.extra ? ' · 음표가 없는데 친 것 ' + sc.extra : '')));
+          GH.ui.clear(result); result.appendChild(t.last); ctl = null; again();
         } });
+      startBtn.textContent = '■ 정지';
     });
     /* 선택 · 악보 · 시작 · 누르는 판 · 점수는 한 화면에: 끝나면 판 자리에 점수가 나온다 */
     const stage = section(pat.p.replace(/r/g, '(쉼)').split(' ').length + '개 음표 · 단계 ' + t.level,
-      picks, staff ? staff.el : null, line.el,
-      h('div', { class: 'row tap-actions', style: 'margin:10px 0' }, startBtn, A.playBtn('▶ 먼저 들어 보기', () => { ctl = null; R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: 1, click: true, onStop: reset, onNote: i => { line.setCurrent(i); if (staff) staff.setCurrent(i); }, onEnd: () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); } }); }), A.stopBtn()),
-      pad, result);
-    stage.classList.add('pg-whole', 'tap-stage'); el.appendChild(stage);
+      staff ? staff.el : null, line.el, pad, result);
+    stage.classList.add('pg-whole', 'tap-stage');
+    el.append(stage, picks, h('div', { class: 'toolbar', 'data-pin': '' }, startBtn, A.playBtn('▶ 먼저 들어 보기', () => { ctl = null; R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: 1, click: true, onStop: reset, onNote: i => { line.setCurrent(i); if (staff) staff.setCurrent(i); }, onEnd: () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); } }); })));
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
       h('div', { class: 'toolbar' },
         h('label', null, '템포', rangeNumber({ value: t.tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { t.tempo = v; } })),
@@ -130,7 +131,8 @@
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
       h('div', { class: 'tap-mini-grid' }, pool.map(r => h('button', { class: 'rhythm-pick' + (r.id === t.id ? ' active' : ''), type: 'button', 'aria-label': '리듬 ' + r.p, onclick: () => { t.id = r.id; t.last = null; GH.router.rerender(); } }, GH.render.rhythmMini(r.p))))));
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
-      h('p', { class: 'more-note' }, h('b', null, '세는 법. '), '8분음표는 "하나-앤 둘-앤", 16분음표는 "하나-이-앤-이", 셋잇단은 "하나 트리 플렛"처럼 소리 내어 세면서 치세요. 블루투스 이어폰은 소리가 늦게 들려 늦게 치게 되므로, 계속 "늦어요"가 나오면 소리 지연 맞추기를 오른쪽(+)으로 조금 옮기세요.')));
+      h('p', { class: 'more-note' }, h('b', null, '세는 법. '), '8분음표는 "하나-앤 둘-앤", 16분음표는 "하나-이-앤-이", 셋잇단은 "하나 트리 플렛"처럼 소리 내어 세면서 치세요. 블루투스 이어폰은 소리가 늦게 들려 늦게 치게 되므로, 계속 "늦어요"가 나오면 소리 지연 맞추기를 오른쪽(+)으로 조금 옮기세요.'),
+      h('p', { class: 'more-note' }, h('b', null, '끝난 뒤 박 줄의 색. '), '초록 정확, 주황 조금 어긋남, 분홍 많이 어긋남 또는 놓침. 작은 세로선이 내가 친 위치(마지막 마디)입니다.')));
   }
 
   function strumTab(el) {

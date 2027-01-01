@@ -31,7 +31,7 @@ Five instruments share one harmony engine. The same chord is shown the way each 
 - A control and the result it changes are always on the same screen.
 - Language: Korean, with the words players really use in rehearsal rooms (코드, 스케일, 백킹 트랙), textbook words in brackets the first time.
 - Solfege is fixed-do (C = 도). Sound, sheet and lyrics must always show the same note.
-- No scores, streaks or rankings. No source citations on technique exercises.
+- No streaks or rankings. Only the listening quiz and the tapping practice show a result of the run just played. No source citations on technique exercises.
 - Sheet music is drawn by VexFlow 4.
 
 ## Problems measured on the old site (2027-01-01, 75 addresses)

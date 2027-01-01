@@ -37,7 +37,7 @@
       },
       h('div', { class: 'title' }, p.ko),
       h('div', { class: 'muted' }, p.en),
-      h('div', { class: 'song-meta', style: 'margin-top:4px' }, (lv ? lv.dyn + ' ' + lv.ko + ' · ' : '') + gs.join(' · '))));
+      h('div', { class: 'song-meta', style: 'margin-top:4px' }, (lv ? lv.ko + ' · ' : '') + gs.join(' · '))));
     });
     el.appendChild(grid);
   }
@@ -79,7 +79,7 @@
     const strip = A.chordStrip(chords, { link: true });
     const lvInfo = GH.ui.LEVELS[P.level];
     el.appendChild(h('p', { class: 'tech-meta' }, [
-      lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null,
+      lvInfo ? lvInfo.ko : null,
       P.genres.map(g => GH.data.genres[g]).join(' · '),
       P.mood,
       P.symbols ? '오리지널 ' + N.pretty(P.key) + ' · 현재 ' + N.pretty(key) : (P.mode === 'minor' ? N.pretty(key) + ' 마이너' : N.pretty(key) + ' 메이저')

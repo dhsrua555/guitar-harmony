@@ -49,9 +49,10 @@
     options = options || {};
     const { path, query } = parse();
     const m = match(path) || { page: GH.pages['/404'] || GH.pages['/'], params: {} };
-    if (GH.player) GH.player.stop();
     const app = document.getElementById('app');
     const prev = current;
+    if (prev && prev.path === path) GH.events.emit('redraw', prev);     /* 소리를 멈추기 전에: 이어서 틀 페이지가 기억해 둔다 (backing.js) */
+    if (GH.player) GH.player.stop();
     /* 같은 페이지 안에서 다시 그릴 때(건반 누르기, 선택 바꾸기, 탭 등 rerender · go)는 보던 화면(쪽)을 그대로 둔다.
        링크를 눌러 온 경우(hashchange, focus)는 첫 화면으로, 뒤로 온 경우는 떠날 때 보던 화면으로 (GH.pager, app.js 의 route) */
     const samePage = !!prev && prev.path === path && !options.focus;

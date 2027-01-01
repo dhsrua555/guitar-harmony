@@ -111,7 +111,7 @@ html.no-gl [data-letter]::before,html.red-trans [data-letter]::before { display:
 .pg-btn:disabled { opacity:.35; cursor:default; }
 .pg-mid { display:grid; grid-template-columns:auto auto; align-items:center; justify-content:center; column-gap:10px; min-width:0; min-height:44px; padding:2px 16px; border:0; border-radius:14px; background:none; line-height:1.25; }
 .pg-mid:hover { background:var(--fill); }
-.pg-mid b { font-family:var(--num); font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.pg-mid b { white-space:nowrap; font-family:var(--num); font-size:1.1rem; font-variant-numeric:tabular-nums; }
 .pg-name { min-width:0; overflow:hidden; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
 .pg-more { grid-column:1/-1; min-width:0; overflow:hidden; color:var(--fg-muted); font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
 .pg-list { position:absolute; bottom:calc(100% + 10px); left:50%; display:grid; width:min(420px,calc(100vw - 24px)); padding:8px; border:1px solid var(--line-strong); border-radius:20px; background:var(--pop); box-shadow:0 18px 50px rgba(0,0,0,.6); transform:translateX(-50%); }
@@ -219,11 +219,13 @@ li.pg-off { display:block!important; position:absolute!important; visibility:hid
   .pg-mid { flex:1; min-height:42px; padding:0 4px; }
   .pg-more { display:none; }
   .side { position:relative; }
-  .more-btn { position:absolute; top:0; right:0; }
+  .more-btn { position:absolute; top:4px; right:4px; }     /* .side 의 안쪽 여백 4px 만큼 */
+  .side:has(.more-btn) { min-height:46px; }
   .side:has(.more-btn) h1 { padding-right:132px; }
   /* 시작 막대 옆에 자리가 있으면 넘기기 버튼을 작게 붙인다 (js/shell.js 의 joinDock) */
   .dock-wrap.join { flex-direction:row; align-items:center; }
   .join .pg-pin { flex:1; min-width:0; }
+  .join .pg-pin .toolbar { flex-wrap:nowrap; }
   .join .pg-bar { flex:none; gap:0; }
   .join .pg-bar.one { display:none; }
   .join .pg-bar .pg-btn { width:40px; padding:0; justify-content:center; }
@@ -258,7 +260,9 @@ li.pg-off { display:block!important; position:absolute!important; visibility:hid
   .pg-pin .tech-tempo input[type=range] { display:none; }
   .pg-pin .btn,.pg-pin label { flex:none; white-space:nowrap; }
   .pg-btn { height:36px; padding:0 14px; }
-  .pg-mid { min-height:36px; }
+  /* 자리가 모자라면 이름은 둘째 줄로 밀려 안 보이고 쪽 번호만 남는다 */
+  .pg-mid { display:flex; flex-wrap:wrap; gap:0 10px; height:36px; min-height:36px; padding-block:0; overflow:hidden; line-height:36px; }
+  .pg-name { flex:0 1 auto; min-width:72px; }
   .pg-more { display:none; }
   .settings-panel { inset:6px 6px 6px auto; height:auto; padding:10px 16px; }
 }

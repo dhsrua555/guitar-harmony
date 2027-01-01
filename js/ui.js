@@ -50,13 +50,15 @@
   /* ---- 공용 컴포넌트 ---- */
   function select(opts) {
     const el = h('select', { onchange: e => opts.onChange && opts.onChange(e.target.value), title: opts.title });
+    let long = 0;
     (opts.options || []).forEach(o => {
       const isObj = typeof o === 'object';
-      const value = isObj ? o.value : o, label = isObj ? o.label : o;
+      const value = isObj ? o.value : o, label = isObj ? o.label : o; long = Math.max(long, String(label).length);
       const op = h('option', { value }, label);
       if (String(value) === String(opts.value)) op.selected = true;
       el.appendChild(op);
     });
+    if (long > 9) el.classList.add('long');     /* 긴 이름: 칸을 넓게 (content.css) */
     return el;
   }
   function chips(opts) {
@@ -120,11 +122,11 @@
     /* notes: [{label, cls, title}] */
     return h('div', { class: 'note-list' }, notes.map(n => h('span', { class: 'pill ' + (n.cls || 'iv-s') + (n.dim ? ' dim' : ''), title: n.title || '' }, n.label)));
   }
-  /* 난이도: 셈여림 기호 다섯 단계. p 여리게(입문) → ff 아주 세게(고급). 사이트 전체가 같은 배지를 쓴다 */
-  const LEVELS = { 1: { dyn: 'p', ko: '입문' }, 2: { dyn: 'mp', ko: '기초' }, 3: { dyn: 'mf', ko: '중급' }, 4: { dyn: 'f', ko: '중상급' }, 5: { dyn: 'ff', ko: '고급' } };
+  /* 난이도: 다섯 단계. 사이트 전체가 같은 배지를 쓴다 */
+  const LEVELS = { 1: { ko: '입문' }, 2: { ko: '기초' }, 3: { ko: '중급' }, 4: { ko: '중상급' }, 5: { ko: '고급' } };
   function level(n) {
     const L = LEVELS[n]; if (!L) return null;
-    return h('span', { class: 'lvl lv' + n, title: '난이도 ' + L.dyn + ' · ' + L.ko + ' (5단계 중 ' + n + '단계)' }, h('i', { class: 'dyn', 'aria-hidden': 'true' }, L.dyn), L.ko);
+    return h('span', { class: 'lvl lv' + n, title: '난이도 ' + L.ko + ' (5단계 중 ' + n + '단계)' }, L.ko);
   }
 
   /* ---- 저장소 (이 브라우저에만). 막혀 있어도(사생활 보호 창 등) 사이트는 그대로 돌아간다.

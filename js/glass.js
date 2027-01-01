@@ -404,9 +404,9 @@
       return photos[src];
     }
 
-    let cur = null, fade = 0;
+    let cur = null, fade = 0, want = '';
     async function setPhoto(src, instant) {
-      const p = await load(src);
+      want = src; const p = await load(src); if (want !== src) return;     /* 받는 사이 다른 악기로 바꿨다 */
       if (!cur || instant || S.reducedMotion > 0.5) {
         uploadPhoto(0, p.im); uploadPhoto(1, p.b);
         uploadPhoto(2, p.im); uploadPhoto(3, p.b);

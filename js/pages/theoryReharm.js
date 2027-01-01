@@ -19,7 +19,7 @@
         const lv = GH.ui.LEVELS[r.level];
         grid.appendChild(h('a', { class: 'card link', href: GH.router.href(detailPath(r.id)), style: 'color:inherit' },
           h('div', { class: 'title' }, r.ko),
-          h('div', { class: 'song-meta' }, (lv ? lv.dyn + ' ' + lv.ko + ' · ' : '') + r.en),
+          h('div', { class: 'song-meta' }, (lv ? lv.ko + ' · ' : '') + r.en),
           h('p', { style: 'margin:.45rem 0 0' }, r.summary)));
       });
       el.appendChild(section(label, grid));
@@ -43,7 +43,7 @@
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/theory/reharm' }, '리하모니제이션'), ' › ', GH.data.reharmCategories[R.category]));
     el.appendChild(h('h1', null, R.ko));
     const lvInfo = GH.ui.LEVELS[R.level];
-    el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null, GH.data.reharmCategories[R.category], '키 ' + N.pretty(key), R.en].filter(Boolean).join(' · ')));
+    el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.ko : null, GH.data.reharmCategories[R.category], '키 ' + N.pretty(key), R.en].filter(Boolean).join(' · ')));
     el.appendChild(h('p', null, h('b', null, R.summary)));
     el.appendChild(h('p', null, R.desc));
     el.appendChild(h('p', null, h('b', null, '적용 포인트: '), R.rule));

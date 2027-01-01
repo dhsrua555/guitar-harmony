@@ -23,6 +23,7 @@
     { ko: '바레 코드 (하이코드)', en: 'Barre chord', def: '검지로 여러 줄을 한꺼번에 눌러 잡는 코드. 모양을 그대로 옮기면 다른 코드가 된다.', route: '#/guitar/voicings/basic' },
     { ko: '코드 심벌', en: 'Chord symbol', def: 'C, Am7, G7 처럼 적은 코드 이름. 루트 → 성격(m, maj7, 7 …) 순서로 읽는다.', route: '#/learn/symbols' },
     { ko: '박 · 템포 · BPM', en: 'Beat · Tempo · BPM', def: '박은 일정한 맥박, 템포는 빠르기, BPM 은 1분에 박이 몇 번인지.', route: '#/learn/beat' },
+    { ko: '싱코페이션 (당김음)', en: 'Syncopation', def: '박의 앞이나 사이에서 미리 치고 끌어, 강박이 밀린 것처럼 들리는 리듬.', route: '#/rhythm?tab=tap' },
     { ko: '마디', en: 'Bar · Measure', def: '박을 묶은 단위. 4/4박자는 한 마디에 4분음표 네 개.', route: '#/learn/beat' },
     { ko: '다운비트 · 업비트', en: 'Downbeat · Upbeat', def: '박 위가 다운비트, 박 사이(앤)가 업비트. 스트로크에서는 다운 = 박 위, 업 = 앤.', route: '#/learn/notevalues' },
     { ko: '스트로크 (스트럼)', en: 'Strum', def: '코드를 긁어서 치는 주법. 위에서 아래로 다운(D), 아래에서 위로 업(U).', route: '#/learn/strum' },

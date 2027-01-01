@@ -66,7 +66,7 @@
   const practiceItems = inst => {
     const R = GH.data.techRoutines.find(r => r.inst === inst);
     return once([['/technique/' + inst + '?r=' + R.id, '오늘의 루틴', 1, R.min + '분 동안 순서대로 따라 하기'],
-      ...inMenu(secOf(inst).items, 'practice').filter(x => x[0] !== '/ear').sort(byLevel), ['/ear', '음감 퀴즈', 1], ['/rhythm?tab=tap', '박자 맞춰 치기', 1, '나오는 리듬을 그대로 따라 치기'], ['/backing', '백킹 트랙', 2],
+      ...inMenu(secOf(inst).items, 'practice').filter(x => x[0] !== '/ear').sort(byLevel), ['/ear', '음감 퀴즈', 1], ['/rhythm?tab=tap', '리듬 따라 치기', 1, '나오는 리듬을 그대로 따라 치기'], ['/backing', '백킹 트랙', 2],
       ...(inst === 'guitar' || inst === 'bass' ? [['/learn/' + (inst === 'bass' ? 'bass-strings?s=bass' : 'tuning?s=guitar'), '튜너', 1, '줄 음 맞추기 (마이크 사용)']] : [])]);
   };
   const harmonyItems = inst => once([...inMenu(secOf(inst).items, 'harmony'), ...(inst === 'guitar' ? [['/tools/finder', '코드 파인더', 1]] : []), ...secOf('theory').items, ...inMenu(secOf('practice').items, 'harmony').filter(x => x[0] !== '/tools/finder')]);

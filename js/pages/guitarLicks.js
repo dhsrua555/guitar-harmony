@@ -88,7 +88,7 @@
       el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/guitar/licks' }, '릭'), ' › ', GH.data.lickGenres[lick.genre]));
       el.appendChild(h('h1', null, lick.ko));
       const lvInfo = GH.ui.LEVELS[lick.difficulty];
-      el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null, GH.data.lickGenres[lick.genre], chordChanges.length ? chordChanges.map(c => c.symbol).join(' – ') : lick.over, '키 ' + N.pretty(target), lick.tempo + ' BPM · ' + (lick.feel === 'swing' ? '스윙' : lick.feel === 'shuffle' ? '셔플' : '스트레이트'), lick.position].filter(Boolean).join(' · ')));
+      el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.ko : null, GH.data.lickGenres[lick.genre], chordChanges.length ? chordChanges.map(c => c.symbol).join(' – ') : lick.over, '키 ' + N.pretty(target), lick.tempo + ' BPM · ' + (lick.feel === 'swing' ? '스윙' : lick.feel === 'shuffle' ? '셔플' : '스트레이트'), lick.position].filter(Boolean).join(' · ')));
       el.appendChild(h('p', null, lick.desc));
       /* 컨트롤 */
       const tabR = GH.render.tabLines(displayLick, { transpose: tr, width: GH.ui.pageWidth() });

@@ -15,7 +15,7 @@
       by: { bass: ['곡을 분석하고 라인을 만들어요', '코드톤과 어프로치로 워킹 라인을 만들고, 진행을 숫자로 읽어요.'], keys: ['곡을 분석하고 편곡도 해요', '보이싱을 골라 반주를 만들고, 코드 진행을 숫자로 읽어요.'], drums: ['곡 구성을 읽고 필인을 넣어요', '벌스 · 코러스 구성을 따라가며 필인과 다이내믹을 조절해요.'], vocal: ['화음을 넣고 애드리브도 해요', '3도 · 6도 화음을 넣고, 블루스 스케일로 애드리브해요.'] } },
     { id: 'advanced', lv: 5, ko: '꽤 공부했어요', desc: '모드, 텐션, 세컨더리 도미넌트, 리하모니, 재즈 진행이 익숙해요.' }
   ];
-  LEVELS.forEach(l => { const L = GH.ui.LEVELS[l.lv]; l.dyn = L.dyn; l.tag = L.ko; });
+  LEVELS.forEach(l => { const L = GH.ui.LEVELS[l.lv]; l.tag = L.ko; });
   const GOALS = [
     { id: 'song', ko: '좋아하는 노래 반주 · 부르기', icon: 'backing', desc: '코드 몇 개와 리듬으로 노래 한 곡 (보컬은 화음 넣기)' },
     { id: 'theory', ko: '화성학 이해', icon: 'piano', desc: '코드가 왜 그렇게 들리는지, 음악의 원리' },

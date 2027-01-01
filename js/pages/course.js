@@ -511,11 +511,11 @@
       h('h1', null, l.title), h('p', { class: 'lesson-lead' }, l.lead)));
     const G = GH.guide, M1 = G && G.missionFor({ path: '/learn/' + l.id, query: q });
     if (k && M1 && M1.first && !isDone(l.id)) el.appendChild(h('p', { class: 'muted small' }, '앞 레슨을 안 봤어도 괜찮아요. 처음이면 여기부터 시작해도 돼요.'));
-    const body = h('div', { class: 'lesson-body' }, l.body.map(p => h('p', null, rich(p)))), tune = l.widget && l.widget.type === 'openStrings';
-    if (!tune) el.appendChild(body);      /* 튜너는 줄부터 맞추러 오는 곳이라 글보다 먼저 */
+    const body = h('div', { class: 'lesson-body' }, l.body.map(p => h('p', null, rich(p)))), play = l.widget && WIDGETS[l.widget.type] && l.widget.type !== 'practice';
+    if (!play) el.appendChild(body);      /* 눌러 볼 것이 있으면 글보다 먼저. 따라 하는 연습은 방법을 읽은 다음에 */
     const ctx = { sess };
     if (l.widget && WIDGETS[l.widget.type]) { const wEl = WIDGETS[l.widget.type](l.widget, ctx); if (wEl) el.appendChild(h('section', { class: 'lesson-box lesson-widget' }, h('h2', null, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon('headphones')), l.widget.type === 'practice' ? '듣고 따라 하기' : '듣고 눌러 보기'), wEl)); }
-    if (tune) el.appendChild(body);
+    if (play) el.appendChild(body);
     if (l.try) el.appendChild(h('section', { class: 'lesson-box lesson-try' }, h('h2', null, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon(M.icon)), M.verb + ' 해 보기'), h('ol', null, l.try.map(t => h('li', null, rich(t))))));
     if (l.remember) el.appendChild(h('div', { class: 'lesson-remember' }, h('b', null, '꼭 기억하기'), h('p', null, rich(l.remember))));
     if (l.terms) el.appendChild(h('section', { class: 'lesson-terms-box' }, h('h2', null, '이 레슨의 용어'),

@@ -230,6 +230,7 @@
   function stop() {
     left = cur && cur.i < cur.steps.length ? { key: cur.key, i: cur.i, path: cur.path } : null;
     cur = null;
+    if (bubble && bubble.contains(document.activeElement)) document.getElementById('help-btn').focus({ preventScroll: true });
     if (ring) { ring.classList.remove('on'); bubble.classList.remove('on'); }
     cancelAnimationFrame(raf); raf = 0;
     document.body.classList.remove('coach-on');

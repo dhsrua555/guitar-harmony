@@ -10,12 +10,12 @@
     return h('div', { class: 'card' },
       h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.35rem' }, N.pretty(r) + ' ' + m.ko), h('span', { class: 'muted' }, m.en)),
       h('div', { class: 'scale-strip' }, notes.map(n => { const ch = m.characteristic.includes(n.label); return h('span', { class: 'scale-deg ' + (ch ? 'iv-1 char' : 'iv-s') }, h('b', null, N.pretty(n.name)), h('small', null, n.label)); })),
-      kv([['특징음', m.characteristic.join(', ') || '–'], ['사운드', info.mood || ''], ['대표 코드', info.chord || m.chords.join(', ')], ['뱀프', info.vampText || ''], ['레퍼런스 곡', info.songs ? h('ul', { class: 'plain' }, info.songs.map(s => h('li', null, s))) : ''], ['연주 팁', info.tip || '']]),
-      h('p', null, m.desc),
       h('div', { class: 'row' },
         A.playBtn('▶ 스케일 듣기', () => { const base = 48 + rp; const mm = m.intervals.map(iv => base + N.ivSemi(iv)).concat([base + 12]); GH.player.playNotes(mm.concat(mm.slice(0, -1).reverse()), { tempo: 150 }); }, 'primary'),
         info.vamp ? A.playBtn('▶ 뱀프 듣기 (반복)', () => { const chords = info.vamp.map(rm => GH.chords.romanToChord(rm, r, 'major')).filter(Boolean).map(c => Object.assign(c, { beats: 4 })); GH.player.playProgression(A.toPlayable(chords), { tempo: 96, style: m.id === 'dorian' || m.id === 'mixolydian' ? 'funk' : 'soul', loop: true }); }) : null,
-        A.stopBtn(), h('a', { class: 'btn small', href: A.scaleHref(m.id, r) }, '기타 포지션 →'), h('a', { class: 'btn small', href: A.theoryScaleHref(m.id, r) }, '스케일 상세 →')));
+        A.stopBtn(), h('a', { class: 'btn small', href: A.scaleHref(m.id, r) }, '기타 포지션 →'), h('a', { class: 'btn small', href: A.theoryScaleHref(m.id, r) }, '스케일 상세 →')),
+      kv([['특징음', m.characteristic.join(', ') || '–'], ['사운드', info.mood || ''], ['대표 코드', info.chord || m.chords.join(', ')], ['뱀프', info.vampText || ''], ['레퍼런스 곡', info.songs ? h('ul', { class: 'plain' }, info.songs.map(s => h('li', null, s))) : ''], ['연주 팁', info.tip || '']]),
+      h('p', null, m.desc));
   }
 
   const page = {
