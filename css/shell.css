@@ -57,6 +57,8 @@ html.red-trans .seg-btn.on { color:var(--dark-ink); text-shadow:none; }
 .top-bar { grid-area:top; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .top-center { display:flex; align-items:center; gap:12px; min-width:0; }
 .brand { display:inline-flex; align-items:center; gap:10px; color:#fff; font-size:1.1rem; font-weight:900; letter-spacing:-.02em; white-space:nowrap; text-shadow:0 2px 14px rgba(0,0,0,.98); }
+.brand-box { display:flex; align-items:center; gap:2px; }
+#back-btn { margin-left:-10px; }
 .brand:hover { text-decoration:none; }
 .brand-mark { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--light); color:var(--dark-ink); font-size:.95rem; }
 .frame { grid-area:main; display:grid; grid-template-columns:var(--side) minmax(0,1fr); gap:var(--gap); min-height:0; }
@@ -167,7 +169,7 @@ li.pg-off { display:block!important; position:absolute!important; visibility:hid
   :root { --side:216px; --gap:20px; }
   .app { grid-template:"top" auto "inst" auto "main" minmax(0,1fr) "dock" auto/minmax(0,1fr); gap:10px; padding:12px 18px 14px; }
   .top-bar,.top-center { display:contents; }
-  .brand { grid-area:top; justify-self:start; align-self:center; }
+  .brand-box { grid-area:top; justify-self:start; align-self:center; }
   #mainnav { grid-area:top; justify-self:center; }
   #util-bar { grid-area:top; justify-self:end; }
   #inst-bar { grid-area:inst; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
@@ -184,7 +186,8 @@ li.pg-off { display:block!important; position:absolute!important; visibility:hid
 @media (max-width:520px) and (min-height:441px) {
   .app { grid-template:"top" auto "inst" auto "main" minmax(0,1fr) "dock" auto "nav" auto/minmax(0,1fr); gap:7px; padding:8px 14px calc(8px + env(safe-area-inset-bottom)); }
   .top-bar,.top-center { display:contents; }
-  .brand { grid-area:top; justify-self:start; align-self:center; font-size:1rem; gap:8px; }
+  .brand-box { grid-area:top; justify-self:start; align-self:center; }
+  .brand { font-size:1rem; gap:8px; }
   .brand-mark { width:25px; height:25px; }
   #util-bar { grid-area:top; justify-self:end; padding:2px; }
   .icon-btn { width:40px; height:40px; }

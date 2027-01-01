@@ -174,7 +174,7 @@
 
   function onRoute(r) {
     const home = r.path === '/', pin = $('pg-pin');
-    document.body.classList.toggle('home', home);
+    document.body.classList.toggle('home', home); $('back-btn').hidden = home;
     if (!home) stage = null;
     /* 시작 · 템포 막대([data-pin])는 어느 화면으로 넘겨도 보이게 아래에 붙여 둔다 */
     const play = document.querySelector('#app [data-pin]'); clear(pin); if (play) pin.appendChild(play); pin.hidden = !play; joinDock();
@@ -190,6 +190,7 @@
     seg($('mainnav'), MENUS.map(([id, ko, p]) => h('a', { class: 'seg-btn', href: '#' + p, 'data-id': id }, ko)));
     seg($('inst-bar'), INSTS.map(([id, ko]) => h('button', { class: 'seg-btn', type: 'button', 'data-id': id, onclick: () => pick(id) }, ko)));
     $('search-btn').addEventListener('click', openSearch);
+    $('back-btn').addEventListener('click', () => GH.router.back());
     $('search-close').addEventListener('click', () => $('search-dlg').close());
     addEventListener('resize', () => fitMore(0));
     $('more-close').addEventListener('click', () => $('more-dlg').close());
