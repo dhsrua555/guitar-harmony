@@ -26,6 +26,7 @@ Five instruments share one harmony engine. The same chord is shown the way each 
 ## Capabilities and Constraints
 - Content to keep, all of it: beginner courses for five instruments, 143 technique exercises, 53 chord types, scales and modes, progressions, licks, reharmonisation, song analyses, glossary, ear training, rhythm and metronome, tuner, backing track, melody-to-chord, harmony stacking, chord finder, search, settings, bug report.
 - Keep the theory, audio and data code (js/theory, js/audio, js/data) and every saved-progress key and every existing link address.
+- In js/audio only the moment when recordings are downloaded may change (after play is pressed, during the count-in). How sounds are made, mapped and scheduled stays.
 - **No page scrolls.** Every screen fits at every size above. Overflow goes into tabs or another page; text is never shrunk below comfortable reading size, nothing is clipped, and inner scroll boxes are not used.
 - A control and the result it changes are always on the same screen.
 - Language: Korean, with the words players really use in rehearsal rooms (코드, 스케일, 백킹 트랙), textbook words in brackets the first time.
