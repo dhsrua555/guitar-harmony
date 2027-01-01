@@ -123,9 +123,12 @@
     for (const e of Array.from(app.children)) { if (!e.matches(HEAD)) break; heads.push(e); }
     const kept = heads.filter(e => e.matches(sel)); kept.forEach(e => side.appendChild(e));
     if (!tall.matches && KEYED.test(r.path) && r.path !== '/chord') side.appendChild(h('label', { class: 'keysel' }, h('span', null, '기준 키'), h('select', { onchange: e => GH.state.set({ key: e.target.value }) }, GH.app.keyOptions())));
+    /* '세부 설정' 단추 자리를 먼저 잡아 둔다: 나중에 넣으면 옆 칸 아래로 잘린다 */
+    const more = extra.length ? h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { $('more-dlg').showModal(); fitMore(0); } }) : null;
+    if (more) side.insertBefore(more, wide.matches ? null : side.firstChild);
     /* 옆 칸에 다 못 들어가면 설명 글부터, 그다음은 아래 것부터 본문으로 돌려보낸다 */
     while (side.scrollHeight > side.clientHeight + 1 && kept.length > 1) { const k = kept.filter(e => e.matches('p,.course-hint')).pop() || kept[kept.length - 1]; kept.splice(kept.indexOf(k), 1); k.remove(); }
-    fillMore(r, side, extra);
+    fillMore(r, side, extra, more);
     /* 첫 화면에 바로 눌러 볼 것이 오도록, 옆 칸에 못 들어간 설명 글은 맨 뒤로 보낸다 */
     const rest = heads.filter(e => !kept.includes(e)), later = rest.filter(e => e.matches('p,.course-hint'));
     app.prepend(...rest.filter(e => !later.includes(e))); app.append(...later);
@@ -138,19 +141,19 @@
     const dlg = $('more-dlg'), body = $('more-body'), bar = $('more-bar'); if (!dlg.open) return;
     morePager = morePager || GH.pager.create(body, bar);
     body.querySelectorAll('.pg-off').forEach(e => e.classList.remove('pg-off')); body.style.height = 'auto'; bar.hidden = true;
-    const spare = innerHeight - 20 - (dlg.offsetHeight - body.offsetHeight), need = body.scrollHeight; bar.hidden = need <= spare;
+    const spare = innerHeight - 20 - (dlg.offsetHeight - body.offsetHeight), need = body.scrollHeight + 1; bar.hidden = need <= spare;
     bar.classList.remove('one');
     body.style.height = Math.min(need, bar.hidden ? spare : spare - bar.offsetHeight) + 'px'; morePager.start(at);
   }
-  function fillMore(r, side, extra) {
+  function fillMore(r, side, extra, more) {
     const dlg = $('more-dlg'), body = $('more-body'), at = r.samePage && dlg.contains(document.activeElement) ? Array.from(body.querySelectorAll(FOCUS)).indexOf(document.activeElement) : -1;
     clear(body);
-    if (wide.matches) while (extra.length) { side.append(extra[0]); if (side.scrollHeight > side.clientHeight + 1) { extra[0].remove(); break; } extra.shift(); }
-    if (!extra.length) { if (dlg.open) dlg.close(); return; }
+    if (wide.matches) while (extra.length) { side.insertBefore(extra[0], more); if (side.scrollHeight > side.clientHeight + 1) { extra[0].remove(); break; } extra.shift(); }
+    if (!extra.length) { if (more) more.remove(); if (dlg.open) dlg.close(); return; }
     body.append(...extra);
     /* 이름은 든 것대로: 고르는 칸 · 설명 글 */
-    const set = body.querySelector('input,select,.chip'), say = body.querySelector('p,ul'), name = set && say ? '설정 · 설명' : say ? '설명' : '세부 설정'; $('more-title').textContent = name;
-    side.insertBefore(h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { dlg.showModal(); fitMore(0); } }, GH.icon('settings'), name), wide.matches ? null : side.firstChild);
+    const set = body.querySelector('input,select,.chip'), say = body.querySelector('p,ul,.legend'), name = set && say ? '설정 · 설명' : say ? '설명' : '세부 설정'; $('more-title').textContent = name;
+    more.append(GH.icon('settings'), name);
     if (dlg.open && !r.samePage) dlg.close();
     if (dlg.open) fitMore(morePager ? morePager.page() : 0);
     if (at >= 0) { const f = body.querySelectorAll(FOCUS)[at]; if (f) f.focus({ preventScroll: true }); }

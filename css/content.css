@@ -135,7 +135,7 @@ svg.fretboard { width:100%; height:auto; display:block; }
 .mgrid-scroll .fb-nav { color:var(--dark-ink); }
 .mgrid-scroll .fb-nav span { color:inherit; }
 .mgrid-scroll .fb-nav .btn { color:var(--dark-ink); background:none; border:1px solid color-mix(in srgb,var(--dark-ink) 45%,transparent); box-shadow:none; }
-@media (max-width:600px) { .chord-line .note-list+.note-list { display:none; } }
+@media (max-width:600px) { .chord-line.brief .note-list+.note-list { display:none; } }
 .fb-range { min-width:7.5em; color:var(--fg-soft); font-size:.9375rem; text-align:center; }
 svg.fretboard .board { fill:var(--wood); }
 svg.fretboard .board-edge { fill:none; stroke:var(--ink-line); stroke-width:1.1; stroke-linecap:round; opacity:.6; }

@@ -57,7 +57,7 @@
     const samePage = !!prev && prev.path === path && !options.focus;
     const keep = samePage ? { inner: innerScrolls(app) } : null;
     GH.ui.clear(app);
-    current = { path, query, params: m.params, page: m.page, samePage: !!keep };
+    current = { path, query, params: m.params, page: m.page, samePage: !!keep, box: [app.clientWidth, app.clientHeight] };   /* box: 그릴 때의 본문 크기 */
     stamp(options.replace, !prev);
     try { m.page.render(app, Object.assign({}, m.params, { query })); }
     catch (e) { console.error(e); app.appendChild(GH.ui.notice('페이지를 그리는 중 오류가 났습니다: ' + e.message + ' ', GH.ui.h('a', { href: '#/bug' }, '버그 제보하기'))); }

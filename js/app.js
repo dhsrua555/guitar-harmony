@@ -321,10 +321,16 @@
       onTurn: () => { if (GH.coach) GH.coach.onTurn(); },
       onPage: at => { GH.shell.onPage(at); try { if (!history.state || history.state.pg !== at) history.replaceState(Object.assign({}, history.state, { pg: at }), ''); } catch (e) { /* ignore */ } }
     });
+    /* 악보 · 격자(page.staff)는 그릴 때의 본문 크기에 맞춰 그린다. 그 크기가 달라졌는가 (fitHeight: 높이도 본다) */
+    const app = document.getElementById('app'), misfit = (r, high) => r.page.staff && (Math.abs(r.box[0] - app.clientWidth) > 8 || (high && r.page.fitHeight && Math.abs(r.box[1] - app.clientHeight) > 8));
+    /* 화면을 돌리거나 창 너비를 바꾸면 다시 (소리가 나는 동안은 그대로) */
+    let sized = 0;
+    addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { const r = GH.router.current(); if (r && misfit(r) && !GH.player.isPlaying() && !GH.backing.isPlaying() && !GH.rhythm.running()) GH.router.rerender(); }, 250); });
     GH.events.on('route', r => {
-      GH.shell.onRoute(r);
       let pg = 0; try { pg = (history.state && history.state.pg) || 0; } catch (e) { /* ignore */ }
+      GH.shell.onRoute(r);
       P.start(r.samePage ? P.page() : pg);
+      if (!r.samePage && misfit(r, true)) GH.router.rerender();      /* 옆 칸 · 아래 막대가 채워지며 본문 크기가 달라졌으면 맞는 크기로 한 번 더 */
       if (GH.coach) GH.coach.onRoute(r);
     });
     /* 탭을 누르면 그 내용의 첫 화면부터 */

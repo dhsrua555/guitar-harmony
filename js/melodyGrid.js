@@ -125,10 +125,12 @@
   let undo = null;                                   /* '모두 지우기' 바로 뒤에 되돌릴 음 */
   function gridView(keyName, prog, harm, onCommit) {
     let CW = st.res === 4 ? 20 : 28; const RH = 18, LW = 58, TOP = 30;
+    /* 낮은 화면: 격자가 높이에 맞춰 줄어드는 만큼(z) 칸을 넓게 잡아야 너비가 남지 않는다 */
+    const app = document.getElementById('app'), z = Math.min(1, Math.max(0.5, (app.clientHeight - 64) / (TOP + 25 * RH + 2)));
     /* 좁은 화면: 옆으로 끌지 않고 들어가는 마디만큼 끊어서 넘겨 본다 */
     const see = Math.max(1, Math.min(st.bars, Math.floor((GH.ui.pageWidth() / 0.8 - LW) / (spb() * CW)))), x0 = () => firstBar * spb() * CW;
     firstBar = Math.max(0, Math.min(firstBar, st.bars - see));
-    if (see < st.bars) CW = Math.max(CW, Math.floor((GH.ui.pageWidth() - 24 - LW) / (see * spb())));   /* 남는 폭은 칸을 넓혀 누르기 쉽게 */
+    if (see < st.bars) CW = Math.max(CW, Math.floor((GH.ui.pageWidth() / z - 24 - LW) / (see * spb())));   /* 남는 폭은 칸을 넓혀 누르기 쉽게 */
     const rows = []; for (let m = high(); m >= st.low; m--) rows.push(m);
     const W = LW + see * spb() * CW + 2, H = TOP + rows.length * RH + 2;
     const svg = svgEl('svg', { class: 'mgrid', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'grid', 'aria-label': '멜로디 격자. 칸을 누르면 음이 들어가고, 음을 다시 누르면 지워집니다.' });

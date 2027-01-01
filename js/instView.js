@@ -165,7 +165,7 @@
       h('label', null, '루트', A.rootSelect(root, v => navigate({ root: v }))),
       h('label', null, '코드 퀄리티', A.qualitySelect(qId, v => navigate({ q: v }))),
       inst === 'keys' ? h('div', { class: 'chips' }, [['basic', '기본 보이싱'], ['advanced', '재즈 · 확장']].map(([lv, l]) => h('a', { class: 'chip' + ((level || 'basic') === lv ? ' active' : ''), href: GH.router.href(lv === 'advanced' ? '/keys/voicings/advanced' : '/keys/voicings', { root, q: qId }) }, l))) : null));
-    el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row chord-line' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord))));
+    el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row chord-line' + (inst === 'bass' || (inst === 'keys' && level !== 'advanced') ? ' brief' : '') }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord))));
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'muted' }, chord.quality.desc), h('a', { class: 'btn small', href: A.chordHref(root, qId) }, '코드 상세 →'), h('p', { class: 'muted' }, inst === 'keys' ? '건반 숫자는 도수예요. 같은 모양을 다른 루트로도 옮겨 쳐 보세요.' : '색이 뜻하는 도수'), A.ivLegend()));
     if (inst === 'keys') {
       const r = keysVoicings(chord, level);
