@@ -33,7 +33,8 @@
     el.appendChild(GH.ui.tabs(TABS, tab, id => GH.router.go('/theory/intervals', { root, tab: id })));
     if (tab === 'compound') { renderCompound(el); return; }
     if (tab === 'inversion') { renderInversion(el); return; }
-    el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '기준음', A.rootSelect(root, v => GH.router.go('/theory/intervals', { root: v }))), A.ivLegend()));
+    el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '기준음', A.rootSelect(root, v => GH.router.go('/theory/intervals', { root: v })))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, A.ivLegend()));
     const p0 = playable(root, GH.data.intervals[0]);
     const rows = GH.data.intervals.map(d => {
       const name = d.semi === 12 ? N.noteName(rootPc, pref) : N.spell(root, d.iv);

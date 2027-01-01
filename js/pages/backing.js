@@ -133,15 +133,15 @@
       el.appendChild(h('div', { class: 'backing-stage pg-whole' }, strip, nowBox));
       renderNow(-1);
 
-      /* ---- 세부 설정([data-more]): 넓은 화면은 왼쪽 칸, 폰은 '세부 설정' 버튼 뒤 ---- */
-      const more = h('div', { class: 'more-group', 'data-more': '' });
-      more.appendChild(h('div', { class: 'toolbar' },
-        h('label', null, '코드 입력', sourceSel),
-        h('label', null, '그루브', select({ options: GH.backing.STYLE_ORDER.map(id => ({ value: id, label: S[id].ko })), value: style, onChange: v => { state.style = v; GH.backing.update({ style: v }); go({ style: v }); } }))));
-      more.appendChild(h('div', { class: 'more-checks' },
-        h('label', null, h('input', { type: 'checkbox', checked: state.loop, onchange: e => { state.loop = e.target.checked; GH.backing.update({ loop: state.loop }); } }), '반복'),
-        h('label', null, h('input', { type: 'checkbox', checked: state.countIn, onchange: e => { state.countIn = e.target.checked; } }), '4박 세기'),
-        h('label', null, h('input', { type: 'checkbox', checked: state.metronome, onchange: e => { state.metronome = e.target.checked; GH.backing.update({ metronome: state.metronome }); } }), '메트로놈')));
+      /* ---- 세부 설정([data-more]): 중요한 순서대로 3덩이로 나눠 넓은 화면 왼쪽 칸에 들어가는 만큼 채운다 ---- */
+      const more1 = h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '코드 입력', sourceSel),
+          h('label', null, '그루브', select({ options: GH.backing.STYLE_ORDER.map(id => ({ value: id, label: S[id].ko })), value: style, onChange: v => { state.style = v; GH.backing.update({ style: v }); go({ style: v }); } }))),
+        h('div', { class: 'more-checks' },
+          h('label', null, h('input', { type: 'checkbox', checked: state.loop, onchange: e => { state.loop = e.target.checked; GH.backing.update({ loop: state.loop }); } }), '반복'),
+          h('label', null, h('input', { type: 'checkbox', checked: state.countIn, onchange: e => { state.countIn = e.target.checked; } }), '4박 세기'),
+          h('label', null, h('input', { type: 'checkbox', checked: state.metronome, onchange: e => { state.metronome = e.target.checked; GH.backing.update({ metronome: state.metronome }); } }), '메트로놈')));
       const mixList = h('div', { class: 'more-mix' });
       [['drums', '드럼'], ['bass', '베이스'], ['chords', '코드 반주']].forEach(([k, label]) => {
         const sk = k === 'chords' ? 'comp' : k;
@@ -153,14 +153,16 @@
         const vol = h('input', { type: 'range', min: 0, max: 1.2, step: 0.05, value: state.mix[k], 'aria-label': label + ' 크기', oninput: e => { state.mix[k] = Number(e.target.value); GH.audio.setBusGain(k, state.mix[k]); } });
         mixList.appendChild(h('label', { class: 'more-mix-row' }, on, h('span', null, label), vol));
       });
-      more.appendChild(mixList);
-      more.appendChild(h('div', { class: 'toolbar' },
-        h('label', null, '코드 반주 소리', select({ options: [{ value: 'auto', label: '세션에 맞춤' }].concat(GH.audio.PRESET_ORDER.map(id => ({ value: id, label: GH.audio.PRESETS[id].ko }))), value: GH.state.get().compTone || 'auto', onChange: v => GH.state.set({ compTone: v }) })),
-        h('span', { class: 'muted small' }, chords.reduce((a, c) => a + c.beats, 0) / 4 + '마디 · 4/4')));
-      if (state.source === 'text') more.appendChild(h('p', { class: 'more-note' }, '세로줄(|)로 마디를 나누고, 한 마디 안의 코드는 박을 나눠 가집니다. 세로줄이 없으면 코드 하나가 한 마디입니다. 키를 바꾸면 적은 코드도 같이 옮겨집니다. 슬래시 코드(C/E)와 텐션(G7b9, Cmaj9)도 됩니다.'));
-      more.appendChild(h('p', { class: 'more-note' }, introText, ' ', h('b', null, '연습 아이디어' + (sess !== 'guitar' ? ' (' + SS.ko + ')' : '') + '. '), SS.idea));
-      if (state.source === 'prog') more.appendChild(h('div', { class: 'toc' }, h('a', { href: A.progHref(P.id, key) }, '진행 분석 · 보이싱 →'), h('a', { href: '#/ear?tab=root' }, '루트 맞히기 퀴즈 →')));
-      el.appendChild(more);
+      const more2 = h('div', { class: 'more-group', 'data-more': '' },
+        mixList,
+        h('div', { class: 'toolbar' },
+          h('label', null, '코드 반주 소리', select({ options: [{ value: 'auto', label: '세션에 맞춤' }].concat(GH.audio.PRESET_ORDER.map(id => ({ value: id, label: GH.audio.PRESETS[id].ko }))), value: GH.state.get().compTone || 'auto', onChange: v => GH.state.set({ compTone: v }) })),
+          h('span', { class: 'muted small' }, chords.reduce((a, c) => a + c.beats, 0) / 4 + '마디 · 4/4')));
+      const more3 = h('div', { class: 'more-group', 'data-more': '' });
+      if (state.source === 'text') more3.appendChild(h('p', { class: 'more-note' }, '세로줄(|)로 마디를 나누고, 한 마디 안의 코드는 박을 나눠 가집니다. 세로줄이 없으면 코드 하나가 한 마디입니다. 키를 바꾸면 적은 코드도 같이 옮겨집니다. 슬래시 코드(C/E)와 텐션(G7b9, Cmaj9)도 됩니다.'));
+      more3.appendChild(h('p', { class: 'more-note' }, introText, ' ', h('b', null, '연습 아이디어' + (sess !== 'guitar' ? ' (' + SS.ko + ')' : '') + '. '), SS.idea));
+      if (state.source === 'prog') more3.appendChild(h('div', { class: 'toc' }, h('a', { href: A.progHref(P.id, key) }, '진행 분석 · 보이싱 →'), h('a', { href: '#/ear?tab=root' }, '루트 맞히기 퀴즈 →')));
+      el.append(more1, more2, more3);
 
       /* ---- 현재 코드 ---- */
       function renderNow(i) {

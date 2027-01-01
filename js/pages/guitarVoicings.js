@@ -20,19 +20,16 @@
   function renderLanding(el) {
     const A = GH.app; const root = A.key();
     el.appendChild(h('h1', null, '코드 보이싱'));
-    el.appendChild(h('p', { class: 'muted' }, '연주 목적에 맞게 기본 폼과 확장 보이싱을 나눌었습니다. 먼저 오픈 포지션과 CAGED를 익힌 뒤, 셸·드롭·텐션 보이싱으로 넘어가면 폼을 혼동하지 않고 찾을 수 있습니다.'));
+    el.appendChild(h('p', { class: 'muted' }, '연주 목적에 맞게 기본 폼과 확장 보이싱을 나누었습니다. 먼저 오픈 포지션과 CAGED를 익힌 뒤, 셸·드롭·텐션 보이싱으로 넘어가면 폼을 혼동하지 않고 찾을 수 있습니다.'));
     el.appendChild(h('div', { class: 'grid cols-2' },
       h('a', { class: 'card link', href: A.voicingsHref(root, 'maj', 'basic') },
         h('span', { class: 'badge' }, '기초'), h('h2', null, '기본 코드 폼'),
-        h('p', null, '오픈 포지션, CAGED 이동형 폼, 파워 코드를 모아 봅니다.'),
+        h('p', null, '오픈 포지션, CAGED 이동형 폼, 파워 코드를 모아 봅니다. 개방현과 바레를 포함해 노래 반주에 바로 쓰는 필수 폼입니다.'),
         h('div', { class: 'muted' }, '코드 반주·합주를 위한 필수 폼 →')),
       h('a', { class: 'card link', href: A.voicingsHref(root, 'maj7', 'advanced') },
         h('span', { class: 'badge accent' }, '중·고급'), h('h2', null, '재즈·확장 보이싱'),
-        h('p', null, '셸, 드롭 2·3·2 & 4, 텐션, 4도 보이싱과 보이스 리딩을 다룹니다.'),
+        h('p', null, '셸, 드롭 2·3·2 & 4, 텐션, 4도 보이싱과 보이스 리딩을 다룹니다. 가이드 톤, 텐션, 보이스 배치와 최소 이동을 중심으로 보는 폼입니다.'),
         h('div', { class: 'muted' }, '재즈 컴핑·네오소울·화성 확장 →'))));
-    el.appendChild(section('두 방식을 나눈 기준', h('div', { class: 'split' },
-      h('div', null, h('h3', null, '기본 코드 폼'), h('p', { class: 'muted' }, '개방현과 바레를 포함해 노래 반주에 바로 쓰는 폼입니다.')),
-      h('div', null, h('h3', null, '재즈·확장 보이싱'), h('p', { class: 'muted' }, '가이드 톤, 텐션, 보이스 배치와 최소 이동을 중심으로 보는 폼입니다.')))));
   }
 
   function renderExplorer(el, params, level) {
@@ -51,26 +48,33 @@
     el.appendChild(h('p', { class: 'muted' }, level === 'basic'
       ? '오픈 포지션, CAGED 이동형 폼, 파워 코드를 코드 퀄리티와 루트에 맞춰 찾습니다.'
       : '가이드 톤·텐션·보이스 배치를 중심으로 셸, 드롭, 4도 보이싱을 찾습니다.'));
-    el.appendChild(h('div', { class: 'toc' }, h('a', { href: '#/guitar/voicings/' + (level === 'basic' ? 'advanced' : 'basic') }, level === 'basic' ? '재즈·확장 보이싱 보기 →' : '기본 코드 폼 보기 →')));
     if (!GH.state.isStandardTuning()) el.appendChild(notice('코드 폼은 스탠다드 튜닝 기준입니다. 현재 튜닝(' + GH.state.TUNINGS[st.tuning].label + ')에서는 스케일 지판만 튜닝 설정을 따릅니다.'));
 
     const navigate = extra => GH.router.go(path, Object.assign({ root, q: state.q[level] }, extra || {}));
-    const tb = h('div', { class: 'toolbar' });
-    tb.appendChild(h('label', null, '루트', A.rootSelect(root, v => navigate({ root: v }))));
-    tb.appendChild(h('label', null, '코드 퀄리티', A.qualitySelect(qId, v => { state.q[level] = v; navigate({ q: v }); })));
-    tb.appendChild(h('label', null, '다이어그램 표기', select({ options: [{ value: 'iv', label: '도수' }, { value: 'finger', label: '손가락 번호' }, { value: 'name', label: '음이름' }], value: state.labelMode, onChange: v => { state.labelMode = v; GH.router.rerender(); } })));
-    tb.appendChild(h('label', null, '현 세트', select({ options: [{ value: 'all', label: '전체' }, '6-5-4-3', '5-4-3-2', '4-3-2-1', '6-4-3-2', '5-3-2-1'], value: state.strSet, onChange: v => { state.strSet = v; GH.router.rerender(); } })));
-    tb.appendChild(h('label', null, '인버전', select({ options: [{ value: 'all', label: '전체' }, { value: '0', label: '기본위치' }, { value: '1', label: '1전위' }, { value: '2', label: '2전위' }, { value: '3', label: '3전위' }], value: state.inv, onChange: v => { state.inv = v; GH.router.rerender(); } })));
+    const tb = h('div', { class: 'toolbar chord-pick' },
+      h('label', null, '루트', A.rootSelect(root, v => navigate({ root: v }))),
+      h('label', null, '코드 퀄리티', A.qualitySelect(qId, v => { state.q[level] = v; navigate({ q: v }); })));
     el.appendChild(tb);
-    el.appendChild(h('div', { style: 'margin:0 0 12px' }, h('span', { class: 'muted', style: 'margin-right:8px' }, '보이싱 타입'), chips({ options: allowed.map(k => ({ value: k, label: GH.data.voicingTypes[k] })), value: state.types[level], multi: true, onChange: v => { state.types[level] = v; navigate({ types: v.join(',') }); } })));
 
-    el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row' },
-      h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord),
-      A.playBtn('▶ 코드 듣기', () => { const v = GH.voicings.representative(root, qId); GH.player.playChord(v ? v.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }); }),
-      h('a', { class: 'btn small', href: A.chordHref(root, qId) }, '코드 상세 →'),
-      h('a', { class: 'btn small', href: '#/theory/chords?root=' + encodeURIComponent(root) + '&q=' + qId + '&tab=builder' }, '화성학 →')),
-      h('p', { class: 'muted', style: 'margin:.6em 0 0' }, chord.quality.desc)));
-    el.appendChild(h('div', { style: 'margin:8px 0' }, A.ivLegend()));
+    const toneText = chord.notes.map(n => N.pretty(n.name) + '(' + n.iv + ')').join(' · ');
+    el.appendChild(h('div', { class: 'voicing-summary' },
+      h('span', { class: 'symbol-big' }, chord.symbol),
+      h('span', { class: 'muted' }, toneText),
+      A.playBtn('▶ 코드 듣기', () => { const v = GH.voicings.representative(root, qId); GH.player.playChord(v ? v.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }); }, 'primary'),
+      h('a', { class: 'btn small', href: A.chordHref(root, qId) }, '코드 상세 →')));
+
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'toolbar' },
+        h('label', null, '다이어그램 표기', select({ options: [{ value: 'iv', label: '도수' }, { value: 'finger', label: '손가락 번호' }, { value: 'name', label: '음이름' }], value: state.labelMode, onChange: v => { state.labelMode = v; GH.router.rerender(); } })),
+        h('label', null, '현 세트', select({ options: [{ value: 'all', label: '전체' }, '6-5-4-3', '5-4-3-2', '4-3-2-1', '6-4-3-2', '5-3-2-1'], value: state.strSet, onChange: v => { state.strSet = v; GH.router.rerender(); } })),
+        h('label', null, '인버전', select({ options: [{ value: 'all', label: '전체' }, { value: '0', label: '기본위치' }, { value: '1', label: '1전위' }, { value: '2', label: '2전위' }, { value: '3', label: '3전위' }], value: state.inv, onChange: v => { state.inv = v; GH.router.rerender(); } }))),
+      h('div', null, h('span', { class: 'muted', style: 'display:block;margin-bottom:4px' }, '보이싱 타입'), chips({ options: allowed.map(k => ({ value: k, label: GH.data.voicingTypes[k] })), value: state.types[level], multi: true, onChange: v => { state.types[level] = v; navigate({ types: v.join(',') }); } }))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('p', { class: 'more-note' }, chord.quality.desc),
+      A.ivLegend(),
+      h('div', { class: 'toc' },
+        h('a', { href: '#/guitar/voicings/' + (level === 'basic' ? 'advanced' : 'basic') }, level === 'basic' ? '재즈·확장 보이싱 보기 →' : '기본 코드 폼 보기 →'),
+        h('a', { href: '#/theory/chords?root=' + encodeURIComponent(root) + '&q=' + qId + '&tab=builder' }, '화성학 →'))));
 
     let list = GH.voicings.forChord(root, qId, state.types[level]);
     if (state.strSet !== 'all') list = list.filter(v => (v.strSet || v.strings.join('-')) === state.strSet || v.strings.join('-') === state.strSet);

@@ -26,7 +26,7 @@
     const tempoIn = h('input', { type: 'range', min: 40, max: 240, value: m.tempo, 'aria-label': '템포', oninput: e => setTempo(Number(e.target.value)) });
     const setTempo = v => { m.tempo = Math.max(30, Math.min(260, Math.round(v))); bpm.setValue(m.tempo); tempoIn.value = m.tempo; glassBpm.dataset.letter = String(m.tempo); if (running()) R().current().tempo = m.tempo; };
     const onTick = (beat, sub, bar, muted) => {
-      glassBpm.fill = (beat + 1) / m.beats; GH.shell.frame();
+      glassBpm.fill = (beat + 1) / m.beats; if (GH.shell && GH.shell.frame) GH.shell.frame();
       dots.querySelectorAll('.met-beat').forEach((d, i) => { d.classList.toggle('on', i === beat); d.classList.toggle('muted', muted); d.querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', i === beat && k === sub)); });
       barLabel.textContent = (bar + 1) + '마디' + (muted ? ' · 소리 없이 세어 보세요' : '');
     };
@@ -35,7 +35,7 @@
     const opts = () => ({ tempo: m.tempo, beats: m.beats, subdiv: m.subdiv, swing: m.swing, accent: m.accent,
       gap: m.gapOff > 0 ? [m.gapOn, m.gapOff] : null,
       trainer: m.trStep > 0 ? { every: m.trEvery, step: m.trStep, max: 260 } : null,
-      onTick, onTempo: t => setTempo(t), onStop: () => { glassBpm.fill = 0; GH.shell.frame(); startBtn.textContent = '▶ 시작'; startBtn.classList.remove('playing'); dots.querySelectorAll('.on').forEach(x => x.classList.remove('on')); } });
+      onTick, onTempo: t => setTempo(t), onStop: () => { glassBpm.fill = 0; if (GH.shell && GH.shell.frame) GH.shell.frame(); startBtn.textContent = '▶ 시작'; startBtn.classList.remove('playing'); dots.querySelectorAll('.on').forEach(x => x.classList.remove('on')); } });
     startBtn.addEventListener('click', () => { if (running()) { R().stop(); return; } if (R().metronome(opts())) { startBtn.textContent = '■ 정지'; startBtn.classList.add('playing'); } });
     const live = patch => { Object.assign(m, patch); drawDots(); if (running()) Object.assign(R().current(), opts(), { onTick }); };
     let taps = [];
@@ -62,7 +62,8 @@
       h('div', { class: 'num-group' }, h('span', { class: 'num-group-title' }, '점점 빠르게'),
         numberInput({ value: m.trEvery, min: 1, max: 32, suffix: '마디마다', label: '템포를 올리는 간격 (마디)', onChange: v => live({ trEvery: v }) }),
         numberInput({ value: m.trStep, min: 0, max: 40, suffix: 'BPM 올리기', label: '한 번에 올리는 BPM (0이면 끄기)', onChange: v => live({ trStep: v }) }))));
-    el.appendChild(callout(h('b', null, '이렇게 써 보세요. '), '갭 트레이닝은 클릭이 꺼진 마디에도 박을 유지하는 연습입니다. 다시 소리가 날 때 내 박과 맞는지 확인하세요. 점점 빠르게는 편한 템포보다 10 낮게 시작해 조금씩 올라갑니다. 2·4박에만 박수를 치고 싶다면 박자를 2/4로 두고 템포를 절반으로 설정해도 됩니다.'));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('p', { class: 'more-note' }, h('b', null, '이렇게 써 보세요. '), '갭 트레이닝은 클릭이 꺼진 마디에도 박을 유지하는 연습입니다. 다시 소리가 날 때 내 박과 맞는지 확인하세요. 점점 빠르게는 편한 템포보다 10 낮게 시작해 조금씩 올라갑니다. 2·4박에만 박수를 치고 싶다면 박자를 2/4로 두고 템포를 절반으로 설정해도 됩니다.')));
   }
 
   function tapTab(el) {
@@ -70,10 +71,12 @@
     const pool = GH.data.rhythms.filter(r => r.level === t.level);
     if (!pool.some(r => r.id === t.id)) t.id = pool[0].id;
     const pat = GH.data.rhythms.find(r => r.id === t.id); const ev = R().parse(pat.p);
-    el.appendChild(h('div', { class: 'rhythm-picks tap-picks' }, h('label', null, '단계', select({ options: Object.entries(GH.data.rhythmLevels).map(([v, l]) => ({ value: v, label: v + '. ' + l })), value: t.level, onChange: v => { t.level = Number(v); t.last = null; GH.router.rerender(); } })),
-      pool.map(r => h('button', { class: 'rhythm-pick' + (r.id === t.id ? ' active' : ''), type: 'button', 'aria-label': '리듬 ' + r.p, onclick: () => { t.id = r.id; t.last = null; GH.router.rerender(); } }, GH.render.rhythmMini(r.p))),
-      h('button', { class: 'btn small', type: 'button', onclick: () => { const others = pool.filter(r => r.id !== t.id); t.id = GH.util.pick(others.length ? others : pool).id; t.last = null; GH.router.rerender(); } }, '무작위')));
-    const staff = GH.render.rhythmStaff(ev, { width: Math.min(640, (el.clientWidth || 640) - 20), height: 110 });
+    const picks = h('div', { class: 'toolbar rhythm-picks' },
+      h('label', null, '단계', select({ options: Object.entries(GH.data.rhythmLevels).map(([v, l]) => ({ value: v, label: v + '. ' + l })), value: t.level, onChange: v => { t.level = Number(v); t.last = null; GH.router.rerender(); } })),
+      h('label', null, '리듬', select({ options: pool.map((r, i) => ({ value: r.id, label: (i + 1) + '번 · ' + r.p.replace(/r/g, '쉼') })), value: t.id, onChange: v => { t.id = v; t.last = null; GH.router.rerender(); } })),
+      h('button', { class: 'btn small', type: 'button', onclick: () => { const others = pool.filter(r => r.id !== t.id); t.id = GH.util.pick(others.length ? others : pool).id; t.last = null; GH.router.rerender(); } }, '무작위'));
+    const narrow = (el.clientWidth || innerWidth) < 520;
+    const staff = GH.render.rhythmStaff(ev, { width: Math.min(640, (el.clientWidth || 640) - 20), height: narrow ? 92 : 110 });
     const line = GH.render.rhythmTimeline(ev);
     const intro = () => h('span', { class: 'muted' }, '▶ 시작을 누르면 "하나 둘 셋 넷"을 세요. 그다음 음표가 나오는 순간마다 노란 판을 누르세요.');
     const result = h('div', { class: 'tap-result', 'aria-live': 'polite' }, t.last ? t.last : intro());
@@ -112,10 +115,10 @@
           GH.ui.clear(result); result.appendChild(t.last);
         } });
     });
-    /* 시작 · 악보 · 누르는 판 · 점수는 한 화면에: 끝나면 판 자리에 점수가 나온다 */
+    /* 선택 · 악보 · 시작 · 누르는 판 · 점수는 한 화면에: 끝나면 판 자리에 점수가 나온다 */
     const stage = section(pat.p.replace(/r/g, '(쉼)').split(' ').length + '개 음표 · 단계 ' + t.level,
-      staff ? staff.el : null, line.el,
-      h('div', { class: 'row', style: 'margin:12px 0' }, startBtn, A.playBtn('▶ 먼저 들어 보기', () => { ctl = null; R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: 1, click: true, onStop: reset, onNote: i => { line.setCurrent(i); if (staff) staff.setCurrent(i); }, onEnd: () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); } }); }), A.stopBtn()),
+      picks, staff ? staff.el : null, line.el,
+      h('div', { class: 'row tap-actions', style: 'margin:10px 0' }, startBtn, A.playBtn('▶ 먼저 들어 보기', () => { ctl = null; R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: 1, click: true, onStop: reset, onNote: i => { line.setCurrent(i); if (staff) staff.setCurrent(i); }, onEnd: () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); } }); }), A.stopBtn()),
       pad, result);
     stage.classList.add('pg-whole', 'tap-stage'); el.appendChild(stage);
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
@@ -123,7 +126,10 @@
         h('label', null, '템포', rangeNumber({ value: t.tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { t.tempo = v; } })),
         h('label', null, '마디', numberInput({ value: t.bars, min: 1, max: 8, suffix: '번 반복', label: '반복할 마디 수', onChange: v => { t.bars = v; } })),
         h('label', null, '방식', select({ options: [{ value: 'hear', label: '듣고 따라 치기' }, { value: 'read', label: '악보만 보고 치기' }], value: t.sound, onChange: v => { t.sound = v; } })),
-        h('label', { title: '소리가 늦게 들리는 기기(블루투스 등)에서 채점 기준을 옮겨요' }, '소리 지연 맞추기', rangeNumber({ value: t.offset, min: -300, max: 300, step: 5, suffix: 'ms', label: '지연 보정 (밀리초)', sliderWidth: '100px', onInput: v => { t.offset = v; } }))),
+        h('label', { title: '소리가 늦게 들리는 기기(블루투스 등)에서 채점 기준을 옮겨요' }, '소리 지연 맞추기', rangeNumber({ value: t.offset, min: -300, max: 300, step: 5, suffix: 'ms', label: '지연 보정 (밀리초)', sliderWidth: '100px', onInput: v => { t.offset = v; } })))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'tap-mini-grid' }, pool.map(r => h('button', { class: 'rhythm-pick' + (r.id === t.id ? ' active' : ''), type: 'button', 'aria-label': '리듬 ' + r.p, onclick: () => { t.id = r.id; t.last = null; GH.router.rerender(); } }, GH.render.rhythmMini(r.p))))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
       h('p', { class: 'more-note' }, h('b', null, '세는 법. '), '8분음표는 "하나-앤 둘-앤", 16분음표는 "하나-이-앤-이", 셋잇단은 "하나 트리 플렛"처럼 소리 내어 세면서 치세요. 블루투스 이어폰은 소리가 늦게 들려 늦게 치게 되므로, 계속 "늦어요"가 나오면 소리 지연 맞추기를 오른쪽(+)으로 조금 옮기세요.')));
   }
 
@@ -133,7 +139,8 @@
     const tempo = s.tempo || S.tempo;
     const prog = GH.data.progressions.find(p => p.id === s.prog) || GH.data.progressions[0];
     const chords = A.progressionChords(prog, key).slice(0, 4).map(c => Object.assign(c, { beats: 4 }));
-    el.appendChild(h('div', { class: 'rhythm-picks' }, GH.data.strums.map(x => h('button', { class: 'chip' + (x.id === S.id ? ' active' : ''), type: 'button', onclick: () => { s.id = x.id; s.tempo = null; GH.router.rerender(); } }, x.ko))));
+    el.appendChild(h('div', { class: 'toolbar rhythm-picks' },
+      h('label', null, '패턴', select({ options: GH.data.strums.map(x => ({ value: x.id, label: x.ko })), value: S.id, onChange: v => { s.id = v; s.tempo = null; GH.router.rerender(); } }))));
     const slots = S.p.trim().split(/\s+/); const perBeat = S.grid / 4;
     const countLabel = i => { const b = Math.floor(i / perBeat) + 1, k = i % perBeat; if (k === 0) return String(b); if (perBeat === 2) return '앤'; if (perBeat === 3) return k === 1 ? '트' : '렛'; return ['', '이', '앤', '이'][k]; };
     const grid = h('div', { class: 'strum-grid', style: '--slots:' + slots.length });
@@ -148,12 +155,17 @@
     el.appendChild(section(S.ko,
       h('p', null, S.desc),
       grid,
-      h('div', { class: 'toolbar', style: 'margin-top:12px' }, startBtn,
-        h('label', null, '진행', select({ options: STRUM_PROGS.filter(([id]) => GH.data.progressions.some(p => p.id === id)).map(([v, l]) => ({ value: v, label: l + ' (' + N.pretty(key) + ')' })), value: s.prog, onChange: v => { s.prog = v; GH.router.rerender(); } })),
-        h('label', null, '템포', rangeNumber({ value: tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { s.tempo = v; const c = R().current(); if (c && c.kind === 'strum') c.tempo = s.tempo; } })),
-        h('label', null, h('input', { type: 'checkbox', checked: s.metronome, onchange: e => { s.metronome = e.target.checked; } }), '메트로놈')),
+      h('div', { class: 'row', style: 'margin:10px 0' }, startBtn, A.stopBtn()),
       strip,
-      h('p', { class: 'muted', style: 'font-size:.84rem' }, '↓ 다운, ↑ 업, ✕ 뮤트 칩, · 쉼 (손은 움직이되 줄은 치지 않음). 코드 이름을 누르면 잡는 법을 볼 수 있습니다.')));
+      h('p', { class: 'muted small' }, '↓ 다운, ↑ 업, ✕ 뮤트 칩, · 쉼 (손은 움직이되 줄은 치지 않음). 코드 이름을 누르면 잡는 법을 볼 수 있습니다.')));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'toolbar' },
+        h('label', null, '진행', select({ options: STRUM_PROGS.filter(([id]) => GH.data.progressions.some(p => p.id === id)).map(([v, l]) => ({ value: v, label: l + ' (' + N.pretty(key) + ')' })), value: s.prog, onChange: v => { s.prog = v; GH.router.rerender(); } })),
+        h('label', null, '템포', rangeNumber({ value: tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { s.tempo = v; const c = R().current(); if (c && c.kind === 'strum') c.tempo = s.tempo; } }))),
+      h('div', { class: 'more-checks' },
+        h('label', null, h('input', { type: 'checkbox', checked: s.metronome, onchange: e => { s.metronome = e.target.checked; } }), '메트로놈'))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'chips' }, GH.data.strums.map(x => h('button', { class: 'chip' + (x.id === S.id ? ' active' : ''), type: 'button', onclick: () => { s.id = x.id; s.tempo = null; GH.router.rerender(); } }, x.ko)))));
   }
 
   GH.pages['/rhythm'] = {

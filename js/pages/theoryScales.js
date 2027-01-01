@@ -66,8 +66,10 @@
 
     el.appendChild(h('div', { class: 'card' },
       h('p', null, sc.desc),
-      h('div', { class: 'row', style: 'margin:6px 0' }, GH.ui.pills(notes.map(note => ({ label: N.pretty(note.name), cls: note.cls }))), GH.ui.pills(notes.map(note => ({ label: note.label, cls: note.cls })))),
-      h('div', { class: 'row', style: 'margin:6px 0;font-family:var(--mono)' }, notes.map((note, index) => [h('span', { class: 'pill ' + note.cls }, N.pretty(note.name)), h('span', { class: 'muted' }, formula[index])]).flat()),
+      h('div', { class: 'scale-strip' }, notes.map((note, index) => [
+        h('span', { class: 'scale-deg ' + note.cls + (sc.characteristic.includes(note.label) ? ' char' : '') }, h('b', null, N.pretty(note.name)), h('small', null, note.label)),
+        formula[index] ? h('span', { class: 'scale-gap' }, formula[index]) : null
+      ]).flat()),
       kv([
         ['인터벌 공식', (sc.labels || sc.intervals).join(' – ')],
         ['온음·반음 공식', formula.join(' – ') + ' · W=온음 / H=반음'],
@@ -160,7 +162,7 @@
     GH.scales.CATEGORY_ORDER.forEach(category => {
       el.appendChild(section(GH.scales.CATEGORY_KO[category], table(['스케일', '인터벌', 'W/H 공식', '주요 코드', '용도'], groups[category].map(scale => [
         h('a', { href: A.theoryScaleHref(scale.id, root) }, scale.ko),
-        h('span', null, (scale.labels || scale.intervals).map(iv => h('span', { class: 'pill ' + N.ivClass(iv) }, iv))),
+        h('span', { class: 'deg-inline' }, (scale.labels || scale.intervals).map(iv => h('span', { class: N.ivClass(iv) }, iv))),
         GH.scales.formula(scale.id).join('-'),
         scale.chords.slice(0, 4).join(', '),
         scale.usage

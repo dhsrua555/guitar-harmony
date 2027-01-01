@@ -8,8 +8,8 @@
   function modeInfo(m, r) {
     const A = GH.app; const info = GH.data.modes[m.id] || {}; const notes = GH.scales.notes(r, m.id); const rp = N.pcOf(r);
     return h('div', { class: 'card' },
-      h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.3rem;color:' + (info.color || 'inherit') }, N.pretty(r) + ' ' + m.ko), h('span', { class: 'muted' }, m.en)),
-      h('div', { class: 'row', style: 'margin:6px 0' }, GH.ui.pills(notes.map(n => ({ label: N.pretty(n.name), cls: m.characteristic.includes(n.label) ? 'iv-1' : 'iv-s' }))), GH.ui.pills(notes.map(n => ({ label: n.label, cls: m.characteristic.includes(n.label) ? 'iv-1' : 'iv-s' })))),
+      h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.35rem' }, N.pretty(r) + ' ' + m.ko), h('span', { class: 'muted' }, m.en)),
+      h('div', { class: 'scale-strip' }, notes.map(n => { const ch = m.characteristic.includes(n.label); return h('span', { class: 'scale-deg ' + (ch ? 'iv-1 char' : 'iv-s') }, h('b', null, N.pretty(n.name)), h('small', null, n.label)); })),
       kv([['특징음', m.characteristic.join(', ') || '–'], ['사운드', info.mood || ''], ['대표 코드', info.chord || m.chords.join(', ')], ['뱀프', info.vampText || ''], ['레퍼런스 곡', info.songs ? h('ul', { class: 'plain' }, info.songs.map(s => h('li', null, s))) : ''], ['연주 팁', info.tip || '']]),
       h('p', null, m.desc),
       h('div', { class: 'row' },
@@ -43,14 +43,15 @@
       }
       el.appendChild(h('h1', null, '모드 (선법)'));
       el.appendChild(h('p', { class: 'muted' }, '특정 음을 중심음(토닉)으로 삼아 고유한 도수 구조와 중심감을 만드는 스케일입니다. 밝기 순서, 평행·상대 비교로 차이를 먼저 보고 각 모드의 상세 페이지로 들어가세요.'));
-      el.appendChild(callout(h('b', null, '두 가지 관점. '), h('b', null, '상대 접근'), ': C 메이저와 D 도리안처럼 같은 음 집합을 다른 루트로 보는 방식. ', h('b', null, '평행 접근'), ': C 아이오니안과 C 도리안처럼 같은 루트에서 다른 도수를 비교하는 방식입니다. 실제 연주에서는 특징음과 중심 코드를 함께 듣는 것이 중요합니다.'));
       el.appendChild(tabs([{ id: 'diatonic', label: '메이저 스케일의 7모드' }, { id: 'parallel', label: '평행 비교표' }, { id: 'relative', label: '상대 비교표' }, { id: 'mm', label: '멜로딕 마이너 모드' }, { id: 'hm', label: '하모닉 마이너 모드' }, { id: 'modal', label: '모달 하모니' }], state.tab, id => GH.router.go('/theory/modes', { root, mode: state.mode, tab: id })));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, h('b', null, '두 가지 관점. '), h('b', null, '상대 접근'), ': C 메이저와 D 도리안처럼 같은 음 집합을 다른 루트로 보는 방식. ', h('b', null, '평행 접근'), ': C 아이오니안과 C 도리안처럼 같은 루트에서 다른 도수를 비교하는 방식입니다. 실제 연주에서는 특징음과 중심 코드를 함께 듣는 것이 중요합니다.')));
       const body = h('div'); el.appendChild(body);
       const M = GH.data.modes;
       if (state.tab === 'diatonic') {
         const order = GH.data.diatonicModeOrder;
         const bright = h('div', { class: 'brightness' });
-        order.forEach(id => { const m = GH.scales.get(id); const info = M[id]; bright.appendChild(h('a', { class: 'm', href: A.modeHref(id, root), style: 'background:' + info.color }, m.ko.split(' ')[0], h('small', null, '특징음 ' + (m.characteristic[0] || '')))); });
+        order.forEach(id => { const m = GH.scales.get(id); const info = M[id]; bright.appendChild(h('a', { class: 'm', href: A.modeHref(id, root), style: '--mc:' + info.color }, m.ko.split(' ')[0], h('small', null, '특징음 ' + (m.characteristic[0] || '')))); });
         body.appendChild(section('밝기 스펙트럼', h('p', { class: 'muted' }, '리디안에서 로크리안으로 갈수록 보편적으로 밝은 색채에서 어두운 색채로 들립니다. 오른쪽으로 옮겨 갈 때마다 도수 하나가 반음 내려갑니다: ♯4→4, 7→♭7, 3→♭3, 6→♭6, 2→♭2, 5→♭5.'), bright));
         body.appendChild(h('div', { class: 'toolbar' }, h('label', null, '루트', A.rootSelect(root, v => GH.router.go('/theory/modes', { root: v, tab: 'diatonic' })))));
       } else if (state.tab === 'parallel') {

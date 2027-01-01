@@ -15,11 +15,13 @@
       const items = GH.data.reharm.filter(r => r.category === category).sort((a, b) => a.level - b.level);
       if (!items.length) return;
       const grid = h('div', { class: 'grid cols-3' });
-      items.forEach(r => grid.appendChild(h('a', { class: 'card link', href: GH.router.href(detailPath(r.id)), style: 'color:inherit' },
-        h('div', { class: 'title' }, r.ko),
-        h('div', { class: 'muted', style: 'font-size:.85rem' }, r.en),
-        h('p', { style: 'margin:.55rem 0 0' }, r.summary),
-        h('div', { style: 'margin-top:6px' }, GH.ui.level(r.level)))));
+      items.forEach(r => {
+        const lv = GH.ui.LEVELS[r.level];
+        grid.appendChild(h('a', { class: 'card link', href: GH.router.href(detailPath(r.id)), style: 'color:inherit' },
+          h('div', { class: 'title' }, r.ko),
+          h('div', { class: 'song-meta' }, (lv ? lv.dyn + ' ' + lv.ko + ' · ' : '') + r.en),
+          h('p', { style: 'margin:.45rem 0 0' }, r.summary)));
+      });
       el.appendChild(section(label, grid));
     });
   }
@@ -40,12 +42,12 @@
 
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/theory/reharm' }, '리하모니제이션'), ' › ', GH.data.reharmCategories[R.category]));
     el.appendChild(h('h1', null, R.ko));
-    el.appendChild(h('p', { class: 'muted' }, R.en));
-    el.appendChild(h('div', { class: 'row' }, GH.ui.level(R.level), GH.ui.badge(GH.data.reharmCategories[R.category], 'accent'), GH.ui.badge('키 ' + N.pretty(key))));
+    const lvInfo = GH.ui.LEVELS[R.level];
+    el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null, GH.data.reharmCategories[R.category], '키 ' + N.pretty(key), R.en].filter(Boolean).join(' · ')));
     el.appendChild(h('p', null, h('b', null, R.summary)));
     el.appendChild(h('p', null, R.desc));
     el.appendChild(h('p', null, h('b', null, '적용 포인트: '), R.rule));
-    el.appendChild(h('div', { class: 'row', style: 'justify-content:space-between;margin:12px 0' },
+    el.appendChild(h('div', { class: 'row', style: 'justify-content:space-between;margin:10px 0' },
       h('a', { class: 'btn small', href: GH.router.href(detailPath(previous.id)), 'aria-label': '이전 리하모니제이션 기법' }, '‹ ' + previous.ko),
       h('span', { class: 'muted' }, (idx + 1) + ' / ' + all.length),
       h('a', { class: 'btn small', href: GH.router.href(detailPath(next.id)), 'aria-label': '다음 리하모니제이션 기법' }, next.ko + ' ›')));
@@ -62,7 +64,7 @@
     el.appendChild(section('A/B 하모니 비교',
       h('div', { class: 'split', style: 'margin-top:10px' },
         h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, 'Original'), A.playBtn('▶ A 듣기', playB)), stripB),
-        h('div', { class: 'card', style: 'border-color:var(--accent)' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, 'Reharm'), h('span', null, A.playBtn('▶ B 듣기', playA, 'primary'), ' ', A.stopBtn())), stripA)),
+        h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, 'Reharm'), h('span', null, A.playBtn('▶ B 듣기', playA, 'primary'), ' ', A.stopBtn())), stripA)),
       h('p', { class: 'muted', style: 'margin-top:6px' }, '강조된 셀이 리하모니제이션으로 바뀐 코드입니다. 코드 심볼을 누르면 코드 상세로 이동합니다.'),
       h('div', { class: 'toc' }, h('a', { href: GH.router.href('/backing', { chords: after.map(c => c.symbol).join(' | '), key }) }, '리하모니제이션 진행으로 백킹 트랙 만들기 →'))));
 

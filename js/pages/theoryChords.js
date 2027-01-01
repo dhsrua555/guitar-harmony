@@ -30,16 +30,21 @@
   function renderBuilder(el, root, pref) {
     const A = GH.app;
     const chord = GH.chords.buildChord(root, state.q);
-    el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '루트', A.rootSelect(root, v => GH.router.go('/theory/chords', { root: v, q: state.q, tab: 'builder' }))), h('label', null, '코드 퀄리티', A.qualitySelect(state.q, v => GH.router.go('/theory/chords', { root, q: v, tab: 'builder' }))),
-      A.playBtn('▶ 듣기', () => { const v = GH.voicings.representative(chord.root, chord.qId); GH.player.playChord(v ? v.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }); }, 'primary'),
-      h('a', { class: 'btn small', href: A.chordHref(root, state.q) }, '코드 상세 →'), h('a', { class: 'btn small', href: A.voicingsHref(root, state.q, 'basic') }, '기본 코드 폼 →'), h('a', { class: 'btn small', href: A.voicingsHref(root, state.q, 'advanced') }, '확장 보이싱 →')));
+    el.appendChild(h('div', { class: 'toolbar' },
+      h('label', null, '루트', A.rootSelect(root, v => GH.router.go('/theory/chords', { root: v, q: state.q, tab: 'builder' }))),
+      h('label', null, '코드 퀄리티', A.qualitySelect(state.q, v => GH.router.go('/theory/chords', { root, q: v, tab: 'builder' }))),
+      A.playBtn('▶ 듣기', () => { const v = GH.voicings.representative(chord.root, chord.qId); GH.player.playChord(v ? v.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }); }, 'primary')));
     const q = chord.quality;
     el.appendChild(h('div', { class: 'card' },
       h('div', { class: 'row' }, h('span', { class: 'symbol-big' }, chord.symbol), h('span', { class: 'muted' }, q.ko + ' · 재즈 표기 ' + N.pretty(root) + q.jazz)),
       h('p', null, q.desc),
       h('h3', null, '구성음과 도수'),
       table(['도수', '인터벌', '음이름', '반음'], chord.notes.map(n => [h('span', { class: 'pill ' + n.cls }, n.iv), n.ko, N.pretty(n.name), N.ivSemi(n.iv)])),
-      kv([['사용 가능한 텐션', q.tensions.length ? q.tensions.join(', ') : '–'], ['어보이드 노트', q.avoid.length ? q.avoid.join(', ') : '없음'], ['다른 표기', [q.sym || 'maj', q.jazz].concat(q.aliases || []).filter((x, i, a) => x && a.indexOf(x) === i).map(x => N.pretty(root) + x).join(', ')]])));
+      kv([['사용 가능한 텐션', q.tensions.length ? q.tensions.join(', ') : '–'], ['어보이드 노트', q.avoid.length ? q.avoid.join(', ') : '없음'], ['다른 표기', [q.sym || 'maj', q.jazz].concat(q.aliases || []).filter((x, i, a) => x && a.indexOf(x) === i).map(x => N.pretty(root) + x).join(', ')]]),
+      h('div', { class: 'toc' },
+        h('a', { href: A.chordHref(root, state.q) }, '코드 상세 →'),
+        h('a', { href: A.voicingsHref(root, state.q, 'basic') }, '기본 코드 폼 →'),
+        h('a', { href: A.voicingsHref(root, state.q, 'advanced') }, '확장 보이싱 →'))));
     const base = 48 + chord.rootPc;
     const midis = chord.notes.map(n => base + N.mod(n.pc - chord.rootPc, 12) + (N.ivSemi(n.iv) >= 12 ? 12 : 0));
     const onMidi = {}; midis.forEach((m, i) => { onMidi[m] = { label: chord.notes[i].iv, cls: chord.notes[i].cls }; });
@@ -57,7 +62,7 @@
     const A = GH.app; const C = GH.chords;
     const by = state.group;
     el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '분류', select({ options: [{ value: 'category', label: '구성별 (트라이어드 · sus · 7th · 텐션 …)' }, { value: 'family', label: '계열별 (메이저 · 마이너 · 도미넌트 …)' }, { value: 'level', label: '난이도별 (p 입문 → ff 고급)' }], value: by, onChange: v => { state.group = v; GH.router.go('/theory/chords', { root, q: state.q, tab: 'types', group: v }); } })), h('span', { class: 'muted' }, '코드 퀄리티 ' + C.QUALITIES.length + '개. 행을 누르면 코드 빌더로 이동합니다.')));
-    const rows = list => table(['심벌', '이름', '난이도', '구성음(도수)', '텐션', '어보이드 노트', '주요 스케일 후보'], list.map(q => ({ onClick: () => GH.router.go('/theory/chords', { root, q: q.id, tab: 'builder' }), cells: [h('b', null, N.pretty(root) + (q.sym || '')), q.ko, A.levelBadge(q.level), h('span', null, q.intervals.map(iv => h('span', { class: 'pill ' + N.ivClass(iv) }, iv))), q.tensions.join(' ') || '–', q.avoid.join(' ') || '–', (q.scales || []).slice(0, 2).map(s => GH.scales.get(s) ? GH.scales.get(s).ko : s).join(', ')] })));
+    const rows = list => table(['심벌', '이름', '난이도', '구성음(도수)', '텐션', '어보이드 노트', '주요 스케일 후보'], list.map(q => ({ onClick: () => GH.router.go('/theory/chords', { root, q: q.id, tab: 'builder' }), cells: [h('b', null, N.pretty(root) + (q.sym || '')), q.ko, A.levelBadge(q.level), h('span', { class: 'deg-inline' }, q.intervals.map(iv => h('span', { class: N.ivClass(iv) }, iv))), q.tensions.join(' ') || '–', q.avoid.join(' ') || '–', (q.scales || []).slice(0, 2).map(s => GH.scales.get(s) ? GH.scales.get(s).ko : s).join(', ')] })));
     if (by === 'family') {
       const groups = GH.util.groupBy(C.QUALITIES, q => q.family);
       Object.keys(FAMILY_KO).forEach(fam => { const list = groups[fam]; if (!list) return; el.appendChild(section(FAMILY_KO[fam] + ' (' + list.length + ')', rows(list))); });
@@ -71,11 +76,13 @@
   function renderDiatonic(el, key) {
     const A = GH.app;
     const scales = [['ionian', '메이저'], ['aeolian', '내추럴 마이너'], ['harmonic_minor', '하모닉 마이너'], ['melodic_minor', '멜로딕 마이너'], ['dorian', '도리안'], ['mixolydian', '믹솔리디안'], ['lydian', '리디안'], ['phrygian', '프리지안']];
-    el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '키', A.rootSelect(key, v => GH.state.set({ key: v }))), h('label', null, '스케일', select({ options: scales.map(([id, ko]) => ({ value: id, label: ko })), value: state.diaScale, onChange: v => { state.diaScale = v; GH.router.rerender(); } })), h('label', null, select({ options: [{ value: '3', label: '트라이어드' }, { value: '7', label: '세븐 코드' }], value: state.sevenths ? '7' : '3', onChange: v => { state.sevenths = v === '7'; GH.router.rerender(); } })), A.fnLegend()));
+    el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '키', A.rootSelect(key, v => GH.state.set({ key: v }))), h('label', null, '스케일', select({ options: scales.map(([id, ko]) => ({ value: id, label: ko })), value: state.diaScale, onChange: v => { state.diaScale = v; GH.router.rerender(); } })), h('label', null, '구성', select({ options: [{ value: '3', label: '트라이어드' }, { value: '7', label: '세븐 코드' }], value: state.sevenths ? '7' : '3', onChange: v => { state.sevenths = v === '7'; GH.router.rerender(); } }))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('p', { class: 'more-note' }, '스케일의 각 음 위에 3도씩 쌓으면 그 키 안의 코드가 만들어집니다 (하모나이제이션). 로마 숫자는 대문자 = 메이저, 소문자 = 마이너, ° = 디미니시드, ø = 하프 디미니시드.')));
     const dia = GH.chords.diatonic(key, state.diaScale, state.sevenths);
     el.appendChild(section(N.pretty(key) + ' ' + GH.scales.get(state.diaScale).ko + '의 다이어토닉 코드',
-      h('p', { class: 'muted' }, '스케일의 각 음 위에 3도씩 쌓으면 그 키 안의 코드가 만들어집니다 (하모나이제이션). 로마 숫자는 대문자 = 메이저, 소문자 = 마이너, ° = 디미니시드, ø = 하프 디미니시드.'),
       A.chordStrip(dia.map(d => Object.assign(d.chord, { roman: d.roman, fn: d.fn })), { link: true }),
+      h('div', { style: 'margin:6px 0' }, A.fnLegend()),
       table(['도수', '로마 숫자', '코드', '구성음', '기능', '듣기'], dia.map(d => [d.degree, d.roman, h('a', { href: A.chordHref(d.root, d.qId) }, d.chord.symbol), d.chord.notes.map(n => N.pretty(n.name)).join(' '), h('span', { class: A.fnClass(d.fn) }, GH.chords.FN_KO[d.fn]), A.playBtn('▶', () => { const v = GH.voicings.representative(d.root, d.qId); GH.player.playChord(v ? v.midi.filter(m => m != null) : d.chord.pcs.map(p => 48 + p)); })])),
       A.playBtn('▶ 전부 순서대로', () => { GH.player.playProgression(A.toPlayable(dia.map(d => Object.assign(d.chord, { beats: 2 }))), { tempo: 100, style: 'ballad' }); }, 'primary')));
     el.appendChild(callout(h('b', null, '화성 기능. '), '토닉(T)은 중심과 안정, 서브도미넌트(S)는 전개와 이동, 도미넌트(D)는 긴장과 해결 방향을 만듭니다. 메이저 키: I, iii, vi = T · ii, IV = S · V, vii° = D. T → S → D → T는 대표적인 기능 진행입니다. ', h('a', { href: '#/theory/progressions' }, '코드 진행 →')));

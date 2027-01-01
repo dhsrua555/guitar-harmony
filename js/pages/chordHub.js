@@ -79,7 +79,13 @@
   };
 
   /* ---- 코드 파인더 ---- */
-  const finder = { frets: [null, null, null, null, null, null] };
+  const finder = { frets: [null, null, null, null, null, null], to: 12 };
+  const FINDER_STARTERS = [
+    ['C', [null, 3, 2, 0, 1, 0]],
+    ['G', [3, 2, 0, 0, 0, 3]],
+    ['Am', [null, 0, 2, 2, 1, 0]],
+    ['Dm7', [null, null, 0, 2, 1, 1]]
+  ];
   GH.pages['/tools/finder'] = {
     title: '코드 파인더',
     render(el) {
@@ -88,11 +94,22 @@
       el.appendChild(h('h1', null, '코드 파인더'));
       el.appendChild(h('p', { class: 'muted' }, '지판을 눌러 잡은 모양의 코드 이름을 찾습니다. 같은 줄을 다시 누르면 지웁니다. ' + (capo ? '현재 카포 ' + capo + '프렛 기준이며, 개방현은 카포 프렛을 누르세요.' : '개방현은 0프렛 자리(너트 왼쪽)를 누르세요.')));
       const notes = finder.frets.map((f, i) => f == null ? null : { s: 6 - i, f, label: N.noteName((tuning[i] + f) % 12, pref), cls: 'iv-1' }).filter(Boolean);
-      const fb = GH.render.fretboard({ notes, pref, to: 22, labelMode: 'name', onClick: (s, f) => { const i = 6 - s; finder.frets[i] = finder.frets[i] === f ? null : f; GH.router.rerender(); } });
+      const fb = GH.render.fretboard({ notes, pref, to: finder.to, labelMode: 'name', onClick: (s, f) => { const i = 6 - s; finder.frets[i] = finder.frets[i] === f ? null : f; GH.router.rerender(); } });
       el.appendChild(fb.el);
       const played = finder.frets.filter(f => f != null);
-      el.appendChild(h('div', { class: 'row', style: 'margin:10px 0' }, A.playBtn('▶ 듣기', () => GH.player.playChord(finder.frets.map((f, i) => f == null ? null : tuning[i] + f).filter(m => m != null))), A.playBtn('지우기', () => { finder.frets = [null, null, null, null, null, null]; GH.router.rerender(); })));
-      if (played.length < 2) { el.appendChild(GH.ui.empty('두 음 이상 눌러 주세요.')); return; }
+      el.appendChild(h('div', { class: 'row', style: 'margin:10px 0' },
+        A.playBtn('▶ 듣기', () => GH.player.playChord(finder.frets.map((f, i) => f == null ? null : tuning[i] + f).filter(m => m != null)), 'primary'),
+        A.playBtn('지우기', () => { finder.frets = [null, null, null, null, null, null]; GH.router.rerender(); })));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '지판 범위', GH.ui.select({ options: [{ value: 12, label: '12프렛까지 (크게 보기)' }, { value: 22, label: '22프렛 전체' }], value: finder.to, onChange: v => { finder.to = Number(v); GH.router.rerender(); } })))));
+      if (played.length < 2) {
+        el.appendChild(h('div', { class: 'empty' },
+          h('div', null, '두 음 이상 눌러 주세요. 아래 예제를 눌러 바로 모양을 채워 볼 수도 있어요.'),
+          h('div', { class: 'finder-starters' }, h('span', null, '예제 채우기'),
+            FINDER_STARTERS.map(([name, shape]) => h('button', { class: 'btn small', type: 'button', onclick: () => { finder.frets = shape.map(f => f == null ? null : f + capo); GH.router.rerender(); } }, name)))));
+        return;
+      }
       const res = GH.voicings.identifyFrets(finder.frets, pref, tuning);
       const midis = finder.frets.map((f, i) => f == null ? null : tuning[i] + f).filter(m => m != null);
       el.appendChild(h('p', null, '누른 음: ', midis.map(m => N.pretty(N.midiName(m, pref))).join(', ')));

@@ -62,7 +62,8 @@
       const ctx = context(key, state.prog); const mode = ctx.p.mode;
       el.appendChild(h('h1', null, '솔로 프레이즈 만들기'));
       el.appendChild(h('p', { class: 'muted' }, '좋은 솔로는 코드톤을 강박에 두고, 그 사이를 어프로치 노트·인클로저·패싱 노트로 잇는 데서 시작합니다. 아래 기법을 하나씩 들어 본 뒤, 빌더에서 진행과 기법을 골라 나만의 라인을 만들어 보세요. 모든 예제는 지금 키로 만들어집니다.'));
-      el.appendChild(h('div', { class: 'legend role-legend' }, Object.keys(P.ROLES).map(r => h('span', null, roleTag(r), P.ROLES[r].ko))));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'legend role-legend' }, Object.keys(P.ROLES).map(r => h('span', null, roleTag(r), P.ROLES[r].ko)))));
 
       /* ---- 기법 카드 ---- */
       const demo = context(key, 'ii-V-I');
@@ -117,11 +118,12 @@
       builder.appendChild(A.deep('음마다 분석 보기', noteTable));
       el.appendChild(builder);
 
-      el.appendChild(callout(h('b', null, '연습 순서. '), '1) 타겟만 온음표로 치며 코드가 바뀔 때 가장 가까운 3음·7음으로 옮겨 가기 → 2) 타겟 앞에 반음 어프로치 하나 붙이기 → 3) 인클로저로 바꾸기 → 4) 사이를 스케일과 패싱 노트로 채워 8분음표 라인 완성. 만든 라인은 백킹 트랙 위에서 반복해 보고, 마음에 드는 조각은 릭처럼 12키로 옮겨 연습하세요.'));
-      el.appendChild(h('div', { class: 'toc' },
-        h('a', { href: A.backingHref(state.prog, key) }, '이 진행으로 백킹 트랙 →'),
-        h('a', { href: '#/guitar/triads' }, '아르페지오로 코드톤 익히기 →'),
-        h('a', { href: '#/guitar/licks?genre=jazz' }, '실제 릭에서 찾아보기 →')));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, h('b', null, '연습 순서. '), '1) 타겟만 온음표로 치며 코드가 바뀔 때 가장 가까운 3음·7음으로 옮겨 가기 → 2) 타겟 앞에 반음 어프로치 하나 붙이기 → 3) 인클로저로 바꾸기 → 4) 사이를 스케일과 패싱 노트로 채워 8분음표 라인 완성. 만든 라인은 백킹 트랙 위에서 반복해 보고, 마음에 드는 조각은 릭처럼 12키로 옮겨 연습하세요.'),
+        h('div', { class: 'toc' },
+          h('a', { href: A.backingHref(state.prog, key) }, '이 진행으로 백킹 트랙 →'),
+          h('a', { href: '#/guitar/triads' }, '아르페지오로 코드톤 익히기 →'),
+          h('a', { href: '#/guitar/licks?genre=jazz' }, '실제 릭에서 찾아보기 →'))));
     }
   };
 })();

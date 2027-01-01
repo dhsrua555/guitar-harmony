@@ -37,7 +37,9 @@
       el.appendChild(h('div', { class: 'row side-links' }, h('a', { href: '#/songs' }, I('songs'), '곡 분석'), h('a', { href: '#/glossary' }, I('book'), '용어집')));
       if (tab === 'course') { if (GH.course) el.appendChild(GH.course.overview()); return; }
       if (tab === 'plan') { if (GH.guide) el.appendChild(GH.guide.planSection()); return; }
-      el.appendChild(h('div', { class: 'display-head compact' }, h('h2', null, '기초 코스 다음: 6단계 로드맵'), h('p', null, '기초 코스에서 익힌 것을 실제 도구와 퀴즈로 넓혀 가는 화성학 순서예요 (모든 세션 공통). 각 단계의 첫 링크는 해당 기초 코스 장으로 이어집니다.')));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, h('b', null, '기초 코스 다음: 6단계 로드맵. '), '기초 코스에서 익힌 것을 실제 도구와 퀴즈로 넓혀 가는 화성학 순서예요 (모든 세션 공통). 각 단계의 첫 링크는 해당 기초 코스 장으로 이어집니다.'),
+        h('p', { class: 'more-note' }, h('b', null, '막히면 검색. '), '상단 검색창(단축키 /)에 Cmaj7, 도리안, ii-V-I 처럼 궁금한 것을 바로 적으세요. 모르는 말은 ', h('a', { href: '#/glossary' }, '용어집'), '에 있습니다.')));
       const list = h('ol', { class: 'roadmap' });
       STEPS.forEach((s, i) => list.appendChild(h('li', { class: 'step lv' + s.level, style: '--i:' + i },
         h('div', { class: 'step-num', 'aria-hidden': 'true' }, String(s.n).padStart(2, '0')),
@@ -47,15 +49,15 @@
           h('ul', { class: 'plain step-todo' }, s.todo.map(t => h('li', null, t))),
           h('div', { class: 'toc' }, s.links.map(([href, label]) => h('a', { href }, label)))))));
       el.appendChild(list);
-      el.appendChild(GH.ui.callout(h('b', null, '막히면 검색. '), '상단 검색창(단축키 /)에 Cmaj7, 도리안, ii-V-I 처럼 궁금한 것을 바로 적으세요. 모르는 말은 ', h('a', { href: '#/glossary' }, '용어집'), '에 있습니다.'));
     }
   };
 
   /* ---- 연습 · 코드 · 화성: 고른 악기로 할 수 있는 것을 한 화면의 타일로 ---- */
   const tile = ([path, label, level, line]) => h('a', { class: 'tile', href: '#' + path },
     h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, I(GH.icon.forRoute(path.split('?')[0]))),
-    h('span', { class: 'tile-body' }, h('b', null, label), h('small', null, line || GH.app.PLAIN[path] || '')),
-    level ? h('span', { class: 'tile-lv' }, GH.ui.LEVELS[level].ko) : null);
+    h('span', { class: 'tile-body' },
+      h('span', { class: 'tile-head' }, h('b', null, label), level ? h('span', { class: 'tile-lv' }, GH.ui.LEVELS[level].ko) : null),
+      h('small', null, line || GH.app.PLAIN[path] || '')));
   const secOf = id => GH.app.SECTIONS.find(s => s.id === id);
   const byLevel = (a, b) => (a[2] || 0) - (b[2] || 0);
   /* 여러 메뉴에 겹치는 것(백킹 트랙 · 음감)은 한 번만 */

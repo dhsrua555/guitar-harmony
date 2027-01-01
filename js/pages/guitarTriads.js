@@ -18,23 +18,30 @@
       el.appendChild(h('h1', null, '트라이어드와 아르페지오'));
       el.appendChild(h('p', { class: 'muted' }, '트라이어드는 음 세 개로 된 가장 기본 코드예요. 같은 코드를 줄 세 개씩 묶어 여러 자리에서 잡아 보고, 아르페지오로 한 음씩도 쳐 봅니다.'));
       if (!GH.state.isStandardTuning()) el.appendChild(GH.ui.notice('트라이어드 코드 폼은 스탠다드 튜닝 기준입니다. 아래 아르페지오 지판과 포지션은 현재 튜닝(' + GH.state.TUNINGS[st.tuning].label + ')에 맞춰 표시합니다.'));
-      const tb = h('div', { class: 'toolbar' },
+      const tb = h('div', { class: 'toolbar chord-pick' },
         h('label', null, '루트', A.rootSelect(root, v => go({ root: v }))),
-        h('label', null, '트라이어드', A.qualitySelect(q, v => go({ q: v }), quality => quality.intervals.length === 3)),
-        h('label', null, '라벨', select({ options: [{ value: 'iv', label: '도수' }, { value: 'name', label: '음이름' }], value: state.labelMode, onChange: v => { state.labelMode = v; GH.router.rerender(); } })));
+        h('label', null, '트라이어드', A.qualitySelect(q, v => go({ q: v }), quality => quality.intervals.length === 3)));
       el.appendChild(tb);
       const chord = GH.chords.buildChord(root, q);
-      el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord), A.ivLegend()));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '라벨', select({ options: [{ value: 'iv', label: '도수' }, { value: 'name', label: '음이름' }], value: state.labelMode, onChange: v => { state.labelMode = v; GH.router.rerender(); } }))),
+        A.ivLegend()));
       /* 한 번에 한 가지만: 붙은 세 줄 · 띄운 줄 · 한 음씩 */
       const show = name => { state.view = name; GH.router.rerender(); };
       el.appendChild(tabs([{ id: 'close', label: '붙은 세 줄' }, { id: 'spread', label: '띄운 줄' }, { id: 'arp', label: '한 음씩 (아르페지오)' }], state.view, show));
+      el.appendChild(h('div', { class: 'voicing-summary' },
+        h('span', { class: 'symbol-big' }, chord.symbol),
+        h('span', { class: 'muted' }, chord.notes.map(n => N.pretty(n.name) + '(' + n.iv + ')').join(' · '))));
       if (state.view === 'close') close(); else if (state.view === 'spread') open(); else arpeggio();
 
       function close() {
       /* 클로즈 트라이어드 */
       const closed = GH.voicings.generate(root, q, 'triad');
       const bySet = GH.util.groupBy(closed, v => v.strSet);
-      const sec = section('클로즈 트라이어드 (현 세트별 인버전)', h('p', { class: 'muted' }, '붙어 있는 줄 세 개로 같은 코드를 잡는 자리들이에요. 가장 낮은 음이 1이면 기본형, 3이면 1전위, 5면 2전위. 왼쪽부터 차례로 치면 지판을 따라 올라갑니다.'),
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, '붙어 있는 줄 세 개로 같은 코드를 잡는 자리들이에요. 가장 낮은 음이 1이면 기본형, 3이면 1전위, 5면 2전위. 왼쪽부터 차례로 치면 지판을 따라 올라갑니다.')));
+      const sec = section('클로즈 트라이어드 (현 세트별 인버전)',
         chips({ options: ['3-2-1', '4-3-2', '5-4-3', '6-5-4'].map(v => ({ value: v, label: v + '번 줄' })), value: state.set, onChange: v => { state.set = v; GH.router.rerender(); } }));
       [state.set].forEach(set => {
         const g = (bySet[set] || []).sort((a, b) => a.baseFret - b.baseFret);
@@ -44,7 +51,7 @@
         sec.appendChild(grid);
         sec.appendChild(h('div', { style: 'margin:4px 0 10px' }, A.playBtn('▶ 이 세트 인버전 순서대로', () => {
           GH.player.playProgression(g.map(v => ({ midi: v.midi.filter(m => m != null), bass: null, beats: 2 })), { tempo: 100, style: 'ballad' });
-        })));
+        }, 'primary')));
       });
       el.appendChild(sec);
       }

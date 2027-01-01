@@ -37,20 +37,23 @@
       el.appendChild(h('h1', null, '스케일 포지션'));
       if (GH.course) { const hint = GH.course.hint('pentatonic'); if (hint) el.appendChild(hint); }
       el.appendChild(h('p', { class: 'muted' }, '키와 스케일을 고르면 지판 전체와 포지션별 박스가 나옵니다. 포지션 시스템은 스케일과 현재 튜닝에 맞게 CAGED, 3NPS, 펜타토닉 박스 중에서 고를 수 있습니다.'));
-      const tb = h('div', { class: 'toolbar' },
+      const tb = h('div', { class: 'toolbar chord-pick' },
         h('label', null, '루트', A.rootSelect(root, v => GH.router.go(here, { root: v, scale: state.scale }))),
-        h('label', null, '스케일', A.scaleSelect(state.scale, v => { state.scale = v; state.pos = 0; GH.router.go(here, { root, scale: v }); })),
-        h('label', null, '시스템', select({ options: systems.map(s => ({ value: s.id, label: s.label })), value: state.system, onChange: v => { state.system = v; state.pos = 0; GH.router.rerender(); } })),
-        h('label', null, '라벨', select({ options: [{ value: 'degree', label: '도수' }, { value: 'name', label: '음이름' }], value: st.labelMode, onChange: v => GH.state.set({ labelMode: v }) })),
-        h('label', null, h('input', { type: 'checkbox', checked: state.showChordTones, onchange: e => { state.showChordTones = e.target.checked; GH.router.rerender(); } }), '코드톤 강조'));
+        h('label', null, '스케일', A.scaleSelect(state.scale, v => { state.scale = v; state.pos = 0; GH.router.go(here, { root, scale: v }); })));
       el.appendChild(tb);
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '시스템', select({ options: systems.map(s => ({ value: s.id, label: s.label })), value: state.system, onChange: v => { state.system = v; state.pos = 0; GH.router.rerender(); } })),
+          h('label', null, '라벨', select({ options: [{ value: 'degree', label: '도수' }, { value: 'name', label: '음이름' }], value: st.labelMode, onChange: v => GH.state.set({ labelMode: v }) }))),
+        h('div', { class: 'more-checks' },
+          h('label', null, h('input', { type: 'checkbox', checked: state.showChordTones, onchange: e => { state.showChordTones = e.target.checked; GH.router.rerender(); } }), '코드톤 강조'))));
       if (sc.intervals.length === 7 && !cagedAvailable) el.appendChild(GH.ui.notice('현재 튜닝은 줄 간격이 스탠다드와 달라 CAGED 폼을 정확히 적용할 수 없습니다. 3NPS 또는 지판 전체를 사용하세요.'));
       /* 스케일 정보 */
       const notes = GH.scales.notes(root, sc.id);
       const chordsFit = sc.chords.map(q => GH.chords.getQuality(q)).filter(Boolean);
       /* 포지션 선택 */
       const posChips = chips({ options: [{ value: 0, label: '전체' }].concat(positions.map((p, i) => ({ value: i + 1, label: p.name }))), value: state.pos, onChange: v => { state.pos = v; GH.router.rerender(); } });
-      el.appendChild(h('div', { style: 'margin:12px 0 6px' }, posChips));
+      el.appendChild(h('div', { style: 'margin:8px 0 6px' }, posChips));
       const P = state.pos ? positions[state.pos - 1] : null;
       const lm = GH.scales.labelMap(rootPc, sc.id);
       const chordPcs = state.showChordTones ? new Set((chordsFit[0] ? GH.chords.chordPcs(rootPc, chordsFit[0].id) : [])) : null;
@@ -59,7 +62,6 @@
       const inPos = P ? new Set(P.notes.map(n => n.s + ':' + n.f)) : null;
       const fb = GH.render.fretboard({ pcMap, pref, to: 22, capo: bass ? 0 : st.capo, tuning, sound: bass ? m => GH.audio.bass(m, GH.audio.now(), 1.2, {}) : null, window: P ? [P.lo, P.hi] : null, filter: P ? (s, f) => inPos.has(s + ':' + f) ? null : 'dim' : null });
       el.appendChild(fb.el);
-      el.appendChild(h('div', { style: 'margin-top:6px' }, A.ivLegend()));
       /* 포지션 박스 */
       if (P) {
         const lo = Math.max(0, P.lo - 1), hi = P.hi + 1;
@@ -90,7 +92,8 @@
         h('p', { class: 'muted' }, seq.length ? (P ? '선택한 포지션에서 루트부터 한 옥타브를 패턴대로 재생하며 지판에 표시합니다.' : '전체 지판에서 루트부터 한 옥타브를 패턴대로 재생합니다.') : '현재 카포와 포지션 범위에는 완전한 한 옥타브가 없습니다. 다른 포지션을 고르세요.')));
       el.appendChild(h('div', { class: 'card' },
         h('div', { class: 'row' }, h('span', { class: 'symbol-big', style: 'font-size:1.4rem' }, N.pretty(root) + ' ' + sc.ko), h('span', { class: 'muted' }, sc.en)),
-        h('div', { class: 'row', style: 'margin:6px 0' }, GH.ui.pills(notes.map(n => ({ label: N.pretty(n.name), cls: n.cls, title: n.label }))), GH.ui.pills(notes.map(n => ({ label: n.label, cls: n.cls })))),
+        h('div', { class: 'scale-strip' }, notes.map(n => h('span', { class: 'scale-deg ' + n.cls }, h('b', null, N.pretty(n.name)), h('small', null, n.label)))),
+        A.ivLegend(),
         kv([['공식', GH.scales.formula(sc.id).join(' – ')], ['특징음', sc.characteristic.length ? sc.characteristic.join(', ') : '–'], ['주로 사용하는 코드', h('span', null, chordsFit.map(q => h('a', { href: A.voicingsHref(root, q.id), style: 'margin-right:8px' }, GH.chords.symbol(root, q.id))))], ['용도', sc.usage]]),
         h('p', { class: 'muted', style: 'margin:.4em 0 0' }, sc.desc),
         h('div', { class: 'row', style: 'margin-top:6px' }, h('a', { class: 'btn small', href: A.theoryScaleHref(sc.id, root) }, '이론 페이지 →'), sc.parent !== sc.id || ['ionian', 'melodic_minor', 'harmonic_minor'].includes(sc.parent) ? h('a', { class: 'btn small', href: A.modeHref(sc.id, root) }, '모드 페이지 →') : null)));

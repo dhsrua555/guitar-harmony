@@ -26,10 +26,14 @@
       };
       el.appendChild(h('h1', null, '릭'));
       el.appendChild(h('p', { class: 'muted' }, '장르, 코드 상황, 난이도로 찾습니다. 모든 릭은 TAB과 오선, 느린 재생, 지판 애니메이션, 음마다 코드에 대한 도수 분석을 제공합니다. 릭은 전부 이 사이트를 위해 만든 예제입니다.'));
-      const gChips = chips({ options: [{ value: 'all', label: '모든 장르' }].concat(Object.entries(GH.data.lickGenres).map(([k, v]) => ({ value: k, label: v }))), value: filter.genre, onChange: v => setFilter('genre', v) });
-      const cChips = chips({ options: [{ value: 'all', label: '모든 상황' }].concat(Object.entries(GH.data.lickContexts).map(([k, v]) => ({ value: k, label: v }))), value: filter.context, onChange: v => setFilter('context', v) });
+      const gOpts = [{ value: 'all', label: '모든 장르' }].concat(Object.entries(GH.data.lickGenres).map(([k, v]) => ({ value: k, label: v })));
+      const gSel = select({ options: gOpts, value: filter.genre, onChange: v => setFilter('genre', v) });
       const lSel = select({ options: [{ value: 'all', label: '모든 난이도' }, { value: '1', label: 'p 입문' }, { value: '2', label: 'mp 기초' }, { value: '3', label: 'mf 중급' }, { value: '4', label: 'f 중상급' }, { value: '5', label: 'ff 고급' }], value: filter.level, onChange: v => setFilter('level', v) });
-      el.appendChild(h('div', { class: 'toolbar', style: 'flex-direction:column;align-items:flex-start;gap:8px' }, gChips, cChips, h('label', null, '난이도', lSel)));
+      el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '장르', gSel), h('label', null, '난이도', lSel)));
+      const gChips = chips({ options: gOpts, value: filter.genre, onChange: v => setFilter('genre', v) });
+      const cChips = chips({ options: [{ value: 'all', label: '모든 상황' }].concat(Object.entries(GH.data.lickContexts).map(([k, v]) => ({ value: k, label: v }))), value: filter.context, onChange: v => setFilter('context', v) });
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('span', { class: 'muted' }, '코드 상황'), cChips));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('span', { class: 'muted' }, '장르'), gChips));
       let list = GH.data.licks.slice();
       if (filter.genre !== 'all') list = list.filter(l => l.genre === filter.genre);
       if (filter.context !== 'all') list = list.filter(l => l.context.includes(filter.context));
@@ -40,8 +44,9 @@
       const wrap = h('div', { class: 'list' });
       list.forEach(l => wrap.appendChild(h('a', { class: 'list-item', href: A.lickHref(l.id), style: 'color:inherit' },
         h('div', { style: 'min-width:70px' }, GH.ui.level(l.difficulty)),
-        h('div', { style: 'flex:1' }, h('div', { class: 'title' }, l.ko), h('div', { class: 'desc' }, l.desc),
-          h('div', { style: 'margin-top:4px' }, GH.ui.badge(GH.data.lickGenres[l.genre], 'accent'), GH.ui.badge(l.over), GH.ui.badge(GH.scales.get(l.scale).ko), GH.ui.badge(l.tempo + ' BPM'), GH.ui.badge(l.position))))));
+        h('div', { style: 'flex:1' },
+          h('div', { class: 'song-head' }, h('span', { class: 'title' }, l.ko), h('span', { class: 'song-meta' }, [GH.data.lickGenres[l.genre], l.over, GH.scales.get(l.scale).ko, l.tempo + ' BPM', l.position].join(' · '))),
+          h('div', { class: 'desc' }, l.desc)))));
       el.appendChild(wrap);
     }
   };
@@ -82,7 +87,8 @@
       }) });
       el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/guitar/licks' }, '릭'), ' › ', GH.data.lickGenres[lick.genre]));
       el.appendChild(h('h1', null, lick.ko));
-      el.appendChild(h('div', { class: 'row' }, GH.ui.level(lick.difficulty), GH.ui.badge(GH.data.lickGenres[lick.genre], 'accent'), GH.ui.badge('코드: ' + (chordChanges.length ? chordChanges.map(c => c.symbol).join(' – ') : lick.over)), GH.ui.badge('키 ' + N.pretty(target)), GH.ui.badge(lick.tempo + ' BPM · ' + (lick.feel === 'swing' ? '스윙' : lick.feel === 'shuffle' ? '셔플' : '스트레이트')), GH.ui.badge(lick.position)));
+      const lvInfo = GH.ui.LEVELS[lick.difficulty];
+      el.appendChild(h('p', { class: 'tech-meta' }, [lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null, GH.data.lickGenres[lick.genre], chordChanges.length ? chordChanges.map(c => c.symbol).join(' – ') : lick.over, '키 ' + N.pretty(target), lick.tempo + ' BPM · ' + (lick.feel === 'swing' ? '스윙' : lick.feel === 'shuffle' ? '셔플' : '스트레이트'), lick.position].filter(Boolean).join(' · ')));
       el.appendChild(h('p', null, lick.desc));
       /* 컨트롤 */
       const tabR = GH.render.tabLines(displayLick, { transpose: tr, width: GH.ui.pageWidth() });
@@ -95,13 +101,15 @@
         A.playBtn('▶ 재생', play, 'primary'),
         A.playBtn('▶ 느리게 (60%)', () => { detailState.tempoRatio = 0.6; tempoRange.setValue(Math.round(lick.tempo * 0.6)); play(); }),
         A.stopBtn(),
-        h('label', null, '템포', tempoRange, tempoLabel),
-        h('label', null, h('input', { type: 'checkbox', checked: detailState.loop, onchange: e => { detailState.loop = e.target.checked; } }), '반복'),
-        h('label', null, '키 옮기기', A.rootSelect(target, v => GH.router.go('/guitar/licks/' + encodeURIComponent(lick.id), { to: v === lick.key ? null : v }))),
-        tr !== 0 ? h('span', { class: 'muted' }, '원래 키 ' + N.pretty(lick.key) + ' → ' + N.pretty(target) + ' (' + (tr > 0 ? '+' : '') + tr + '프렛)') : null);
+        h('label', null, '키 옮기기', A.rootSelect(target, v => GH.router.go('/guitar/licks/' + encodeURIComponent(lick.id), { to: v === lick.key ? null : v }))));
       el.appendChild(tb);
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '템포', tempoRange, tempoLabel),
+          h('label', null, h('input', { type: 'checkbox', checked: detailState.loop, onchange: e => { detailState.loop = e.target.checked; } }), '반복')),
+        tr !== 0 ? h('p', { class: 'more-note' }, '원래 키 ' + N.pretty(lick.key) + ' → ' + N.pretty(target) + ' (' + (tr > 0 ? '+' : '') + tr + '프렛)') : null));
       /* TAB */
-      el.appendChild(section('TAB', tabR.el, h('p', { class: 'muted', style: 'font-size:.8rem' }, 'H 해머온, P 풀오프, sl. 슬라이드, full/½ 벤딩, 물결은 비브라토. 아래 스템은 리듬 (꼬리 1개 8분음표, 2개 16분음표).')));
+      el.appendChild(section('TAB', tabR.el, h('p', { class: 'muted small' }, 'H 해머온, P 풀오프, sl. 슬라이드, full/½ 벤딩, 물결은 비브라토. 아래 스템은 리듬 (꼬리 1개 8분음표, 2개 16분음표).')));
       /* 오선 */
       const staff = GH.render.staff(displayLick, { transpose: tr, pref, width: Math.min(1100, GH.ui.pageWidth()), title: lick.ko, style: GH.render.feelMark(lick.tempo, lick.feel) });
       el.appendChild(section('오선', staff || h('p', { class: 'muted' }, GH.render.hasVexFlow() ? '오선을 그릴 수 없습니다.' : '오선 표기는 VexFlow 라이브러리를 인터넷에서 불러와야 합니다. 온라인 상태에서 다시 열어 주세요.')));

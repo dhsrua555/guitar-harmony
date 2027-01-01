@@ -132,7 +132,9 @@ li.pg-off { display:block!important; position:absolute!important; visibility:hid
 #more-dlg { width:min(560px,calc(100vw - 24px)); max-width:none; max-height:none; margin:auto; padding:16px 20px 20px; }
 .more-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
 .more-head h2 { margin:0; font-size:1.25rem; }
-#more-body { display:grid; gap:14px; }
+#more-body { overflow:hidden; }
+#more-body>*+* { margin-top:14px; }
+#more-bar { margin-top:10px; }
 #more-body .toolbar { display:flex; flex-wrap:wrap; gap:12px 18px; margin:0; padding:0; border:0; background:none; }
 #search-dlg::backdrop,#more-dlg::backdrop,.backdrop { background:rgba(4,6,8,.66); }
 .backdrop { position:fixed; inset:0; z-index:90; }

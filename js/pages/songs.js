@@ -67,11 +67,11 @@
     el.appendChild(h('p', { class: 'song-meta' }, N.pretty(song.key) + '키 · ' + song.form + ' · ' + song.tempo + ' BPM'));
     el.appendChild(h('p', null, song.summary));
     el.appendChild(h('div', { class: 'toolbar' },
-      h('a', { class: 'btn small primary', href: GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: song.tempo }), onclick: e => { e.currentTarget.href = GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: songTempo[song.id] || song.tempo }); } }, '▶ 백킹 트랙으로 연습'),
-      h('label', { class: 'inline-field' }, '템포', GH.ui.numberInput({ value: songTempo[song.id] || song.tempo, min: 40, max: 280, big: 5, suffix: 'BPM', label: '재생 템포', onChange: v => { songTempo[song.id] = v; } })),
       A.playBtn('▶ 전체 차트 재생', () => GH.player.playProgression(A.toPlayable(flat), { tempo: songTempo[song.id] || song.tempo, style: song.style, loop: true, onChord: i => { chart.querySelectorAll('.bar').forEach(bar => bar.classList.remove('current')); if (i >= 0 && flat[i]) { const active = chart.children[flat[i].bar]; if (active) active.classList.add('current'); } } }), 'primary'),
-      A.stopBtn(), A.fnLegend()));
-    el.appendChild(section('전체 코드 차트', h('p', { class: 'muted' }, '마디를 선택하면 코드, 코드–스케일, 기타 보이싱과 관련 릭을 별도 페이지에서 분석합니다.'), chart));
+      A.stopBtn(),
+      h('label', { class: 'inline-field' }, '템포', GH.ui.numberInput({ value: songTempo[song.id] || song.tempo, min: 40, max: 280, big: 5, suffix: 'BPM', label: '재생 템포', onChange: v => { songTempo[song.id] = v; } })),
+      h('a', { class: 'btn small', href: GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: song.tempo }), onclick: e => { e.currentTarget.href = GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: songTempo[song.id] || song.tempo }); } }, '백킹 트랙으로 연습 →')));
+    el.appendChild(section('전체 코드 차트', h('p', { class: 'muted' }, '마디를 선택하면 코드, 코드–스케일, 기타 보이싱과 관련 릭을 별도 페이지에서 분석합니다.'), chart, A.fnLegend()));
     el.appendChild(section('연습 방법',
       h('ol', null, song.practice.map(step => h('li', null, step))),
       h('div', { class: 'toc' }, song.progressions.map(id => { const progression = GH.data.progressions.find(item => item.id === id); return progression ? h('a', { href: A.progHref(id, song.key) }, progression.ko) : null; }))));

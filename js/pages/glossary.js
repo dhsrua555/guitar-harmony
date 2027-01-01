@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};
-  const { h, chips } = GH.ui;
+  const { h, chips, select } = GH.ui;
   const state = { q: '', cat: 'basic' };
   GH.pages['/glossary'] = {
     title: '용어집',
@@ -13,14 +13,22 @@
       if (qy.cat && (qy.cat === 'all' || cats.some(c => c.id === qy.cat))) state.cat = qy.cat;
       el.appendChild(h('h1', null, '용어집'));
       el.appendChild(h('p', { class: 'muted' }, '모르는 말을 아래 칸에 적거나 분야를 골라 보세요.'));
-      const input = h('input', { type: 'search', placeholder: '용어 검색 (예: 트라이톤, voicing)', value: state.q, style: 'width:100%;max-width:420px', 'aria-label': '용어 검색', oninput: e => { state.q = e.target.value; renderList(); } });
       const count = id => GH.data.glossary.filter(g => id === 'all' || g.cat === id).length;
-      const catChips = chips({ options: [{ value: 'all', label: '전체 ' + count('all') }].concat(cats.map(c => ({ value: c.id, label: c.ko + ' ' + count(c.id) }))), value: state.cat, onChange: v => { state.cat = v; renderList(); } });
+      const catOpts = [{ value: 'all', label: '전체 ' + count('all') }].concat(cats.map(c => ({ value: c.id, label: c.ko + ' ' + count(c.id) })));
+      let catChips = null;
+      const catSel = select({ options: catOpts, value: state.cat, onChange: v => { state.cat = v; syncCats(); renderList(); } });
+      const input = h('input', { type: 'search', placeholder: '용어 검색 (예: 트라이톤, voicing)', value: state.q, 'aria-label': '용어 검색', oninput: e => { state.q = e.target.value; renderList(); } });
+      const syncCats = () => {
+        catSel.value = state.cat;
+        if (catChips) catChips.querySelectorAll('.chip').forEach((b, i) => { const on = catOpts[i] && catOpts[i].value === state.cat; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      };
+      el.appendChild(h('div', { class: 'gloss-bar' }, input, h('label', null, '분야', catSel)));
+      catChips = chips({ options: catOpts, value: state.cat, onChange: v => { state.cat = v; syncCats(); renderList(); } });
       catChips.classList.add('gloss-cats');
-      el.appendChild(h('div', { class: 'toolbar', style: 'flex-direction:column;align-items:stretch;gap:10px' }, input, catChips));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, catChips));
       const list = h('div', { class: 'gloss-list' });
       el.appendChild(list);
-      const item = g => h('div', { class: 'list-item' }, h('div', { style: 'min-width:200px' }, h('div', { class: 'title' }, g.ko), h('div', { class: 'muted', style: 'font-size:.85rem' }, g.en)), h('div', { style: 'flex:1' }, h('div', null, g.def), g.route ? h('a', { href: g.route, style: 'font-size:.85rem' }, '관련 페이지 →') : null));
+      const item = g => h('div', { class: 'list-item' }, h('div', { style: 'min-width:200px' }, h('div', { class: 'title' }, g.ko), h('div', { class: 'muted' }, g.en)), h('div', { style: 'flex:1' }, h('div', null, g.def), g.route ? h('a', { href: g.route }, '관련 페이지 →') : null));
       function renderList() {
         GH.ui.clear(list);
         const q = state.q.trim().toLowerCase(); catChips.hidden = !!q;

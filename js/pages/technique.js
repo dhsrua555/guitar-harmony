@@ -285,16 +285,17 @@
         rChips, h('p', { class: 'muted' }, R.desc),
         h('a', { class: 'btn primary', href: exHref(byId(R.steps[0][0]), { routine: rid, step: 1 }) }, GH.icon('play'), '루틴 시작'),
         h('ol', { class: 'tech-steps' }, R.steps.map(([id, min], i) => { const ex = byId(id); return h('li', null, h('a', { href: exHref(ex, { routine: rid, step: i + 1 }) }, h('span', { class: 'tech-step-title' }, ex.ko), h('span', { class: 'tech-step-meta' }, min + '분'))); }))));
-      el.appendChild(h('div', { class: 'callout tech-rules' }, h('b', null, '다치지 않고 늘리려면'), h('ul', null, RULES[I.id].map(x => h('li', null, x)))));
+      el.appendChild(h('div', { class: 'more-group tech-rules', 'data-more': '' }, h('p', { class: 'more-note' }, h('b', null, '다치지 않고 늘리려면')), h('ul', { class: 'plain more-note' }, RULES[I.id].map(x => h('li', null, x)))));
       }
       /* 분류별 연습: 접었다 폈다 */
       const cats = GH.data.techCats.filter(c => c.inst === I.id && (!only || only.includes(c.id)));
       const openAll = GH.store.get(OPEN_KEY, {}); const opened = only ? cats.map(c => c.id) : openAll[I.id] || [cats[0] && cats[0].id];
       const remember = () => { if (only) return; openAll[I.id] = Array.from(el.querySelectorAll('details.tech-cat')).filter(d => d.open).map(d => d.dataset.cat); GH.store.set(OPEN_KEY, openAll); };
       const total = GH.data.technique.filter(e => e.inst === I.id && cats.some(c => c.id === e.cat)).length;
-      el.appendChild(h('div', { class: 'tech-cats-bar' }, h('h2', null, '연습 목록 ', h('span', { class: 'muted' }, total + '가지')),
-        h('div', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = true; }); remember(); } }, '모두 펼치기'), h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = false; }); remember(); } }, '모두 접기'))));
-      el.appendChild(h('p', { class: 'muted small' }, '이름 옆의 p · mp · mf · f · ff 는 난이도예요. p(입문)가 가장 쉽고 ff(고급)가 가장 어려워요.'));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'more-note' }, '이름 옆의 p · mp · mf · f · ff 는 난이도예요. p(입문)가 가장 쉽고 ff(고급)가 가장 어려워요.')));
+      const listSec = h('section', { class: 'section' },
+        h('div', { class: 'tech-cats-bar', style: 'margin-top:0' }, h('h2', null, '연습 목록 ', h('span', { class: 'muted' }, total + '가지')),
+          h('div', { class: 'row', style: 'gap:6px' }, h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = true; }); remember(); } }, '모두 펼치기'), h('button', { class: 'btn small', type: 'button', onclick: () => { el.querySelectorAll('details.tech-cat').forEach(d => { d.open = false; }); remember(); } }, '모두 접기'))));
       cats.forEach(c => {
         const list = GH.data.technique.filter(e => e.cat === c.id).sort((a, b) => a.level - b.level);
         const lv = list.map(e => e.level); const range = GH.ui.LEVELS[Math.min(...lv)].dyn + (Math.max(...lv) !== Math.min(...lv) ? ' ~ ' + GH.ui.LEVELS[Math.max(...lv)].dyn : '');
@@ -305,8 +306,9 @@
             h('div', { class: 'row', style: 'gap:6px' }, GH.ui.level(ex.level), ex.rh && rhOptions(ex) ? h('span', { class: 'badge' }, RH[ex.rh].ko) : null),
             h('div', { class: 'title' }, ex.ko), h('div', { class: 'desc' }, ex.goal)))));
         d.addEventListener('toggle', remember);
-        el.appendChild(d);
+        listSec.appendChild(d);
       });
+      el.appendChild(listSec);
     }
   };
 
@@ -379,7 +381,7 @@
         const min = R.steps[si][1]; const key = R.id + ':' + si;
         if (timer.key !== key) { stopTimer(); timer.key = key; timer.total = timer.left = min * 60; }
         const nextStep = R.steps[si + 1];
-        const nextA = nextStep ? h('a', { class: 'btn small primary', href: exHref(byId(nextStep[0]), { routine: R.id, step: si + 2 }) }, '다음: ' + byId(nextStep[0]).ko + ' →') : h('a', { class: 'btn small primary', href: '#/technique/' + I.id + '?r=' + R.id }, '루틴 끝! 목록으로');
+        const nextA = nextStep ? h('a', { class: 'btn small', href: exHref(byId(nextStep[0]), { routine: R.id, step: si + 2 }) }, '다음: ' + byId(nextStep[0]).ko + ' →') : h('a', { class: 'btn small', href: '#/technique/' + I.id + '?r=' + R.id }, '루틴 끝! 목록으로');
         upNext = nextA;
         timer.el = h('b', { class: 'tech-timer-left' }); timer.btn = h('button', { class: 'btn small', type: 'button', onclick: toggleTimer });
         timer.onEnd = () => { nextA.classList.add('pulse'); };
@@ -447,14 +449,14 @@
       el.appendChild(h('div', { class: 'tech-bar-top' }, cNow.el, status));
       el.appendChild(noteBox);
 
-      /* 세부 재생 설정([data-more]): 넓은 화면 왼쪽 칸, 좁은 화면 '세부 설정' 버튼 뒤 */
+      /* 세부 재생 설정([data-more]): 2덩이로 나눠 자주 쓰는 옵션을 먼저 왼쪽 칸에 넣는다 */
       const readNote = B.kind === 'fretted' ? 'TAB 읽는 법: 가로줄이 ' + (ex.inst === 'bass' ? '베이스' : '기타') + ' 줄(맨 위가 가장 얇은 줄), 숫자는 누를 프렛(0은 안 누르고 치기), 위의 작은 글자는 손가락 번호와 오른손이에요.' + (ex.inst === 'bass' ? ' x 는 음 없이 "툭" 소리만 내는 데드 노트.' : '') + (play.view === 'tab' ? '' : ' 오선은 실제 소리보다 한 옥타브 높게 적는 관례를 따라요.') : B.kind === 'drums' ? (ex.handsOnly ? '스네어 한 가지 소리만 적었어요. 음표 아래 글자가 스티킹(R 오른손 · L 왼손), > 는 액센트예요.' : '악보 읽기: 위쪽 x = 하이햇(맨 위 x는 크래시 · 라이드), 가운데 음표 = 스네어, 아래 음표 = 킥(발), 맨 아래 x = 하이햇 페달. 위아래로 겹친 것은 동시에 쳐요.') : B.kind === 'keys' ? '위는 오른손(높은음자리표), 아래는 왼손(낮은음자리표). 음표 위 숫자는 손가락 번호.' + (chordTrack(ex, B, o, 0).some(c => c.sym.includes('/')) ? ' C/E 처럼 / 가 있는 코드는 "C 코드인데 맨 아래 음이 E"라는 뜻이에요.' : '') : '반복할 때마다 피아노 화음이 새 키를 먼저 알려 주고, 악보와 가사도 그 키로 바뀌어요.' + (o.guide === 'line' ? ' 회색 음표는 피아노가 치는 선율, 검은 음표가 내가 부를 음이에요.' : '');
       el.appendChild(h('div', { class: 'more-group tech-more', 'data-more': '' },
         B.kind === 'drums' && !ex.handsOnly ? h('div', { class: 'toolbar' }, h('span', { class: 'tech-lab' }, '들려줄 소리'), chips({ options: [['hat', '하이햇만'], ['hatsnare', '하이햇 + 스네어'], ['all', '전부'], ['none', '드럼 끄고 나 혼자']].map(([v, l]) => ({ value: v, label: l })), value: play.parts, onChange: v => { play.parts = v; } })) : null,
         h('div', { class: 'toolbar tech-play-opts' }, chk('메트로놈', 'metronome'), chk('반복', 'loop'), chk('시작 전 4박 세기', 'countIn'), chk('점점 빠르게', 'trainer', () => { trainerBox.hidden = !play.trainer; }),
           tabR ? h('label', null, '보기', select({ options: [{ value: 'both', label: '오선 + TAB' }, { value: 'staff', label: '오선만' }, { value: 'tab', label: 'TAB만' }], value: play.view, onChange: v => { play.view = v; paintNotation(); } })) : null),
-        trainerBox,
-        h('p', { class: 'more-note tech-note' }, readNote)));
+        trainerBox));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' }, h('p', { class: 'more-note tech-note' }, readNote)));
 
       if (view) el.appendChild(section(B.kind === 'keys' ? '건반' : B.kind === 'drums' ? (ex.handsOnly ? '스네어' : '드럼 킷') : '지판', view.el, h('p', { class: 'muted' }, view.note)));
 

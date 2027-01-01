@@ -280,23 +280,30 @@
   /* 답을 고르는 자판: 답이 도수(1~8)면 그 숫자 그대로, 아니면 순서 (10번째부터 A, B, C) */
   const keysOf = c => c.options.every(v => /^[1-9]$/.test(v)) ? c.options : c.options.map((_, i) => i < 9 ? String(i + 1) : String.fromCharCode(56 + i));
 
+  let settingsHost = null;
+  function renderSettings(box) {
+    if (!settingsHost) return;
+    GH.ui.clear(settingsHost);
+    const Q = QUIZZES[state.tab];
+    const nodes = Q.settings ? Q.settings(box) : [];
+    if (nodes.length) settingsHost.appendChild(h('div', { class: 'toolbar' }, nodes));
+  }
   function renderQuiz(box) {
     GH.ui.clear(box);
+    renderSettings(box);
     const Q = QUIZZES[state.tab]; const sc = score(state.tab);
     if (!state.current || state.current.tab !== state.tab) newQuestion();
     const c = state.current;
     const card = h('div', { class: 'card quiz' });
     card.appendChild(h('h2', { class: 'quiz-title' }, Q.title));
-    card.appendChild(h('p', { class: 'muted', style: 'margin:0 0 10px' }, Q.prompt));
-    const settingsNodes = Q.settings ? Q.settings(box) : [];
-    if (settingsNodes.length) card.appendChild(h('div', { class: 'toolbar', style: 'margin:0 0 12px' }, settingsNodes));
+    card.appendChild(h('p', { class: 'muted quiz-prompt' }, Q.prompt));
     const playBtn = h('button', { class: 'btn quiz-play' + (state.answered ? '' : ' primary'), type: 'button', onclick: playQuestion }, state.answered ? '▶ 이 문제 다시 듣기' : '▶ 문제 듣기');
     const nextBtn = h('button', { class: 'btn quiz-next' + (state.answered ? ' primary' : ''), type: 'button', onclick: () => {
       refresh(box);
       setTimeout(() => { playQuestion(); const pb = box.querySelector('.quiz-play'); if (pb) pb.focus({ preventScroll: true }); }, 60);
     } }, '다음 문제 →');
     const extras = (Q.extra ? Q.extra(c) : []).map(b => btn(b.label, b.fn));
-    const stage = h('div', { class: 'pg-whole' }, h('div', { class: 'row', style: 'margin-bottom:10px' }, playBtn, extras, GH.app.stopBtn(), nextBtn)); card.appendChild(stage);
+    const stage = h('div', { class: 'pg-whole' }, h('div', { class: 'row quiz-actions', style: 'margin-bottom:10px' }, playBtn, extras, GH.app.stopBtn(), nextBtn)); card.appendChild(stage);
     const scoreRow = h('div', { class: 'row' },
       h('span', { class: 'quiz-score' }, '점수 ', h('b', null, sc.ok + ' / ' + sc.total), sc.total ? ' (' + Math.round(100 * sc.ok / sc.total) + '%)' : '', ' · 연속 ' + sc.streak + ' · 최고 ' + sc.best),
       btn('점수 초기화', () => { state.scores[state.tab] = null; renderQuiz(box); }));
@@ -356,9 +363,14 @@
       el.appendChild(h('p', { class: 'muted' }, '듣고 맞히는 음감 퀴즈예요. 처음이면 계이름부터 해 보세요. 틀려도 정답과 내가 고른 답을 번갈아 들으며 차이를 익힐 수 있어요.'));
       el.appendChild(tabs(TAB_LIST, state.tab, id => GH.router.go('/ear', { tab: id })));
       const box = h('div'); el.appendChild(box);
-      renderQuiz(box);
       const Q = QUIZZES[state.tab];
-      el.appendChild(section('연습 팁', h('ul', { class: 'plain' }, Q.tips.map(t => h('li', null, t))), h('div', { class: 'toc' }, (Q.links || []).map(([href, label]) => h('a', { href }, label)))));
+      settingsHost = Q.settings ? h('div', { class: 'more-group', 'data-more': '' }) : null;
+      if (settingsHost) el.appendChild(settingsHost);
+      renderQuiz(box);
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, h('b', null, '연습 팁')),
+        h('ul', { class: 'plain more-note' }, Q.tips.map(t => h('li', null, t))),
+        (Q.links || []).length ? h('div', { class: 'toc' }, Q.links.map(([href, label]) => h('a', { href }, label))) : null));
       bindKeys(box);
     }
   };

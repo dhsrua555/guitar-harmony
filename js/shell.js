@@ -132,14 +132,27 @@
     if (was >= 0) { const f = side.querySelectorAll(FOCUS)[was]; if (f) f.focus({ preventScroll: true }); }
   }
   /* 세부 설정([data-more]): 넓은 화면은 옆 칸 아래에, 자리가 없거나 좁은 화면이면 '세부 설정' 버튼을 눌러 여는 창에 */
+  let morePager = null;
+  /* 창 높이는 내용만큼, 화면보다 크면 쪽을 나눠 넘긴다 */
+  function fitMore(at) {
+    const dlg = $('more-dlg'), body = $('more-body'), bar = $('more-bar'); if (!dlg.open) return;
+    morePager = morePager || GH.pager.create(body, bar);
+    body.querySelectorAll('.pg-off').forEach(e => e.classList.remove('pg-off')); body.style.height = 'auto'; bar.hidden = true;
+    const spare = innerHeight - 20 - (dlg.offsetHeight - body.offsetHeight), need = body.scrollHeight; bar.hidden = need <= spare;
+    bar.classList.remove('one');
+    body.style.height = Math.min(need, bar.hidden ? spare : spare - bar.offsetHeight) + 'px'; morePager.start(at);
+  }
   function fillMore(r, side, extra) {
     const dlg = $('more-dlg'), body = $('more-body'), at = r.samePage && dlg.contains(document.activeElement) ? Array.from(body.querySelectorAll(FOCUS)).indexOf(document.activeElement) : -1;
     clear(body);
     if (wide.matches) while (extra.length) { side.append(extra[0]); if (side.scrollHeight > side.clientHeight + 1) { extra[0].remove(); break; } extra.shift(); }
     if (!extra.length) { if (dlg.open) dlg.close(); return; }
     body.append(...extra);
-    side.insertBefore(h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => dlg.showModal() }, GH.icon('settings'), '세부 설정'), wide.matches ? null : side.firstChild);
+    /* 이름은 든 것대로: 고르는 칸 · 설명 글 */
+    const set = body.querySelector('input,select,.chip'), say = body.querySelector('p,ul'), name = set && say ? '설정 · 설명' : say ? '설명' : '세부 설정'; $('more-title').textContent = name;
+    side.insertBefore(h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { dlg.showModal(); fitMore(0); } }, GH.icon('settings'), name), wide.matches ? null : side.firstChild);
     if (dlg.open && !r.samePage) dlg.close();
+    if (dlg.open) fitMore(morePager ? morePager.page() : 0);
     if (at >= 0) { const f = body.querySelectorAll(FOCUS)[at]; if (f) f.focus({ preventScroll: true }); }
   }
   /* 노트북: 이 페이지에 든 것의 차례 */
@@ -178,6 +191,7 @@
     seg($('inst-bar'), INSTS.map(([id, ko]) => h('button', { class: 'seg-btn', type: 'button', 'data-id': id, onclick: () => pick(id) }, ko)));
     $('search-btn').addEventListener('click', openSearch);
     $('search-close').addEventListener('click', () => $('search-dlg').close());
+    addEventListener('resize', () => fitMore(0));
     $('more-close').addEventListener('click', () => $('more-dlg').close());
     $('more-dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
     $('search-dlg').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('#search-results a')) e.currentTarget.close(); });

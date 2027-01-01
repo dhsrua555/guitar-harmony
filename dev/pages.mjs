@@ -57,6 +57,8 @@ await Promise.all(SIZES.map(async(S,si)=>{
    p.out.forEach(x=>probs.add((k+1)+'쪽 '+x)); minz=Math.min(minz,p.z); fill.push(p.fill);
    if(shots){fs.mkdirSync(shots,{recursive:true});await b.shot(`${shots}/${S}${r.replace(/\//g,'_')}-${String(k+1).padStart(2,'0')}.png`)}
   }
+  /* '세부 설정' 창: 화면 안에 다 들어오고, 쪽마다 넘치지 않아야 한다 */
+  (await b.js(`(async()=>{const o=[],b=document.querySelector('.more-btn');if(!b)return o;b.click();const d=document.getElementById('more-dlg'),y=document.getElementById('more-body'),nx=()=>document.querySelector('#more-bar .pg-next');for(let k=1;k<12;k++){await new Promise(r=>setTimeout(r,60));const r=d.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight||y.scrollHeight>y.clientHeight+2||d.scrollWidth>d.clientWidth+1)o.push('세부 설정 창 '+k+'쪽 넘침 '+Math.round(r.height)+'/'+innerHeight+' 안 '+y.scrollHeight+'/'+y.clientHeight);const n=nx();if(document.getElementById('more-bar').hidden||!n||n.disabled)break;n.click()}d.close();return o})()`)).forEach(x=>probs.add(x));
   bad+=probs.size; lines.push(`${S} ${r} · ${n}쪽 · 채움 ${fill.join(' ').slice(0,90)}${minz<1?' · 최소 배율 '+minz.toFixed(2):''}${probs.size?'\n    '+[...probs].slice(0,5).join('\n    '):''}`);
  }
  if(b.errors.length){bad+=b.errors.length;lines.push(S+' JS 오류 '+[...new Set(b.errors)].slice(0,4).join(' / '))}

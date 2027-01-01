@@ -18,7 +18,7 @@
     const missing = path.filter((p, i) => steps[i] && !p).length;
     const fallback = path.filter(p => p && p.fallback).length;
     if (missing) box.appendChild(notice(missing + '개 음은 지금 설정(줄 규칙, 최대 프렛, 개방현)으로 잡을 수 없어 쉼표로 표시했습니다. 최대 프렛을 늘리거나 줄 규칙을 바꿔 보세요.'));
-    if (fallback) box.appendChild(h('p', { class: 'muted', style: 'font-size:.84rem' }, fallback + '개 음은 선택한 줄 간격으로는 잡을 수 없어 다른 줄 간격으로 배치했습니다.'));
+    if (fallback) box.appendChild(h('p', { class: 'muted small' }, fallback + '개 음은 선택한 줄 간격으로는 잡을 수 없어 다른 줄 간격으로 배치했습니다.'));
     const tempo = () => (typeof cfg.tempo === 'function' ? cfg.tempo() : cfg.tempo) || 90;
     const lick = { key: 'C', tempo: tempo(), notes: path.map((p, i) => p ? { ns: p.ns, d: 1 } : { rest: true, d: 1 }) };
     const tab = GH.render.tabLines(lick, { width: GH.ui.pageWidth() });
@@ -31,12 +31,12 @@
     path.forEach((p, i) => { if (!p) return; p.ns.forEach(([s, f], k) => { const key = s + ':' + f; if (seen.has(key)) return; seen.add(key); fbNotes.push({ s, f, label: steps[i].labels ? steps[i].labels[k] : null, cls: k === 0 ? 'iv-3' : 'iv-5' }); }); });
     const fb = GH.render.fretboard({ notes: fbNotes, pref: cfg.pref, from, to, tuning, capo, labelMode: 'degree' });
     const play = () => GH.player.playLick(lick, { tempo: tempo(), tuning, onNote: (i, ev) => { tab.highlight(i); fb.highlightMany(i >= 0 && ev && ev.ns ? ev.ns : []); } });
-    box.appendChild(h('div', { class: 'row', style: 'margin:6px 0 10px' }, GH.app.playBtn('▶ 더블스탑 듣기', play, 'primary'), GH.app.stopBtn(), capo ? h('span', { class: 'muted', style: 'font-size:.84rem' }, '카포 ' + capo + '프렛 기준. TAB 숫자는 실제 프렛 번호입니다.') : null));
+    box.appendChild(h('div', { class: 'row', style: 'margin:6px 0 10px' }, GH.app.playBtn('▶ 더블스탑 듣기', play, 'primary'), GH.app.stopBtn(), capo ? h('span', { class: 'muted small' }, '카포 ' + capo + '프렛 기준. TAB 숫자는 실제 프렛 번호입니다.') : null));
     box.appendChild(tab.el);
     box.appendChild(h('div', { style: 'margin-top:10px' }, fb.el));
     box.appendChild(h('div', { class: 'legend', style: 'margin-top:6px' }, h('span', { class: 'iv-3' }, h('span', { class: 'sw' }), '위 음 (높은 줄)'), h('span', { class: 'iv-5' }, h('span', { class: 'sw' }), '아래 음 (낮은 줄)')));
     const staff = GH.render.staff(lick, { pref: cfg.pref, tuning, width: GH.ui.pageWidth() });
-    if (staff) box.appendChild(h('div', { style: 'margin-top:10px' }, h('p', { class: 'muted', style: 'font-size:.82rem;margin:0 0 4px' }, '오선 (기타 악보 관례대로 실음보다 한 옥타브 높게 적음)'), staff));
+    if (staff) box.appendChild(h('div', { style: 'margin-top:10px' }, h('p', { class: 'muted small', style: 'margin:0 0 4px' }, '오선 (기타 악보 관례대로 실음보다 한 옥타브 높게 적음)'), staff));
     box.path = path;
     return box;
   }
@@ -80,11 +80,14 @@
         h('label', null, '키', A.rootSelect(key, v => { state.key = v; rerender(); })),
         h('label', null, '스케일', A.scaleSelect(state.scale, v => { state.scale = v; rerender(); }, s => s.intervals.length === 7)),
         h('label', null, '인터벌', select({ options: [['3', '3도'], ['4', '4도'], ['6', '6도'], ['8', '옥타브']].map(([v, l]) => ({ value: v, label: l })), value: state.size, onChange: v => { state.size = v; state.pair = null; rerender(); } })),
-        h('label', null, '줄 쌍', select({ options: PAIRS[gapKind].map(p => { const [u, l] = p.split('-'); return { value: p, label: STRING_NAMES[u] + ' + ' + STRING_NAMES[l] }; }), value: state.pair, onChange: v => { state.pair = v; rerender(); } })),
-        h('label', null, '최대', GH.ui.numberInput({ value: state.maxFret, min: 4, max: 24, suffix: '프렛까지', label: '쓸 수 있는 가장 높은 프렛', onChange: v => { state.maxFret = v; rerender(); } })),
-        h('label', null, h('input', { type: 'checkbox', checked: state.allowOpen, onchange: e => { state.allowOpen = e.target.checked; rerender(); } }), '개방현 허용'),
-        h('label', null, '순서', select({ options: [{ value: 'asc', label: '올라가기' }, { value: 'desc', label: '내려가기' }, { value: 'ascdesc', label: '올라갔다 내려오기' }], value: state.dir, onChange: v => { state.dir = v; rerender(); } })),
-        h('label', null, '템포', GH.ui.rangeNumber({ value: state.tempo, min: 40, max: 220, suffix: 'BPM', label: '템포', onInput: v => { state.tempo = v; } }))));
+        h('label', null, '줄 쌍', select({ options: PAIRS[gapKind].map(p => { const [u, l] = p.split('-'); return { value: p, label: STRING_NAMES[u] + ' + ' + STRING_NAMES[l] }; }), value: state.pair, onChange: v => { state.pair = v; rerender(); } }))));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('div', { class: 'toolbar' },
+          h('label', null, '최대', GH.ui.numberInput({ value: state.maxFret, min: 4, max: 24, suffix: '프렛까지', label: '쓸 수 있는 가장 높은 프렛', onChange: v => { state.maxFret = v; rerender(); } })),
+          h('label', null, '순서', select({ options: [{ value: 'asc', label: '올라가기' }, { value: 'desc', label: '내려가기' }, { value: 'ascdesc', label: '올라갔다 내려오기' }], value: state.dir, onChange: v => { state.dir = v; rerender(); } })),
+          h('label', null, '템포', GH.ui.rangeNumber({ value: state.tempo, min: 40, max: 220, suffix: 'BPM', label: '템포', onInput: v => { state.tempo = v; } }))),
+        h('div', { class: 'more-checks' },
+          h('label', null, h('input', { type: 'checkbox', checked: state.allowOpen, onchange: e => { state.allowOpen = e.target.checked; rerender(); } }), '개방현 허용'))));
       const base = scalePattern(key, state.scale, state.size, lower, upper, state);
       if (!base.length) { el.appendChild(GH.ui.empty('이 줄 쌍과 프렛 범위에서는 만들 수 있는 더블스탑이 없습니다. 줄 쌍이나 최대 프렛을 바꿔 보세요.')); return; }
       const seq = state.dir === 'desc' ? base.slice().reverse() : state.dir === 'ascdesc' ? base.concat(base.slice(0, -1).reverse()) : base;
@@ -93,8 +96,9 @@
       const ivRow = h('div', { class: 'ds-ivs' }, base.map(s => h('span', { class: 'ds-iv', title: s.iv ? s.iv.ko : '' }, h('b', null, N.pretty(s.hiName)), h('b', null, N.pretty(s.loName)), h('small', null, s.iv ? s.iv.en : ''))));
       el.appendChild(section(STRING_NAMES[upper] + ' + ' + STRING_NAMES[lower] + ' · ' + N.pretty(key) + ' ' + GH.scales.get(state.scale).ko.split(' (')[0] + ' ' + { 3: '3도', 4: '4도', 6: '6도', 8: '옥타브' }[state.size],
         h('p', { class: 'muted' }, '위 칸은 높은 줄의 음, 아래 칸은 낮은 줄의 음입니다. 메이저 · 마이너 인터벌이 스케일에 따라 바뀌는 것을 들어 보세요.'), ivRow, v));
-      el.appendChild(callout(h('b', null, '연습 방법. '), '먼저 메트로놈 60~80에서 한 박에 한 쌍씩 올라가고 내려오세요. 익숙해지면 두 줄을 번갈아 치는 트레몰로, 한 음 위에서 슬라이드로 들어가는 소리, 그리고 3도 패턴 위에 코드를 떠올리며 즉흥으로 이어 보세요. 3도는 컨트리와 소울, 6도는 R&B와 블루스 발라드, 옥타브는 재즈(웨스 몽고메리) 스타일에서 자주 씁니다.'));
-      el.appendChild(h('div', { class: 'toc' }, h('a', { href: '#/tools/harmony' }, '멜로디에 화음을 쌓아 더블스탑으로 바꾸기 →'), h('a', { href: A.scaleHref(state.scale, key) }, '이 스케일 포지션 →')));
+      el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+        h('p', { class: 'more-note' }, h('b', null, '연습 방법. '), '먼저 메트로놈 60~80에서 한 박에 한 쌍씩 올라가고 내려오세요. 익숙해지면 두 줄을 번갈아 치는 트레몰로, 한 음 위에서 슬라이드로 들어가는 소리, 그리고 3도 패턴 위에 코드를 떠올리며 즉흥으로 이어 보세요. 3도는 컨트리와 소울, 6도는 R&B와 블루스 발라드, 옥타브는 재즈(웨스 몽고메리) 스타일에서 자주 씁니다.'),
+        h('div', { class: 'toc' }, h('a', { href: '#/tools/harmony' }, '멜로디에 화음을 쌓아 더블스탑으로 바꾸기 →'), h('a', { href: A.scaleHref(state.scale, key) }, '이 스케일 포지션 →'))));
     }
   };
   GH.doublestops = { view, scalePattern, GAP_OPTIONS, FRET_OPTIONS };

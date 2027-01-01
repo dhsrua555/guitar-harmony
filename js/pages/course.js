@@ -573,7 +573,7 @@
     if (ch.lessons.every(x => isDone(x.id))) return null;
     return h('div', { class: 'course-hint' },
       h('p', null, h('b', null, '처음이라면 '), '이 페이지는 전체를 모아 둔 자료실이에요. 기초 코스 ' + ch.n + '장 「' + ch.title + '」에서 한 장씩 먼저 익히면 훨씬 쉬워요.'),
-      h('a', { class: 'btn small primary', href: href(l.id, sess) }, l.title.split(':')[0] + ' 레슨 →'));
+      h('a', { class: 'btn small', href: href(l.id, sess) }, l.title.split(':')[0] + ' 레슨 →'));
   }
   function resetCourse() { progress = { done: {} }; save(); GH.events.emit('course', progress); }
   GH.course = { overview, hint, href, next: nextLesson, isDone, setDone, reset: resetCourse, WIDGETS, SESSIONS: SESS_IDS, meta: META, currentSess, chooseSess, spotFor, missionIdOf,

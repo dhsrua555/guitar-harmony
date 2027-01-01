@@ -107,10 +107,10 @@
           partControls(v, i),
           h('button', { class: 'btn small', type: 'button', 'aria-label': '화음 ' + (i + 1) + ' 삭제', onclick: () => { state.voices.splice(i, 1); rerender(); } }, '삭제')));
       });
-      const presetRow = h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'muted', style: 'font-size:.84rem' }, '누르면 바로 들려줘요'),
+      const presetRow = h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'muted small' }, '누르면 바로 들려줘요'),
         PRESETS.map(([label, list]) => h('button', { class: 'chip' + (list.length === state.voices.length && list.every((p, i) => { const v = state.voices[i]; return (p.mode || 'diatonic') === v.mode && p.dir === v.dir && (p.mode ? p.par === v.par : p.size === v.size); }) ? ' active' : ''), type: 'button', onclick: () => { state.voices = list.map((p, i) => Object.assign(newVoice(i), p)); playColumns(HM.build(state.notes, key, state.scale, state.voices, state.names), 0, state.notes.length); rerender(); } }, label)));
       const fine = A.deep('화음마다 자세히 고르기 (간격 · 방향 · 좌우 위치)', rows,
-        state.voices.length < MAX_VOICES ? h('button', { class: 'btn small', type: 'button', style: 'margin-top:8px', onclick: () => { state.voices.push(newVoice(state.voices.length)); rerender(); } }, '＋ 화음 추가') : h('p', { class: 'muted', style: 'font-size:.84rem' }, '화음은 멜로디 외에 세 개까지 쌓을 수 있어요.'));
+        state.voices.length < MAX_VOICES ? h('button', { class: 'btn small', type: 'button', style: 'margin-top:8px', onclick: () => { state.voices.push(newVoice(state.voices.length)); rerender(); } }, '＋ 화음 추가') : h('p', { class: 'muted small' }, '화음은 멜로디 외에 세 개까지 쌓을 수 있어요.'));
       fine.open = !!state.fineOpen; fine.addEventListener('toggle', () => { state.fineOpen = fine.open; });
 
       /* ---- 재생 ---- */
@@ -148,11 +148,11 @@
         return h('li', null, h('span', { class: 'voice-dot', style: 'background:' + colors[v + 1] }), h('b', null, '화음 ' + (v + 1)), ' · ' + HM.cfgLabel(state.voices[v]) + ' · ', Object.entries(count).map(([k, c]) => k + ' ×' + c).join(', '));
       });
       el.append(section('어떤 화음을 넣을까요', h('div', { class: 'pg-whole' }, presetRow, grid),
-        h('p', { class: 'muted', style: 'font-size:.86rem' }, '위아래로 겹친 음이 함께 나요. 칸을 누르면 그 음의 화음만 들려요.')), playBar, inputBox, section('악보와 음 사이 거리',
+        h('p', { class: 'muted small' }, '위아래로 겹친 음이 함께 나요. 칸을 누르면 그 음의 화음만 들려요.')), playBar, inputBox, section('악보와 음 사이 거리',
         h('div', { class: 'legend' }, [h('span', null, h('span', { class: 'sw', style: 'background:' + colors[0] }), '멜로디')].concat(state.voices.map((v, i) => h('span', null, h('span', { class: 'sw', style: 'background:' + colors[i + 1] }), '화음 ' + (i + 1))))),
         staffBox,
         summary.length ? h('ul', { class: 'plain harm-summary' }, summary) : null,
-        h('p', { class: 'muted', style: 'font-size:.86rem' }, '표에서 음 아래 작은 표시는 멜로디와의 거리예요. M3 = 메이저 3도, m3 = 마이너 3도, P5 = 퍼펙트 5도. 멜로디가 스케일 밖 음이면 기준 스케일 음에서 변한 반음만큼 화음도 함께 옮겨, 멜로디와 화음 사이의 인터벌이 유지됩니다.')), fine);
+        h('p', { class: 'muted small' }, '표에서 음 아래 작은 표시는 멜로디와의 거리예요. M3 = 메이저 3도, m3 = 마이너 3도, P5 = 퍼펙트 5도. 멜로디가 스케일 밖 음이면 기준 스케일 음에서 변한 반음만큼 화음도 함께 옮겨, 멜로디와 화음 사이의 인터벌이 유지됩니다.')), fine);
 
       /* ---- 기타 더블스탑: 멜로디 + 화음 하나 ---- */
       if (res.voices.length) {

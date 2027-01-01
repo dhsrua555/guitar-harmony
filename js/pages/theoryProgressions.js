@@ -27,14 +27,18 @@
     })));
     const list = GH.data.progressions.filter(p => genre === 'all' || p.genres.includes(genre)).sort((a, b) => a.level - b.level); /* 쉬운 것부터 */
     const grid = h('div', { class: 'grid cols-4' });
-    list.forEach(p => grid.appendChild(h('a', {
-      class: 'card link',
-      href: GH.router.href(detailPath(p.id), { key, genre: genre === 'all' ? null : genre }),
-      style: 'color:inherit'
-    },
-    h('div', { class: 'title' }, p.ko),
-    h('div', { class: 'muted', style: 'font-size:.85rem' }, p.en),
-    h('div', { style: 'margin-top:6px' }, GH.ui.level(p.level), (genre !== 'all' ? [genre].concat(p.genres.filter(g => g !== genre)) : p.genres).slice(0, 3).map(g => GH.ui.badge(GH.data.genres[g], g === genre ? 'accent' : ''))))));
+    list.forEach(p => {
+      const lv = GH.ui.LEVELS[p.level];
+      const gs = (genre !== 'all' ? [genre].concat(p.genres.filter(g => g !== genre)) : p.genres).slice(0, 3).map(g => GH.data.genres[g]);
+      grid.appendChild(h('a', {
+        class: 'card link',
+        href: GH.router.href(detailPath(p.id), { key, genre: genre === 'all' ? null : genre }),
+        style: 'color:inherit'
+      },
+      h('div', { class: 'title' }, p.ko),
+      h('div', { class: 'muted' }, p.en),
+      h('div', { class: 'song-meta', style: 'margin-top:4px' }, (lv ? lv.dyn + ' ' + lv.ko + ' · ' : '') + gs.join(' · '))));
+    });
     el.appendChild(grid);
   }
 
@@ -73,7 +77,13 @@
     const chords = A.progressionChords(P, key);
     const tempo = state.tempo || P.tempo || 110, style = state.style || P.style || 'pop';
     const strip = A.chordStrip(chords, { link: true });
-    el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, GH.ui.level(P.level), P.genres.map(g => GH.ui.badge(GH.data.genres[g], 'accent')), GH.ui.badge('무드: ' + P.mood), P.symbols ? GH.ui.badge('오리지널 키 ' + N.pretty(P.key) + ' · 현재 ' + N.pretty(key)) : GH.ui.badge((P.mode === 'minor' ? N.pretty(key) + ' 마이너' : N.pretty(key) + ' 메이저') + ' 기준')));
+    const lvInfo = GH.ui.LEVELS[P.level];
+    el.appendChild(h('p', { class: 'tech-meta' }, [
+      lvInfo ? lvInfo.dyn + ' ' + lvInfo.ko : null,
+      P.genres.map(g => GH.data.genres[g]).join(' · '),
+      P.mood,
+      P.symbols ? '오리지널 ' + N.pretty(P.key) + ' · 현재 ' + N.pretty(key) : (P.mode === 'minor' ? N.pretty(key) + ' 마이너' : N.pretty(key) + ' 메이저')
+    ].filter(Boolean).join(' · ')));
     el.appendChild(h('p', null, P.desc));
 
     const voiceSets = state.vlKind === 'drop3' ? ['6-4-3-2', '5-3-2-1'] : ['6-5-4-3', '5-4-3-2', '4-3-2-1'];
@@ -89,19 +99,20 @@
     const tb = h('div', { class: 'toolbar' },
       A.playBtn('▶ 재생', () => GH.player.playProgression(A.toPlayable(chords, seq), { tempo: state.tempo || P.tempo || 110, style: state.style || P.style || 'pop', loop: state.loop, metronome: state.metronome, onChord: i => { strip.setCurrent(i); chart.querySelectorAll('.bar').forEach(b => b.classList.remove('current')); if (i >= 0 && cellsByChord[i]) cellsByChord[i].classList.add('current'); } }), 'primary'),
       A.stopBtn(),
-      h('label', null, '템포', GH.ui.rangeNumber({ value: tempo, min: 40, max: 280, suffix: 'BPM', label: '템포', onInput: v => { state.tempo = v; } })),
-      h('label', null, '스타일 / 그루브', select({ options: [['pop', 'Pop'], ['rock', 'Rock'], ['ballad', 'Ballad'], ['soul', 'Neo Soul'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa Nova'], ['funk', 'Funk'], ['gospel', 'Gospel'], ['worship', 'Worship (CCM)']].map(([v, l]) => ({ value: v, label: l })), value: style, onChange: v => { state.style = v; } })),
-      h('label', null, h('input', { type: 'checkbox', checked: state.loop, onchange: e => { state.loop = e.target.checked; } }), '루프'),
-      h('label', null, h('input', { type: 'checkbox', checked: state.metronome, onchange: e => { state.metronome = e.target.checked; } }), '클릭'),
-      h('label', null, '키', A.rootSelect(key, v => { GH.state.set({ key: v }); GH.router.go(detailPath(P.id), { key: v, genre: backQuery.genre }); })),
       h('a', { class: 'btn small', href: A.backingHref(P.id, key) }, '백킹 트랙 →'));
     el.appendChild(tb);
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'toolbar' },
+        h('label', null, '키', A.rootSelect(key, v => { GH.state.set({ key: v }); GH.router.go(detailPath(P.id), { key: v, genre: backQuery.genre }); })),
+        h('label', null, '스타일 / 그루브', select({ options: [['pop', 'Pop'], ['rock', 'Rock'], ['ballad', 'Ballad'], ['soul', 'Neo Soul'], ['swing', 'Swing'], ['shuffle', 'Shuffle'], ['bossa', 'Bossa Nova'], ['funk', 'Funk'], ['gospel', 'Gospel'], ['worship', 'Worship (CCM)']].map(([v, l]) => ({ value: v, label: l })), value: style, onChange: v => { state.style = v; } })),
+        h('label', null, '템포', GH.ui.rangeNumber({ value: tempo, min: 40, max: 280, suffix: 'BPM', label: '템포', onInput: v => { state.tempo = v; } }))),
+      h('div', { class: 'more-checks' },
+        h('label', null, h('input', { type: 'checkbox', checked: state.loop, onchange: e => { state.loop = e.target.checked; } }), '루프'),
+        h('label', null, h('input', { type: 'checkbox', checked: state.metronome, onchange: e => { state.metronome = e.target.checked; } }), '클릭'))));
     el.appendChild(strip);
     el.appendChild(h('div', { style: 'margin:8px 0' }, A.fnLegend()));
     el.appendChild(h('h2', null, '코드 차트'));
     el.appendChild(chart);
-    el.appendChild(h('h2', null, '하모닉 펑션'));
-    el.appendChild(h('div', { class: 'fn-cycle' }, chords.map((c, i) => [h('span', { class: 'node', style: 'background:var(--iv-' + (c.fn === 'T' ? '5' : c.fn === 'S' ? '3' : c.fn === 'D' ? '1' : 't') + ')' }, (c.fn || 'X') + ' ' + c.symbol), i < chords.length - 1 ? h('span', null, '→') : null]).flat()));
 
     const deepV = h('div');
     deepV.appendChild(h('div', { class: 'toolbar' }, h('label', null, '보이싱 타입', select({ options: [{ value: 'drop2', label: '드롭 2' }, { value: 'drop3', label: '드롭 3' }, { value: 'shell', label: '셸·가이드 톤' }], value: state.vlKind, onChange: v => { state.vlKind = v; const nextSets = v === 'drop3' ? ['6-4-3-2', '5-3-2-1'] : ['6-5-4-3', '5-4-3-2', '4-3-2-1']; if (!nextSets.includes(state.vlSet)) state.vlSet = nextSets[0]; GH.router.rerender(); } })), h('label', null, '현 세트', select({ options: voiceSets, value: state.vlSet, onChange: v => { state.vlSet = v; GH.router.rerender(); } })), h('a', { class: 'btn small', href: A.voicingsHref(chords[0].root, chords[0].qId, 'advanced') }, '첫 코드 확장 보이싱 →')));
