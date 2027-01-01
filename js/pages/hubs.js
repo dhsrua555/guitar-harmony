@@ -74,5 +74,5 @@
   } });
   GH.pages['/practice'] = GH.pages['/technique'] = hub('연습', ko => ko + '로 손과 귀를 푸는 곳이에요. 처음이면 오늘의 루틴부터 하세요.', practiceItems);
   GH.pages['/theory'] = hub('코드·화성', ko => ko + '에서 코드와 음이 어디 있는지 찾고, 왜 그렇게 들리는지 배워요.', harmonyItems);
-  ['guitar', 'bass', 'keys', 'drums', 'vocal'].forEach(id => { GH.pages['/' + id] = hub(secOf(id).label, () => secOf(id).desc, inst => once([...practiceItems(inst), ...inMenu(secOf(inst).items, 'harmony')])); });
+  Object.entries({ guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬' }).forEach(([id, ko]) => { GH.pages['/' + id] = hub(ko, () => secOf(id).desc, inst => once([...practiceItems(inst), ...inMenu(secOf(inst).items, 'harmony')])); });
 })();

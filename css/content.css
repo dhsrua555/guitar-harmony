@@ -100,7 +100,7 @@ input[type=checkbox] { width:17px; height:17px; accent-color:var(--brand); }
 .num-group-title { font-weight:500; }
 .inline-field { display:inline-flex; align-items:center; gap:7px; color:var(--fg-muted); font-size:.83rem; font-weight:500; }
 .met-bpm-field { height:auto; border-color:var(--line); border-radius:22px; }
-.met-bpm-field .num-input { height:auto; padding:2px 0; font-family:var(--display-ko); font-size:clamp(2.8rem,8vw,4.2rem); font-weight:900; line-height:1.05; }
+.met-bpm-field .num-input { height:auto; padding:2px 0; font-family:var(--num); font-size:clamp(2.8rem,8vw,4.2rem); font-weight:800; line-height:1.25; }
 .met-bpm-field .num-step { width:42px; height:auto; align-self:stretch; font-size:1.4rem; }
 /* Tables and interval labels */
 .table { width:100%; border-collapse:collapse; background:var(--bg-elev); font-size:.86rem; }
@@ -1018,7 +1018,7 @@ details.tech-cat[open] .tech-cat-chev { transform:rotate(90deg); }
 }
 /* 칸이 많은 표는 폰에서 한 줄을 카드 하나로: 칸 이름을 값 앞에 붙여 옆으로 끌지 않고 읽는다 (js/ui.js table 의 data-th) */
 .table-wrap { overflow:hidden; }
-@media (max-width:620px) {
+@media (max-width:959px) {
   .table-wrap.wide thead { display:none; }
   .table-wrap.wide table,.table-wrap.wide tbody { display:block; }
   .table-wrap.wide tr { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:9px 12px; border-bottom:1px solid var(--line); }
