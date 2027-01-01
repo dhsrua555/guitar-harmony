@@ -18,6 +18,7 @@
   uniform float uFeather, uDpr, uTime, uDim, uMix, uRedMotion, uFillMix;
   uniform sampler2D uA, uABlur, uB, uBBlur, uSdf;
   uniform vec4 uRect[${MAX}];
+  uniform vec2 uCalmK; uniform vec3 uDarkK; /* 내용 · 글자 뒤의 사진: 밝기 배율, 밝기 상한(sRGB), 흐림 */
   uniform vec4 uOpt[${MAX}];       /* radius, frost, dark, lift */
   uniform int uN;
   uniform vec4 uCalmBox;           /* 악기 그림 뒤 블러+암부 영역 (x, y, w, h in fb px) */
@@ -99,10 +100,10 @@
       if (cm > 0.001) {
         c = mix(c, blurred, cm * 0.96);
         /* 부드럽게 어둡히고, 그림 영역 내부의 잔여 밝은 픽셀을 14% 이하로 부드럽게 압축 */
-        c *= mix(1.0, 0.16, cm);
+        c *= mix(1.0, uCalmK.x, cm);
         float cl = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        if (cl > 0.08) {
-          c *= mix(1.0, 0.08 / cl, smoothstep(0.35, 0.90, cm));
+        if (cl > uCalmK.y) {
+          c *= mix(1.0, uCalmK.y / cl, smoothstep(0.35, 0.90, cm));
         }
       }
     }
@@ -120,11 +121,11 @@
       txtDark = max(txtDark, m);
     }
     if (txtDark > 0.001) {
-      c = mix(c, blurred, txtDark * 0.45);
-      c *= mix(1.0, 0.24, txtDark);
+      c = mix(c, blurred, txtDark * uDarkK.z);
+      c *= mix(1.0, uDarkK.x, txtDark);
       float tl = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      if (tl > 0.045) {
-        c *= mix(1.0, 0.045 / tl, smoothstep(0.45, 0.95, txtDark));
+      if (tl > uDarkK.y) {
+        c *= mix(1.0, uDarkK.y / tl, smoothstep(0.45, 0.95, txtDark));
       }
     }
 
@@ -491,6 +492,8 @@
       gl.uniform1f(u('uTime'), S.time);
       gl.uniform1f(u('uDim'), S.dim);
       gl.uniform1f(u('uFeather'), S.feather || 190);
+      gl.uniform2fv(u('uCalmK'), S.calmK || [0.16, 0.08]);
+      gl.uniform3fv(u('uDarkK'), S.darkK || [0.24, 0.045, 0.45]);
       gl.uniform1f(u('uMix'), S.mix);
       gl.uniform1f(u('uRedMotion'), S.reducedMotion);
       gl.uniform1f(u('uPaused'), S.paused);

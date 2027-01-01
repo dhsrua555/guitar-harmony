@@ -75,6 +75,7 @@
     if (!G.ok) return;
     G.S.light = L.rgb; G.S.focal = tall.matches ? L.focal : [0.5, 0.5];
     G.S.dim = home ? 1 : 0.85; G.S.feather = home ? 190 : wide.matches ? 110 : 36;
+    G.S.calmK = home ? null : [0.5, 0.2]; G.S.darkK = home ? null : [0.5, 0.2, 0.9];
     G.S.reducedMotion = still.matches ? 1 : 0;
     G.setPhoto('img/stage/' + id + '.webp', instant).then(frame, () => {});
   }
@@ -187,7 +188,7 @@
     $('gl').addEventListener('webglcontextlost', () => { G = { ok: false }; looks(); });
     new ResizeObserver(sync).observe(document.body); new ResizeObserver(frame).observe($('pg-pin')); new ResizeObserver(frame).observe($('pager'));
     document.addEventListener('visibilitychange', frame);
-    new MutationObserver(frame).observe($('app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-letter', 'class'] });
+    new MutationObserver(() => { if (letterEl()) frame(); }).observe($('app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-letter', 'class'] });
     wide.addEventListener('change', () => GH.router.rerender());
     if (document.fonts) document.fonts.ready.then(sync);
   }
