@@ -270,7 +270,7 @@
     if (!el || !el.root.isConnected) return;
     const c = CHORDS[S.at], nx = CHORDS[(S.at + 1) % 4], V = VIEW[inst], n = S.count;
     const word = n ? ['하나', '둘', '셋', '넷'][n - 1] : S.on ? S.beat + '박째' : '4박';
-    const G = GH.shell.glass(); if (G.ok) G.setGlyph(c.sym, FONT);
+    const G = GH.shell.glass(); if (G.ok) G.setGlyph(c.sym, GH.shell.FONT);
     el.letter.textContent = c.sym; el.next.textContent = nx.sym; el.nextSol.textContent = nx.sol;
     el.rail.forEach((b, i) => { const on = i === S.at, to = i === (S.at + 1) % 4; b.classList.toggle('on', on); b.classList.toggle('nx', to); b.setAttribute('aria-current', on ? 'true' : 'false'); b.firstChild.textContent = on ? '지금' : to ? '다음' : (i + 1) + '마디'; });
     el.beats.forEach(box => { box.firstChild.textContent = word; box.querySelectorAll('.st-pip').forEach((p, i) => { const k = n || (S.on ? S.beat : 0); p.classList.toggle('past', i + 1 < k); p.classList.toggle('now', i + 1 === k); }); });
@@ -284,7 +284,6 @@
     el.play.classList.toggle('on', S.on); el.play.lastChild.textContent = S.on ? '멈춤' : '같이 연주'; el.play.firstChild.replaceWith(GH.icon(S.on ? 'stop' : 'play'));
     el.bpm.textContent = S.bpm; el.mute.setAttribute('aria-pressed', S.mute ? 'true' : 'false');
   }
-  const FONT = '900 SIZE Nunito, "Noto Sans KR", sans-serif';
   /* 유리 글자가 들어갈 자리, 그림 뒤를 가라앉힐 자리, 글이 놓이는 띠 (js/glass.js) */
   function zones() {
     const G = GH.shell.glass(), r = el.slot.getBoundingClientRect(), f = el.side.getBoundingClientRect(), t = el.rail[0].parentNode.getBoundingClientRect();
@@ -324,7 +323,7 @@
       root.appendChild(h('div', { class: 'st-dock', 'data-pin': '' }, e.play,
         h('div', { class: 'st-tempo', role: 'group', 'aria-label': '템포' }, btn('', '느리게', () => setBpm(S.bpm - 4), '−'), h('span', null, e.bpm, h('small', null, ' BPM')), btn('', '빠르게', () => setBpm(S.bpm + 4), '+')),
         e.mute, h('a', { class: 'st-more', href: '#/backing' }, '다른 진행')));
-      if (GH.shell.glass().ok) GH.shell.glass().prebuild(CHORDS.map(c => c.sym), FONT);
+      if (GH.shell.glass().ok) GH.shell.glass().prebuild(CHORDS.map(c => c.sym), GH.shell.FONT);
       GH.shell.setStage({ step, zones }); show();
       if (again) { again = false; setTimeout(start); }
     }

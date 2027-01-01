@@ -15,7 +15,7 @@
   const FS = `#version 300 es
   precision highp float;
   uniform vec2 uRes, uSizeA, uSizeB, uFocal;
-  uniform float uFrost, uDpr, uTime, uDim, uMix, uRedMotion, uFillMix;
+  uniform float uFeather, uDpr, uTime, uDim, uMix, uRedMotion, uFillMix;
   uniform sampler2D uA, uABlur, uB, uBBlur, uSdf;
   uniform vec4 uRect[${MAX}];
   uniform vec4 uOpt[${MAX}];       /* radius, frost, dark, lift */
@@ -87,7 +87,7 @@
     vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
     vec3 sharp = photo(px, 0.0);
     vec3 blurred = photo(px, 1.0);
-    vec3 c = mix(sharp, blurred, uFrost);
+    vec3 c = sharp;
 
     /* 0a. 악기 그림(지판/건반/드럼/보컬) 뒤: 경계 없는 부드러운 블러 + 근흑색 페이드 (회색조 최대 25% 미만 보장) */
     if (uCalmBox.z > 2.0 && uCalmBox.w > 2.0) {
@@ -95,7 +95,7 @@
       vec2 cq = px - uCalmBox.xy - ch;
       float cr = min(38.0 * uDpr, min(ch.x, ch.y));
       float dc = box(cq, ch, cr);
-      float cm = smoothstep(190.0 * uDpr, -12.0 * uDpr, dc);
+      float cm = smoothstep(uFeather * uDpr, -12.0 * uDpr, dc);
       if (cm > 0.001) {
         c = mix(c, blurred, cm * 0.96);
         /* 부드럽게 어둡히고, 그림 영역 내부의 잔여 밝은 픽셀을 14% 이하로 부드럽게 압축 */
@@ -490,7 +490,7 @@
       gl.uniform1f(u('uDpr'), dpr);
       gl.uniform1f(u('uTime'), S.time);
       gl.uniform1f(u('uDim'), S.dim);
-      gl.uniform1f(u('uFrost'), S.frost || 0);
+      gl.uniform1f(u('uFeather'), S.feather || 190);
       gl.uniform1f(u('uMix'), S.mix);
       gl.uniform1f(u('uRedMotion'), S.reducedMotion);
       gl.uniform1f(u('uPaused'), S.paused);
