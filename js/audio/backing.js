@@ -131,6 +131,7 @@
       A.bass(e.midi, at + swingT(e.t, sw) * beat + laidBack + human(.003), Math.max(.12, e.d * beat * .93), { gain: e.g * (1 + human(.035)), bus: 'bass', inst: S.bassInst });
     });
   }
+  const late = () => !!st.need && st.need.some(id => GH.samples.status(id) !== 'ready');
   function tick() {
     if (st.playing !== true) return;
     const A = GH.audio; const now = A.now(); const beat = 60 / st.tempo;
@@ -139,6 +140,7 @@
         if (!st.opts.loop) { const endAt = st.nextTime; schedule(() => { if (st.playing) stop(); }, endAt + 0.1); st.playing = 'ending'; return; }
         st.nextIndex = 0; st.pass++;
       }
+      if (st.nextIndex === 0 && st.need) GH.samples.hold = late();
       const item = st.items[st.nextIndex];
       scheduleItem(st.nextIndex, st.nextTime, st.nextBeat);
       st.nextTime += item.beats * beat; st.nextBeat += item.beats; st.nextIndex++;
@@ -154,14 +156,19 @@
     const playable = GH.app.toPlayable(opts.chords, opts.voicings);
     st.items = opts.chords.map((c, i) => ({ symbol: c.symbol, root: c.root, rootPc: c.rootPc, qId: c.qId, fn: c.fn, roman: c.roman, beats: c.beats || 4, midi: playable[i].midi, bassMidi: playable[i].bass - 12 }));
     st.pass = 0; st.nextIndex = 0; st.nextBeat = 0;
-    /* 녹음을 아직 못 풀었으면 잠깐(최대 2.5초) 기다렸다가 시작해서, 첫 마디만 합성음으로 나오는 일이 없게 */
+    /* 녹음을 아직 못 풀었으면: 세는 박이 있으면 바로 세기 시작하고 그동안 받는다. 그래도 늦으면 그 한 바퀴는 합성음으로 끝까지 가고
+       다음 바퀴 첫 박에서 녹음으로 바꾼다 (tick). 세는 박이 없으면 잠깐(최대 2.5초) 기다렸다가 시작한다 */
     const Smp = GH.samples;
+    st.need = null;
     if (Smp && Smp.enabled()) {
-      const need = [opts.drums !== false && 'drums', opts.bass !== false && (STYLES[st.style].bassInst || 'bass'), opts.comp !== false && (GH.state.compId ? GH.state.compId() : 'steel')].filter(Boolean);
-      if (need.some(id => Smp.status(id) !== 'ready')) {
-        st.playing = 'loading';
-        Smp.whenReady(need, 2500).then(() => { if (st.playing === 'loading' && st.opts === opts) begin(A, opts); });
-        return st;
+      const need = st.need = [opts.drums !== false && 'drums', opts.bass !== false && (STYLES[st.style].bassInst || 'bass'), opts.comp !== false && (GH.state.compId ? GH.state.compId() : 'steel')].filter(Boolean);
+      if (late()) {
+        const wait = Smp.whenReady(need, 2500);
+        if (!opts.countIn) {
+          st.playing = 'loading';
+          wait.then(() => { if (st.playing === 'loading' && st.opts === opts) begin(A, opts); });
+          return st;
+        }
       }
     }
     begin(A, opts);
@@ -180,7 +187,7 @@
   }
   function stop() {
     const was = st.playing;
-    st.playing = false;
+    st.playing = false; if (GH.samples) GH.samples.hold = false;
     if (st.timer) { clearInterval(st.timer); st.timer = null; }
     st.timers.forEach(clearTimeout); st.timers = [];
     if (was) { GH.audio.stopAll(); const o = st.opts; if (o && o.onChord) o.onChord(-1); if (o && o.onBeat) o.onBeat(-1); if (o && o.onStop) o.onStop(); GH.events.emit('backing-stop'); }

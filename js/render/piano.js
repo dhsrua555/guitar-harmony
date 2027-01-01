@@ -1,4 +1,4 @@
-/* SVG 피아노 건반 (손그림 선) */
+/* SVG 피아노 건반 */
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};
@@ -37,12 +37,10 @@
       const activate = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (e.type === 'keydown') e.preventDefault(); if (playable && GH.audio) { GH.audio.pluck(m, GH.audio.now(), 1.4, { gain: 0.9, preset: opts.preset }); flash(g); } if (opts.onClick) opts.onClick(m); };
       const g = svg('g', { class: i ? (i.cls || 'iv-s') : '', onclick: clickable ? activate : null, onkeydown: opts.onClick ? activate : null, tabindex: opts.onClick ? 0 : null, role: opts.onClick ? 'button' : null, 'aria-label': opts.onClick ? N.pretty(N.midiName(m, opts.pref || 'sharp')) : null, style: clickable ? 'cursor:pointer' : '' });
       g.appendChild(svg('rect', { class: 'black' + (i ? ' on' : ''), x: bx, y: 1, width: BW, height: BH, rx: 2 }));
-      if (!i) g.appendChild(S().path(S().hatch(bx + 2, 3, BW - 4, BH - 6, { gap: 3.2 }), 'sk-hatch'));
       g.appendChild(S().path(S().rect(bx, 1, BW, BH, { passes: 1, bow: 0.4, overshoot: 0.6 }), 'sk-key'));
       if (i) g.appendChild(svg('text', { class: 'onblack', x: bx + BW / 2, y: BH - 6 }, i.label));
       el.appendChild(g); keyEls[m] = g;
     }
-    S().grain(el, W, H);
     let cur = [];
     el.highlightMany = ms => { cur.forEach(g => g.classList.remove('current')); cur = (ms || []).map(m => keyEls[m]).filter(Boolean); cur.forEach(g => g.classList.add('current')); };
     return el;

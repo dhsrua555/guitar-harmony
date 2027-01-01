@@ -358,7 +358,7 @@
     jam(w, ctx) {
       const off = { bass: 'bass', keys: 'comp', drums: 'drums' }[(ctx && ctx.sess) || 'guitar'];
       return h('div', { class: 'grid cols-2' }, w.links.map(x => h('a', { class: 'card link jam-card', href: GH.router.href('/backing', Object.assign({ id: x.href[0], key: x.href[1], style: x.href[2] }, off ? { off } : {})) },
-        h('span', { class: 'eyebrow' }, 'BACKING TRACK'), h('div', { class: 'title' }, x.title), h('p', { class: 'muted' }, (x.by && x.by[ctx && ctx.sess]) || x.desc), h('span', { class: 'btn small primary' }, '▶ MR 열기'))));
+        h('div', { class: 'title' }, x.title), h('p', { class: 'muted' }, (x.by && x.by[ctx && ctx.sess]) || x.desc), h('span', { class: 'btn small primary' }, '▶ MR 열기'))));
     },
     /* 기본기 연습 하나를 레슨 안에서: 악보 + 악기 그림 + 메트로놈 재생 (기본기 연습 페이지와 같은 엔진) */
     practice(w) {
@@ -484,16 +484,12 @@
   }
 
   /* ---- 레슨 페이지 ---- */
-  /* ---- 세션 고르기 줄 (코스 목록 · 레슨 위) ---- */
-  function sessSwitch(sess, onPick) {
-    return h('div', { class: 'course-sess', role: 'group', 'aria-label': '어떤 악기로 배울까요' },
-      h('span', { class: 'course-sess-lab' }, '배우는 악기'),
-      SESS_IDS.map(s => h('button', { class: 'chip' + (s === sess ? ' active' : ''), type: 'button', 'aria-pressed': s === sess ? 'true' : 'false', onclick: () => { if (s !== sess) onPick(s); } }, GH.icon(META(s).icon, { cls: 'chip-ic' }), META(s).ko)));
-  }
   /* 다른 세션 코스로 옮길 때: 같은 레슨이 있으면 그대로, 없으면 같은 장의 같은 순서 */
-  function sameSpot(sess, n, i) {
-    const ch = chaptersFor(sess).find(c => c.n === n) || chaptersFor(sess)[0];
-    return (ch.lessons[i] || ch.lessons[0]).id;
+  function spotFor(route, s) {
+    const id = route.path.split('/')[2], at = indexOf(currentSess(route.query)).find(x => x.l.id === id);
+    if (inCourse(s, id) || !at) return ['/learn/' + id, { s }];
+    const ch = chaptersFor(s).find(c => c.n === at.ch.n) || chaptersFor(s)[0];
+    return ['/learn/' + (ch.lessons[at.i] || ch.lessons[0]).id, { s }];
   }
 
   /* ---- 레슨 페이지 ---- */
@@ -509,11 +505,9 @@
     const prev = I[k - 1], next = I[k + 1];
     el.classList.add('lesson-page');
     el.appendChild(h('nav', { class: 'lesson-crumb', 'aria-label': '레슨 위치' }, h('a', { href: '#/learn' }, '기초 코스' + (sess !== 'guitar' ? ' · ' + M.ko : '')), h('span', { 'aria-hidden': 'true' }, '/'), h('span', null, ch.n + '장 ' + ch.title)));
-    el.appendChild(sessSwitch(sess, s => { chooseSess(s); GH.router.go('/learn/' + (inCourse(s, l.id) ? l.id : sameSpot(s, ch.n, i)), s === 'guitar' ? { s: 'guitar' } : { s }); }));
     el.appendChild(h('ol', { class: 'lesson-steps', 'aria-label': ch.title + ' 레슨' }, ch.lessons.map((x, j) => h('li', { class: (j === i ? 'current' : '') + (isDone(x.id) ? ' done' : '') },
       h('a', { href: href(x.id, sess), 'aria-current': j === i ? 'page' : null, title: x.title }, h('span', { class: 'n' }, isDone(x.id) ? '✓' : String(j + 1)), h('span', { class: 't' }, x.title.split(':')[0]))))));
     el.appendChild(h('header', { class: 'lesson-head' },
-      h('span', { class: 'eyebrow' }, 'LESSON ' + pad(k + 1) + ' · ' + ch.en),
       h('h1', null, l.title), h('p', { class: 'lesson-lead' }, l.lead)));
     const G = GH.guide, M1 = G && G.missionFor({ path: '/learn/' + l.id, query: q });
     if (k && M1 && M1.first && !isDone(l.id)) el.appendChild(h('p', { class: 'muted small' }, '앞 레슨을 안 봤어도 괜찮아요. 처음이면 여기부터 시작해도 돼요.'));
@@ -555,9 +549,8 @@
     const I = indexOf(sess); const total = I.length, done = I.filter(x => isDone(x.l.id)).length;
     const nx = nextLesson(sess);
     const wrap = h('section', { class: 'section course-overview' });
-    wrap.appendChild(h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'BEGINNER COURSE' + (sess !== 'guitar' ? ' · ' + (M.en || sess.toUpperCase()) : '')), h('h2', null, '기초 코스' + (sess !== 'guitar' ? ' · ' + M.ko : '')),
+    wrap.appendChild(h('div', { class: 'display-head compact' }, h('h2', null, '기초 코스' + (sess !== 'guitar' ? ' · ' + M.ko : '')),
       h('p', null, (M.desc ? M.desc + ' ' : '') + '1장부터 순서대로 따라오면 돼요.')));
-    wrap.appendChild(sessSwitch(sess, s => { chooseSess(s); GH.router.rerender(); }));
     wrap.appendChild(h('div', { class: 'course-resume card' },
       h('div', null, h('b', null, done ? '레슨 ' + total + '개 중 ' + done + '개를 마쳤어요' : '총 ' + total + '개 레슨 · 한 레슨 5~10분'),
         h('div', { class: 'course-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done }, h('i', { style: 'width:' + Math.round(done / total * 100) + '%' }))),
@@ -579,12 +572,12 @@
     const prof = GH.guide && GH.guide.profile ? GH.guide.profile() : null;
     if (prof && ['theory', 'player', 'advanced'].includes(prof.level)) return null;
     if (ch.lessons.every(x => isDone(x.id))) return null;
-    return h('div', { class: 'course-hint' }, h('span', { class: 'lesson-ic', 'aria-hidden': 'true' }, GH.icon('learn')),
+    return h('div', { class: 'course-hint' },
       h('p', null, h('b', null, '처음이라면 '), '이 페이지는 전체를 모아 둔 자료실이에요. 기초 코스 ' + ch.n + '장 「' + ch.title + '」에서 한 장씩 먼저 익히면 훨씬 쉬워요.'),
       h('a', { class: 'btn small primary', href: href(l.id, sess) }, l.title.split(':')[0] + ' 레슨 →'));
   }
   function resetCourse() { progress = { done: {} }; save(); GH.events.emit('course', progress); }
-  GH.course = { overview, hint, next: nextLesson, isDone, setDone, reset: resetCourse, WIDGETS, SESSIONS: SESS_IDS, meta: META, currentSess, chooseSess, missionIdOf,
+  GH.course = { overview, hint, next: nextLesson, isDone, setDone, reset: resetCourse, WIDGETS, SESSIONS: SESS_IDS, meta: META, currentSess, chooseSess, spotFor, missionIdOf,
     lessons: () => Object.keys(BASE).map(id => BASE[id]), chapters: sess => chaptersFor(sess || 'guitar'), index: sess => indexOf(sess || 'guitar'),
     href: (id, sess) => href(id, sess) };
 })();

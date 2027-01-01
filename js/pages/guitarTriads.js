@@ -16,7 +16,6 @@
       const go = patch => GH.router.go('/guitar/triads', Object.assign({ root, q, arpQ }, patch));
       const pref = A.pref(root);
       el.appendChild(h('h1', null, '트라이어드와 아르페지오'));
-      if (GH.instView) el.appendChild(GH.instView.switcher('triads', 'guitar'));
       el.appendChild(h('p', { class: 'muted' }, '트라이어드는 음 세 개로 된 가장 기본 코드예요. 같은 코드를 줄 세 개씩 묶어 여러 자리에서 잡아 보고, 아르페지오로 한 음씩도 쳐 봅니다.'));
       if (!GH.state.isStandardTuning()) el.appendChild(GH.ui.notice('트라이어드 코드 폼은 스탠다드 튜닝 기준입니다. 아래 아르페지오 지판과 포지션은 현재 튜닝(' + GH.state.TUNINGS[st.tuning].label + ')에 맞춰 표시합니다.'));
       const tb = h('div', { class: 'toolbar' },

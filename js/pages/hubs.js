@@ -26,21 +26,15 @@
   ];
 
   const I = (name, o) => GH.icon(name, o);
-  /* 허브 머리: 큰 영문 글자 + 한글 제목 + 섹션 아이콘 원 */
-  function hubHead(sec, title, desc) {
-    return h('header', { class: 'hub-head hub-' + sec.color },
-      h('div', { class: 'hub-head-copy' }, h('span', { class: 'hub-en', 'aria-hidden': 'true' }, sec.en), h('h1', null, title), h('p', null, desc)),
-      h('span', { class: 'hub-head-ic', 'aria-hidden': 'true' }, I(sec.icon, { stroke: 1.5 })));
-  }
-  const goArrow = () => h('span', { class: 'path-go', 'aria-hidden': 'true' }, I('arrow'));
-
   GH.pages['/learn'] = {
     title: '배우기',
     render(el, params) {
-      const A = GH.app; const sec = A.SECTIONS.find(x => x.id === 'learn'); const qt = params.query && params.query.tab, tab = qt === 'plan' || qt === 'next' ? qt : 'course';
-      el.appendChild(hubHead(sec, '배우기: 처음부터 차근차근', '음악이 처음이면 기초 코스 1장부터. 레슨 하나에 개념 하나씩, 읽고 듣고 내 악기로 해 본 뒤 짧은 문제로 확인해요.'));
+      const A = GH.app; const qt = params.query && params.query.tab, tab = qt === 'plan' || qt === 'next' ? qt : 'course';
+      el.appendChild(h('h1', null, '배우기'));
+      el.appendChild(h('p', null, '음악이 처음이면 기초 코스 1장부터. 레슨 하나에 개념 하나씩, 읽고 듣고 내 악기로 해 본 뒤 짧은 문제로 확인해요.'));
       const bar = GH.ui.tabs([{ id: 'course', label: '기초 코스' }, { id: 'plan', label: '나를 위한 경로' }, { id: 'next', label: '코스 다음 단계' }], tab, id => GH.router.go('/learn', { tab: id === 'course' ? null : id }));
       bar.classList.add('learn-tabs'); el.appendChild(bar);
+      el.appendChild(h('div', { class: 'row side-links' }, h('a', { href: '#/songs' }, I('songs'), '곡 분석'), h('a', { href: '#/glossary' }, I('book'), '용어집')));
       if (tab === 'course') { if (GH.course) el.appendChild(GH.course.overview()); return; }
       if (tab === 'plan') { if (GH.guide) el.appendChild(GH.guide.planSection()); return; }
       el.appendChild(h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'ROADMAP'), h('h2', null, '기초 코스 다음: 6단계 로드맵'), h('p', null, '기초 코스에서 익힌 것을 실제 도구와 퀴즈로 넓혀 가는 화성학 순서예요 (모든 세션 공통). 각 단계의 첫 링크는 해당 기초 코스 장으로 이어집니다.')));
@@ -57,63 +51,28 @@
     }
   };
 
-  function hub(id, extra, top) {
-    return {
-      title: { guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬', theory: '화성학', practice: '연습' }[id],
-      render(el) {
-        const A = GH.app; const sec = A.SECTIONS.find(x => x.id === id);
-        el.appendChild(hubHead(sec, sec.label, sec.desc));
-        /* 세션 허브: 내 악기와 같은지 알려 주고, 다르면 한 번에 바꾸기 */
-        const MS = GH.mode && GH.guide && GH.guide.SESSIONS.find(s => s.id === id);
-        if (MS) {
-          const cur = GH.mode.get(), CS = GH.guide.SESSIONS.find(s => s.id === cur), J = GH.guide.josa;
-          el.appendChild(h('div', { class: 'hub-mode' + (cur === id ? ' mine' : '') }, I(MS.icon, { cls: 'hub-mode-ic' }),
-            cur === id ? h('span', null, h('b', null, J(MS.ko, '이', '가') + ' 내 악기예요.'), ' 소리 · 기초 코스 · 추천 · 백킹 트랙이 ' + MS.ko + '에 맞춰져 있어요.')
-              : h('span', null, (CS ? '지금 내 악기는 ' + J(CS.ko, '이에요', '예요') + '. ' : '') + '여기서는 ' + MS.ko + ' 연습을 그대로 둘러볼 수 있어요. 내 악기로 바꾸면 기초 코스 · 추천 · 백킹 트랙까지 ' + MS.ko + '에 맞춰져요.'),
-            cur === id ? null : h('button', { class: 'btn small primary', type: 'button', onclick: () => GH.mode.set(id) }, J(MS.ko, '을', '를') + ' 내 악기로')));
-        }
-        if (top) top(el);
-        const basic = sec.items.filter(it => it[2] <= 2), more = sec.items.filter(it => it[2] > 2);
-        let n = 0;
-        const card = ([p, label, level, desc]) => { n++; return h('a', { href: '#' + p, class: 'card link hub-card' },
-          h('div', { class: 'hub-card-top' }, h('span', { class: 'hub-ic', 'aria-hidden': 'true' }, I(GH.icon.forRoute(p))), h('span', { class: 'hub-num', 'aria-hidden': 'true' }, String(n).padStart(2, '0'))),
-          h('div', { class: 'title' }, label), h('p', null, A.PLAIN[p] ? h('b', null, A.PLAIN[p]) : null, desc),
-          h('div', { class: 'hub-card-foot' }, A.levelBadge(level), goArrow())); };
-        el.appendChild(h('section', { class: 'section reveal' }, h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'BASICS'), h('h2', null, '기초부터')), h('div', { class: 'grid cols-3 hub-grid' }, basic.map(card))));
-        if (more.length) el.appendChild(h('section', { class: 'section reveal' }, h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'GO DEEPER'), h('h2', null, '더 깊이')), h('div', { class: 'grid cols-3 hub-grid' }, more.map(card))));
-        if (extra) extra(el);
-      }
-    };
-  }
-  /* 악기 홈 맨 위: 처음이라면 이 악기로 배우는 기초 코스 */
-  const courseCard = id => el => {
-    const C = (GH.data.courseSessions || {})[id]; if (!C) return;
-    const first = C.chapters ? C.chapters[0].lessons[0] : 'notes';
-    el.appendChild(h('a', { class: 'card link hub-course', href: '#/learn/' + first + '?s=' + id }, h('span', { class: 'eyebrow' }, 'BEGINNER COURSE'), h('div', { class: 'title' }, '처음이라면: ' + C.ko + ' 기초 코스 6장'), h('p', null, C.desc), h('span', { class: 'btn small primary' }, '1장 시작 →')));
+  /* ---- 연습 · 코드 · 화성: 고른 악기로 할 수 있는 것을 한 화면의 타일로 ---- */
+  const tile = ([path, label, level, line]) => h('a', { class: 'tile', href: '#' + path },
+    h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, I(GH.icon.forRoute(path.split('?')[0]))),
+    h('span', { class: 'tile-body' }, h('b', null, label), h('small', null, line || GH.app.PLAIN[path] || '')),
+    level ? h('span', { class: 'tile-lv' }, GH.ui.LEVELS[level].ko) : null);
+  const secOf = id => GH.app.SECTIONS.find(s => s.id === id);
+  const byLevel = (a, b) => (a[2] || 0) - (b[2] || 0);
+  /* 여러 메뉴에 겹치는 것(백킹 트랙 · 음감)은 한 번만 */
+  const inMenu = (items, menu) => items.filter(([p]) => GH.shell.menuOf(p) === menu);
+  const once = items => items.filter((x, i) => items.findIndex(y => y[0] === x[0]) === i);
+  const practiceItems = inst => {
+    const R = GH.data.techRoutines.find(r => r.inst === inst);
+    return once([['/technique/' + inst + '?r=' + R.id, '오늘의 루틴', 1, R.min + '분 동안 순서대로 따라 하기'],
+      ...inMenu(secOf(inst).items, 'practice').filter(x => x[0] !== '/ear').sort(byLevel), ['/ear', '음감 퀴즈', 1], ['/rhythm?tab=tap', '박자 맞춰 치기', 1, '나오는 리듬을 그대로 따라 치기'], ['/backing', '백킹 트랙', 2],
+      ...(inst === 'guitar' || inst === 'bass' ? [['/learn/' + (inst === 'bass' ? 'bass-strings?s=bass' : 'tuning?s=guitar'), '튜너', 1, '줄 음 맞추기 (마이크 사용)']] : [])]);
   };
-  GH.pages['/guitar'] = hub('guitar', el => {
-    const A = GH.app; const key = A.key();
-    el.appendChild(section('바로 가기', h('div', { class: 'toc' },
-      h('a', { href: A.voicingsHref(key, 'maj', 'basic') }, GH.notes.pretty(key) + ' 기본 코드 폼'), h('a', { href: A.scaleHref('minor_pent', key) }, GH.notes.pretty(key) + ' 마이너 펜타토닉'), h('a', { href: A.scaleHref('ionian', key) }, GH.notes.pretty(key) + ' 메이저 스케일'), h('a', { href: '#/guitar/licks?genre=blues' }, '블루스 릭'), h('a', { href: A.voicingsHref(key, '7', 'advanced') + '&types=drop2' }, '도미넌트 7th 드롭 2'))));
-  }, courseCard('guitar'));
-  /* 세션 허브: 오늘의 루틴 바로 가기 + 자주 쓰는 연습 */
-  const sessionHub = (id, links) => hub(id, el => {
-    const R = (GH.data.techRoutines || []).filter(r => r.inst === id);
-    const exs = (GH.data.technique || []).filter(e => e.inst === id);
-    el.appendChild(section('오늘의 루틴', h('div', { class: 'toc' }, R.map(r => h('a', { href: GH.router.href('/technique/' + id, { r: r.id }) }, r.ko + ' ' + r.min + '분')))));
-    el.appendChild(section('처음이라면 이것부터', h('div', { class: 'toc' }, exs.filter(e => e.level <= 2).slice(0, 6).map(e => h('a', { href: '#/technique/' + id + '/' + e.id }, e.ko)).concat((links || []).map(([href, t]) => h('a', { href }, t))))));
-  }, courseCard(id));
-  GH.pages['/bass'] = sessionHub('bass', [['#/bass/scales?scale=minor_pent', '마이너 펜타토닉 박스'], ['#/backing?off=bass', '백킹 트랙 (베이스 끄고 치기)']]);
-  GH.pages['/keys'] = sessionHub('keys', [['#/keys/voicings/advanced?q=m7', '루트리스 보이싱'], ['#/backing?off=comp', '백킹 트랙 (컴핑 끄고 치기)']]);
-  GH.pages['/drums'] = sessionHub('drums', [['#/rhythm?tab=tap', '리듬 게임 (박자 맞춰 치고 점수 보기)'], ['#/rhythm', '메트로놈'], ['#/backing?off=drums', '백킹 트랙 (드럼 끄고 치기)']]);
-  GH.pages['/vocal'] = sessionHub('vocal', [['#/ear?tab=interval', '인터벌 청음 퀴즈'], ['#/ear?tab=degree', '계이름 퀴즈']]);
-  GH.pages['/theory'] = hub('theory', el => {
-    const A = GH.app; const key = A.key(); const N = GH.notes;
-    const dia = GH.chords.diatonic(key, 'ionian', true);
-    el.appendChild(section(N.pretty(key) + ' 메이저의 다이어토닉 코드', h('p', { class: 'muted' }, '상단의 키를 바꾸면 사이트 전체의 예제가 함께 바뀝니다. 코드를 누르면 그 코드의 허브로 갑니다.'), A.chordStrip(dia.map(d => Object.assign(d.chord, { roman: d.roman, fn: d.fn })), { link: true }), h('div', { style: 'margin-top:8px' }, A.fnLegend())));
-    el.appendChild(section('자주 찾는 주제', h('div', { class: 'toc' }, [['#/theory/progressions/ii-V-I', 'ii–V–I'], ['#/theory/progressions/blues12', '12마디 블루스'], ['#/theory/modes/dorian', '도리안'], ['#/theory/reharm/tritone_sub', '트라이톤 대체'], ['#/theory/scales?tab=circle', '5도권'], ['#/theory/chords?tab=tension', '텐션 규칙']].map(([href, t]) => h('a', { href }, t)))));
-  });
-  GH.pages['/practice'] = hub('practice', el => {
-    el.appendChild(section('오늘의 10분 루틴', h('ol', { class: 'plain' }, ['계이름 퀴즈 10문제 (스케일 기준 듣기)', '인터벌 퀴즈 10문제 (상행)', '백킹 트랙 ii – V – I을 90 BPM으로 틀고 코드톤 솔로 2분', '루트 진행 퀴즈 5문제'].map(t => h('li', null, t))), h('div', { class: 'toc' }, h('a', { href: '#/ear?tab=degree' }, '계이름 퀴즈'), h('a', { href: '#/ear?tab=interval' }, '인터벌 퀴즈'), h('a', { href: '#/backing?id=ii-V-I' }, 'ii – V – I 백킹 트랙'), h('a', { href: '#/ear?tab=root' }, '루트 퀴즈'))));
-  });
+  const harmonyItems = inst => once([...inMenu(secOf(inst).items, 'harmony'), ...(inst === 'guitar' ? [['/tools/finder', '코드 파인더', 1]] : []), ...secOf('theory').items, ...inMenu(secOf('practice').items, 'harmony').filter(x => x[0] !== '/tools/finder')]);
+  const hub = (title, lead, items) => ({ title, render(el) {
+    const inst = GH.soundSession(), ko = GH.guide.SESSIONS.find(s => s.id === inst).ko;
+    el.append(h('h1', null, title), h('p', null, lead(ko)), h('div', { class: 'tiles' }, items(inst).map(tile)));
+  } });
+  GH.pages['/practice'] = GH.pages['/technique'] = hub('연습', ko => ko + '로 손과 귀를 푸는 곳이에요. 처음이면 오늘의 루틴부터 하세요.', practiceItems);
+  GH.pages['/theory'] = hub('코드·화성', ko => ko + '에서 코드와 음이 어디 있는지 찾고, 왜 그렇게 들리는지 배워요.', harmonyItems);
+  ['guitar', 'bass', 'keys', 'drums', 'vocal'].forEach(id => { GH.pages['/' + id] = hub(secOf(id).label, () => secOf(id).desc, inst => once([...practiceItems(inst), ...inMenu(secOf(inst).items, 'harmony')])); });
 })();

@@ -1,4 +1,4 @@
-/* SVG 코드 다이어그램 (손그림 선) */
+/* SVG 코드 다이어그램 */
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};

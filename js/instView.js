@@ -22,17 +22,6 @@
   const vstate = { voice: null, pattern: 'ascdesc', tempo: 100, hands: 'both', finder: new Set(), bassFrets: [null, null, null, null] };
   const voiceId = () => { const V = GH.data.techVoices; if (V[vstate.voice]) return vstate.voice; const s = GH.voicePref.get(); return V[s] ? s : 'alto'; };
 
-  /* ---- 같은 주제의 다른 세션 페이지로 ---- */
-  function switcher(kind, cur, note) {
-    const qy = (GH.router.current() && GH.router.current().query) || {};
-    const keep = {}; ['root', 'q', 'scale', 'arpQ'].forEach(k => { if (qy[k]) keep[k] = qy[k]; });
-    return h('div', { class: 'inst-switch', role: 'navigation', 'aria-label': '다른 세션으로 보기' },
-      h('span', { class: 'tech-lab' }, '다른 세션으로 보기'),
-      h('div', { class: 'chips' }, INSTS.map(i => h('a', { class: 'chip' + (i.id === cur ? ' active' : ''), href: GH.router.href(ROUTES[kind][i.id], keep), 'aria-current': i.id === cur ? 'page' : null }, GH.icon(i.icon), i.ko)),
-        h('a', { class: 'chip', href: '#/technique/drums', title: '드럼은 음높이가 없어 코드 · 스케일 대신 기본기 연습으로 가요' }, GH.icon('drum'), '드럼 기본기 →')),
-      note ? h('p', { class: 'muted inst-note' }, note) : null);
-  }
-
   /* ---- 공통 ---- */
   const semis = chord => chord.quality.intervals.map(N.ivSemi);
   const ivOf = (chord, pc) => { const n = chord.notes.find(x => x.pc === pc); return n ? n.iv : N.tensionIv(N.intervalName(chord.rootPc, pc)); };
@@ -172,7 +161,6 @@
     const title = inst === 'keys' ? (level === 'advanced' ? '재즈 · 확장 보이싱 (건반)' : '건반 코드 보이싱') : inst === 'bass' ? '베이스 코드톤 자리' : '코드톤 부르기 · 화음 나누기';
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/' + inst }, instKo(inst)), ' › ' + title));
     el.appendChild(h('h1', null, title));
-    el.appendChild(switcher('voicings', inst));
     el.appendChild(h('div', { class: 'toolbar' },
       h('label', null, '루트', A.rootSelect(root, v => navigate({ root: v }))),
       h('label', null, '코드 퀄리티', A.qualitySelect(qId, v => navigate({ q: v }))),
@@ -216,7 +204,6 @@
     const title = inst === 'keys' ? '스케일 · 운지' : '스케일 부르기';
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/' + inst }, instKo(inst)), ' › ' + title));
     el.appendChild(h('h1', null, title));
-    el.appendChild(switcher('scales', inst));
     const semisOf = sc.intervals.map(N.ivSemi).map(x => mod(x, 12)).sort((a, b) => a - b);
     const lm = GH.scales.labelMap(rootPc, scaleId);
     const pats = [{ value: 'asc', label: '상행' }, { value: 'desc', label: '하행' }, { value: 'ascdesc', label: '상행 후 하행' }, { value: 'thirds', label: '3도 시퀀스' }, { value: 'fours', label: '4음 그룹' }];
@@ -281,7 +268,6 @@
     const title = inst === 'vocal' ? '아르페지오 부르기' : '트라이어드 · 아르페지오';
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/' + inst }, instKo(inst)), ' › ' + title));
     el.appendChild(h('h1', null, title));
-    el.appendChild(switcher('triads', inst));
     el.appendChild(h('div', { class: 'toolbar' }, h('label', null, '루트', A.rootSelect(root, v => go({ root: v }))), h('label', null, '트라이어드', A.qualitySelect(q, v => go({ q: v }), x => x.intervals.length === 3)), h('label', null, '아르페지오 코드', A.qualitySelect(arpQ, v => go({ arpQ: v })))));
     const chord = GH.chords.buildChord(root, q), arp = GH.chords.buildChord(root, arpQ);
     el.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', { class: 'symbol-big' }, chord.symbol), A.chordPills(chord, { name: true }), A.chordPills(chord), A.ivLegend()));
@@ -309,7 +295,6 @@
     const A = GH.app; const pref = A.pref();
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/' + inst }, instKo(inst)), ' › 코드 파인더'));
     el.appendChild(h('h1', null, '코드 파인더'));
-    el.appendChild(switcher('finder', inst));
     let midis;
     if (inst === 'keys') {
       el.appendChild(h('p', { class: 'muted' }, '건반을 눌러 음을 고르면 그 음들로 만들 수 있는 코드 이름을 찾아요. 같은 건반을 다시 누르면 빠져요.'));
@@ -354,5 +339,5 @@
   GH.pages['/bass/finder'] = page('베이스 코드 파인더', el => finderPage(el, 'bass'));
   GH.pages['/keys/finder'] = page('건반 코드 파인더', el => finderPage(el, 'keys'));
 
-  GH.instView = { INSTS, ROUTES, instKo, switcher, voicingsPage, scalePage, triadsPage, finderPage, chordSection, keysVoicings, bassShapes, scaleFingers };
+  GH.instView = { INSTS, ROUTES, instKo, voicingsPage, scalePage, triadsPage, finderPage, chordSection, keysVoicings, bassShapes, scaleFingers };
 })();

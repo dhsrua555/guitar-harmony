@@ -64,7 +64,6 @@
       const A = GH.app; const pref = A.pref(); const tuning = GH.state.tuningMidi(); const capo = Number(GH.state.get().capo) || 0;
       if (capo) finder.frets = finder.frets.map(f => f != null && f < capo ? null : f);
       el.appendChild(h('h1', null, '코드 파인더'));
-      if (GH.instView) el.appendChild(GH.instView.switcher('finder', 'guitar'));
       el.appendChild(h('p', { class: 'muted' }, '지판을 눌러 잡은 모양의 코드 이름을 찾습니다. 같은 줄을 다시 누르면 지웁니다. ' + (capo ? '현재 카포 ' + capo + '프렛 기준이며, 개방현은 카포 프렛을 누르세요.' : '개방현은 0프렛 자리(너트 왼쪽)를 누르세요.')));
       const notes = finder.frets.map((f, i) => f == null ? null : { s: 6 - i, f, label: N.noteName((tuning[i] + f) % 12, pref), cls: 'iv-1' }).filter(Boolean);
       const fb = GH.render.fretboard({ notes, pref, to: 22, labelMode: 'name', onClick: (s, f) => { const i = 6 - s; finder.frets[i] = finder.frets[i] === f ? null : f; GH.router.rerender(); } });

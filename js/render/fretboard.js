@@ -1,4 +1,4 @@
-/* SVG 프렛보드 (손그림 선) */
+/* SVG 프렛보드 */
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};
@@ -122,7 +122,6 @@
       const midi = tuning[NS - n.s] + n.f; const pc = mod(midi, 12);
       dot(n.s, n.f, n.label != null ? (opts.labelMode === 'name' || (!opts.labelMode && st.labelMode === 'name') ? N.noteName(pc, opts.pref || 'sharp') : n.label) : N.noteName(pc, opts.pref || 'sharp'), n.cls || 'iv-s', { dim: n.dim, ghost: n.ghost, title: N.noteName(pc, opts.pref || 'sharp') + (n.label ? ' · ' + n.label : '') });
     });
-    S().grain(el, W, H);
     let currentEls = [];
     const wrap = h('div', { class: 'fretboard-scroll pg-solid', role: 'region', 'aria-label': NS <= 4 ? '베이스 지판' : '기타 지판' }, el);
     /* 보이는 칸 옮기기: off = 왼쪽에 숨긴 칸 수 */

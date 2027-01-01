@@ -200,7 +200,7 @@
   /* ---- 화면 요소 찾기 ---- */
   function visible(e) { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }
   function find(step) {
-    let list = []; try { list = [document.getElementById('app'), document.getElementById('pg-pin')].flatMap(r => r ? Array.from(r.querySelectorAll(step.sel)) : []); } catch (e) { return null; }
+    let list = []; try { list = [document.getElementById('side'), document.getElementById('app'), document.getElementById('pg-pin')].flatMap(r => r ? Array.from(r.querySelectorAll(step.sel)) : []); } catch (e) { return null; }
     return list.find(e => (visible(e) || e.closest('.pg-off')) && !e.closest('.page-guide') && (!step.has || (e.textContent || '').includes(step.has))) || null;
   }
 
@@ -249,7 +249,7 @@
     bubble.appendChild(h('div', { class: 'coach-top' }, h('b', null, '설명은 여기까지예요'), h('button', { class: 'iconbtn coach-x', type: 'button', 'aria-label': '닫기', onclick: stop }, GH.icon('close'))));
     bubble.appendChild(h('p', null, todo ? '이제 직접 해 볼 차례예요. 해 봤다면 미션 완료를 눌러 두세요.' : mission ? '이 미션은 완료로 표시했어요. 다음으로 넘어가 볼까요?' : '직접 해 보고, 충분하면 다음으로 넘어가세요.'));
     bubble.appendChild(h('div', { class: 'coach-actions' },
-      todo ? h('button', { class: 'btn small primary', type: 'button', onclick: () => { GH.guide.toggleDone(mission.id, true); GH.guide.decorate(GH.router.current()); finish(); } }, GH.icon('check'), '미션 완료') : null,
+      todo ? h('button', { class: 'btn small primary', type: 'button', onclick: () => { GH.guide.toggleDone(mission.id, true); finish(); } }, GH.icon('check'), '미션 완료') : null,
       next && (!mission || next.id !== mission.id) ? h('a', { class: 'btn small' + (todo ? '' : ' primary'), href: GH.guide.missionHref(next, { coach: 1 }), onclick: stop }, '다음: ' + next.title + ' →') : null,
       h('button', { class: 'btn small ghost', type: 'button', onclick: () => { cur.i = 0; show(true); } }, '처음부터 다시')));
     bubble.classList.add('on', 'end'); placeBubble(null);
@@ -299,7 +299,7 @@
   function placeBubble(r) {
     const pin = document.getElementById('pg-pin'), pager = document.getElementById('pager');
     const dock = docked(); bubble.classList.toggle('dock', dock);
-    if (dock !== (bubble.nextElementSibling === pin)) { if (dock) document.body.insertBefore(bubble, pin); else document.body.appendChild(bubble); }
+    if (dock !== (bubble.nextElementSibling === pin)) { if (dock) pin.parentNode.insertBefore(bubble, pin); else document.body.appendChild(bubble); }
     if (dock) { bubble.style.cssText = ''; return; }
     /* 아래 시작 막대 · 넘기기 막대는 가리지 않는다 */
     const vw = innerWidth, vh = Math.min(innerHeight, ...[pin, pager].map(e => e.offsetHeight ? e.getBoundingClientRect().top : innerHeight)), bw = Math.min(360, vw - 24);
@@ -328,24 +328,16 @@
   document.addEventListener('change', onUse, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) stop(); });
 
-  /* ---- 오른쪽 아래 도움말 버튼 ---- */
-  let fab = null;
+  /* ---- 머리의 ? 단추 ---- */
+  const fab = document.getElementById('help-btn');
+  fab.addEventListener('click', () => { if (cur) stop(); else start(); });
   function renderFab() {
-    const route = GH.router && GH.router.current();
-    const has = !!keyFor(route);
-    if (!fab) {
-      fab = h('button', { class: 'coach-fab', type: 'button', onclick: () => { if (cur) stop(); else start(); } });
-      const bar = document.getElementById('pager'); bar.insertBefore(fab, bar.firstChild);   /* 넘기기 막대 안에 두어 내용을 가리지 않는다 */
-    }
-    fab.hidden = !has;
-    GH.ui.clear(fab);
-    if (cur) fab.append(h('span', { class: 'coach-fab-q', 'aria-hidden': 'true' }, GH.icon('close')), h('span', null, '따라 하기 끄기'));
-    else fab.append(h('span', { class: 'coach-fab-q', 'aria-hidden': 'true' }, '?'), h('span', null, '뭘 하지?'));
-    fab.setAttribute('aria-label', cur ? '따라 하기 끄기' : '이 페이지에서 할 일을 하나씩 알려 드려요');
+    fab.hidden = !keyFor(GH.router.current()); fab.setAttribute('aria-pressed', !!cur);
+    fab.setAttribute('aria-label', cur ? '따라 하기 끄기' : '이 화면에서 할 일을 하나씩 따라 하기');
   }
   /* 처음 온 페이지면 도움말 버튼 옆에 짧은 말풍선 */
   let nudgeTimer = 0, nudgeTip = null;
-  function clearNudge() { clearTimeout(nudgeTimer); if (nudgeTip) { nudgeTip.remove(); nudgeTip = null; } if (fab) fab.classList.remove('nudge'); }
+  function clearNudge() { clearTimeout(nudgeTimer); if (nudgeTip) { nudgeTip.remove(); nudgeTip = null; } fab.classList.remove('nudge'); }
   function nudge(route) {
     const now = GH.router.current(); if (!now || now.path !== route.path) return;
     const seen = GH.store.get('gh.coach.v1', {});
@@ -355,9 +347,8 @@
     seen[key] = 1; GH.store.set('gh.coach.v1', seen);
     clearNudge(); fab.classList.add('nudge');
     const tip = nudgeTip = h('div', { class: 'coach-nudge', role: 'status' }, '처음이세요? 여기를 누르면 할 일을 하나씩 짚어 드려요');
-    tip.style.marginBottom = document.getElementById('pg-pin').offsetHeight + 'px';   /* 시작 버튼 줄을 가리지 않게 */
     document.body.appendChild(tip);
-    nudgeTimer = setTimeout(clearNudge, 5000); document.getElementById('pager').addEventListener('click', clearNudge, { once: true });
+    nudgeTimer = setTimeout(clearNudge, 5000); 
     tip.addEventListener('click', () => { clearNudge(); start(); });
   }
   /* 라우터가 그릴 때마다: 같은 페이지면 이어서 가리키고, 다른 페이지로 가면 끈다. ?coach=1 이면 바로 시작 */

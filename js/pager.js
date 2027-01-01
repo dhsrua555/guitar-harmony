@@ -160,7 +160,7 @@
     /* until: 이 조각 뒤에 나오는 제목은 아직 이 쪽의 이름이 아니다 */
     const nameOf = (e, until) => { const t = e && (e.matches(TITLE) ? e : Array.from(e.querySelectorAll(TITLE)).find(x => !x.closest('.page-guide'))); return t && !t.closest('.page-guide') && !(until >= 0 && unitOf(t) > until) ? words(t) : ''; };
     function titles() {
-      let last = nameOf(box.querySelector('h1')) || '처음';
+      let last = nameOf(box.querySelector('h1') || (box.id === 'app' && document.querySelector('#side h1'))) || '처음';
       return pages.map(([a, b]) => {
         const us = units.slice(a, b + 1);
         const n = us.filter(u => u.head).map(u => nameOf(u.els[0])).find(Boolean) || us.map(u => nameOf(u.sec, b)).find(Boolean);
@@ -246,7 +246,7 @@
       move((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1);     /* 옆으로 밀어도, 습관대로 위로 밀어도 넘어간다 */
     }, { passive: true });
 
-    return { layout, later, show, shows, follow, go, move, page: () => at, count: () => pages.length, track() { free = false; }, start(k) { at = k || 0; touched = null; fresh = true; layout(); } };
+    return { layout, later, show, shows, follow, go, turn, move, titles, page: () => at, count: () => pages.length, track() { free = false; }, start(k) { at = k || 0; touched = null; fresh = true; layout(); } };
   }
   GH.pager = { create, main: null };
 })();

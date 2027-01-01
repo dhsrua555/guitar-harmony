@@ -1,4 +1,4 @@
-/* 드럼 킷 그림 (손그림 선): 연주 중 치는 곳이 빛나고 스티킹(R · L)이 뜬다. 누르면 그 소리가 난다
+/* 드럼 킷 그림: 연주 중 치는 곳이 빛나고 스티킹(R · L)이 뜬다. 누르면 그 소리가 난다
    → { el, highlight(hits:[{k, st}]) } */
 (function () {
   'use strict';
@@ -41,7 +41,6 @@
       g.addEventListener('click', play); g.addEventListener('keydown', play);
       el.appendChild(g); pads[k] = { g, hand };
     });
-    S().grain(el, W, H);
     function flash(k) { const p = pads[k]; if (!p) return; p.g.classList.remove('hit'); void p.g.getBBox(); p.g.classList.add('hit'); }
     let cur = [];
     return {

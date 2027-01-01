@@ -85,7 +85,6 @@
       prev = { x, rest: ev.rest };
       pos += ev.d;
     });
-    S().grain(el, W, H);
     let cur = null;
     return {
       el,

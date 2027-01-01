@@ -35,7 +35,6 @@
       if (state.pos > positions.length) state.pos = 0;
       if (bass) el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/bass' }, '베이스'), ' › 스케일 포지션'));
       el.appendChild(h('h1', null, '스케일 포지션'));
-      if (GH.instView) el.appendChild(GH.instView.switcher('scales', bass ? 'bass' : 'guitar', bass ? '4현 베이스 지판(E A D G). 7음 스케일은 줄당 3음(3NPS), 펜타토닉은 줄당 2음 박스예요.' : null));
       if (GH.course) { const hint = GH.course.hint('pentatonic'); if (hint) el.appendChild(hint); }
       el.appendChild(h('p', { class: 'muted' }, '키와 스케일을 고르면 지판 전체와 포지션별 박스가 나옵니다. 포지션 시스템은 스케일과 현재 튜닝에 맞게 CAGED, 3NPS, 펜타토닉 박스 중에서 고를 수 있습니다.'));
       const tb = h('div', { class: 'toolbar' },

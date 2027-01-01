@@ -123,7 +123,7 @@
      녹음에는 이미 몸통 울림이 들어 있으니 합성음용 필터를 거치지 않고 방 울림과 마스터로 바로 보낸다 */
   const sbuses = {}; let sampleMain = null;
   const SAMPLE_LEVEL = 0.4;
-  const useSamples = () => !!GH.samples && GH.samples.enabled();
+  const useSamples = () => !!GH.samples && GH.samples.enabled() && !GH.samples.hold;   /* hold: 백킹 한 바퀴를 합성음으로 끝까지 (backing.js) */
   function sampleChain() {
     if (sampleMain) return sampleMain;
     const c = context();
@@ -566,11 +566,10 @@
   }
   function onGesture() { const ok = unlock(); warmSamples(); if (ok && (!IOS || silentEl)) GESTURES.forEach(ev => window.removeEventListener(ev, onGesture, true)); }
   GESTURES.forEach(ev => window.addEventListener(ev, onGesture, { capture: true, passive: true }));
-  /* 소리를 켜기 전에도 파일만 먼저 받아 둔다 (풀기는 오디오가 켜진 뒤) */
-  setTimeout(() => { if (useSamples()) { const pf = GH.samples.prefetch(preset()); if (pf) pf.then(() => GH.samples.prefetch('bass')).catch(() => {}); } }, 1500);
-  if (GH.events) GH.events.on('settings', () => { if (!useSamples()) return; if (ctx) warmSamples(); else GH.samples.prefetch(preset()); });
+  /* 녹음은 화면을 처음 누른 뒤에 받는다. 열기만 한 사람에게는 2 MB 를 받게 하지 않는다 */
+  if (GH.events) GH.events.on('settings', () => { if (!useSamples()) return; if (ctx) warmSamples(); });
   /* 페이지마다 세션이 바뀌면 (기타 → 키보드 페이지) 그 소리를 미리 */
-  if (GH.events) GH.events.on('route', () => { if (!useSamples()) return; if (ctx) GH.samples.ensure(preset()); else GH.samples.prefetch(preset()); });
+  if (GH.events) GH.events.on('route', () => { if (!useSamples()) return; if (ctx) GH.samples.ensure(preset()); });
   /* 전화 · 잠금 · 앱 전환 뒤에 돌아오면 다시 깨운다 */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running' && ctx.state !== 'closed') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } });
 

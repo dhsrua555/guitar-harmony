@@ -1,4 +1,4 @@
-/* 5도권 SVG (손그림 선) */
+/* 5도권 SVG */
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};
@@ -53,7 +53,6 @@
     const ks = GH.scales.keySignature(opts.key || 'C', mode === 'minor');
     el.appendChild(svg('text', { class: 'center-text', x: cx, y: cy - 10, style: 'font-size:18px;font-weight:800' }, N.pretty(opts.key || 'C') + (mode === 'minor' ? 'm' : '')));
     el.appendChild(svg('text', { class: 'center-text', x: cx, y: cy + 12, style: 'font-size:12px;fill:var(--fg-muted)' }, '조표 ' + ks.text));
-    S().grain(el, 0, 0, { circle: [cx, cy, R1] });
     return el;
   }
   GH.render.circle = circle;

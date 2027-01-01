@@ -105,53 +105,6 @@
     if (!sec || sec.path === path) return '/';
     return sec.path;
   }
-  function renderNav(route) {
-    const main = document.getElementById('mainnav'); clear(main);
-    const sec = route ? sectionOf(route.path) : null;
-    SECTIONS.forEach(s => main.appendChild(h('a', { href: '#' + s.path, class: sec === s.id ? 'active' : '', 'aria-current': sec === s.id ? 'page' : null }, GH.icon(s.icon), h('span', null, s.label))));
-    const sub = document.getElementById('subnav'); clear(sub);
-    const S = SECTIONS.find(s => s.id === sec);
-    if (S && S.items.length) {
-      sub.appendChild(h('a', { href: '#' + S.path, class: 'hub' + (route.path === S.path ? ' active' : ''), 'aria-current': route.path === S.path ? 'page' : null }, S.label + ' 홈'));
-      const match = S.items.map(it => it[0]).filter(p => route && (route.path === p || route.path.startsWith(p + '/'))).sort((a, b) => b.length - a.length)[0];   /* 가장 가까운 항목 하나만 */
-      S.items.forEach(([p, label, level]) => { const active = p === match; sub.appendChild(h('a', { href: '#' + p, class: (active ? 'active' : '') + ' lv' + level, 'aria-current': active ? 'page' : null, title: LEVEL_KO[level] }, label)); });
-    }
-    const back = document.getElementById('back-btn');
-    if (back) back.hidden = !route || route.path === '/';
-    document.body.classList.toggle('is-home', !route || route.path === '/');
-    document.body.classList.toggle('is-hub', !!route && SECTIONS.some(s => s.path === route.path));
-    document.body.dataset.section = sec || '';
-    /* 키를 골라도 바뀌는 것이 없는 페이지에서는 머리의 키 상자를 감춘다 */
-    document.body.classList.toggle('no-key', !!route && /^\/($|technique|rhythm|learn|ear|bug|glossary|songs|practice|drums)/.test(route.path));
-    renderHangTab();
-    if (menuOpen) closeMenu(false);
-    document.body.classList.remove('tools-open');
-    const tb = document.getElementById('tools-btn'); if (tb) tb.setAttribute('aria-expanded', 'false');
-  }
-  /* 오늘의 연습: 맞춤 가이드의 다음 미션 */
-  function todayHref() {
-    const G = GH.guide, n = G && G.next(); if (!n) return '#/practice';
-    const r = GH.router.current(); return r && r.path === n.route ? '#/technique/' + (G.sessions()[0] || 'guitar') : G.missionHref(n);   /* 이미 그 미션을 보고 있으면 내 악기의 루틴으로 */
-  }
-  function renderHangTab() {
-    const a = document.getElementById('hang-tab'); if (!a) return;
-    const n = GH.guide && GH.guide.next();
-    a.href = todayHref(); a.title = n ? '다음 미션: ' + n.title : '연습 도구 모음';
-  }
-
-  /* ---- 내 악기(모드): 설문 · 홈 · 머리의 악기 버튼이 모두 같은 값 = 설문에서 처음 고른 세션 ---- */
-  const MODES = () => (GH.guide && GH.guide.SESSIONS) || [];
-  GH.mode = {
-    get() { const s = GH.guide && GH.guide.sessions ? GH.guide.sessions()[0] : null; return MODES().some(m => m.id === s) ? s : null; },
-    set(id, opts) {
-      const M = MODES().find(m => m.id === id); if (!M || !GH.guide) return;
-      const cur = GH.guide.sessions(); GH.guide.setProfile({ sessions: [id].concat(cur.filter(x => x !== id)) });
-      if (GH.course && GH.course.chooseSess) GH.course.chooseSess(id);
-      renderModeBtn(); closeModePop();
-      if (!opts || opts.toast !== false) toast(h('span', null, GH.icon(M.icon, { cls: 'toast-ic' }), h('b', null, '내 악기: ' + M.ko), ' · 소리 · 기초 코스 · 추천 · 백킹 트랙이 ' + M.ko + '에 맞춰졌어요'));
-      GH.events.emit('mode', id); GH.router.rerender();
-    }
-  };
   let toastTimer = null;
   function toast(content) {
     let t = document.getElementById('gh-toast');
@@ -160,94 +113,6 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
   }
   GH.ui.toast = toast;
-  /* 홈에서 로고를 누르면 첫 화면으로 */
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.brand') && GH.router.current() && GH.router.current().path === '/' && GH.pager.main) GH.pager.main.go(0); });
-  function renderModeBtn() {
-    const b = document.getElementById('mode-btn'); if (!b) return; clear(b);
-    const M = MODES().find(m => m.id === GH.mode.get());
-    b.appendChild(h('span', { class: 'mode-ic', 'aria-hidden': 'true' }, GH.icon(M ? M.icon : 'notes')));
-    b.appendChild(h('span', { class: 'mode-label' }, h('small', null, '내 악기'), h('b', null, M ? M.ko : '고르기')));
-    b.setAttribute('aria-label', '내 악기: ' + (M ? M.ko : '아직 안 고름') + ' (바꾸기)');
-    b.classList.toggle('unset', !M);
-  }
-  function modeChoices(onPick, cls) {
-    const cur = GH.mode.get();
-    return h('div', { class: 'mode-choices' + (cls ? ' ' + cls : '') }, MODES().map(m => h('button', { class: 'mode-choice' + (m.id === cur ? ' active' : ''), type: 'button', 'aria-pressed': m.id === cur ? 'true' : 'false', onclick: () => onPick(m.id) },
-      h('span', { class: 'mode-ic', 'aria-hidden': 'true' }, GH.icon(m.icon)), h('b', null, m.ko))));
-  }
-  function renderModePop() {
-    const pop = document.getElementById('mode-pop'); if (!pop) return; clear(pop);
-    const cur = MODES().find(m => m.id === GH.mode.get());
-    pop.appendChild(h('div', { class: 'mode-pop-head' }, h('b', null, '내 악기'), h('small', null, '고르면 사이트가 그 악기에 맞춰져요')));
-    pop.appendChild(modeChoices(id => GH.mode.set(id)));
-    if (cur) pop.appendChild(h('ul', { class: 'mode-changes' }, cur.changes.map(([k, v]) => h('li', null, h('span', null, k), v))));
-    pop.appendChild(h('p', { class: 'mode-pop-note' }, '다른 악기 페이지는 메뉴에서 언제든 둘러볼 수 있어요. 내 악기는 소리와 추천을 정해요.'));
-  }
-  function openModePop() { const pop = document.getElementById('mode-pop'), b = document.getElementById('mode-btn'); if (!pop) return; renderModePop(); pop.hidden = false; b.setAttribute('aria-expanded', 'true'); const f = pop.querySelector('.mode-choice.active') || pop.querySelector('.mode-choice'); if (f) f.focus({ preventScroll: true }); }
-  function closeModePop() { const pop = document.getElementById('mode-pop'), b = document.getElementById('mode-btn'); if (!pop || pop.hidden) return; pop.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
-
-  /* ---- 좁은 화면의 전체 메뉴: 위에 갈래 탭, 아래에 그 갈래의 페이지. 한 화면에 다 들어간다 ---- */
-  let menuOpen = false, menuTimer = null, menuTab = null;
-  function renderMenu() {
-    const panel = document.getElementById('menu-panel'); clear(panel);
-    const path = (GH.router.current() || { path: '/' }).path; const on = p => path === p || path.startsWith(p + '/');
-    const S = SECTIONS.find(s => s.id === menuTab) || SECTIONS[0];
-    const n = GH.guide && GH.guide.next();
-    const items = S.id === 'learn'
-      ? [['/learn', '기초 코스', PLAIN['/learn']], [todayHref().slice(1), '오늘의 연습', n ? n.title : '지금 할 연습 하나'], ['/glossary', '용어집', PLAIN['/glossary']]]
-      : [[S.path, S.label + ' 모아 보기', '이 갈래의 첫 화면']].concat(S.items.map(([p, label]) => [p, label, PLAIN[p]]));
-    const tabs = h('div', { class: 'menu-tabs', role: 'tablist', 'aria-label': '메뉴 갈래' }, SECTIONS.map(s => h('button', { type: 'button', role: 'tab', class: 'menu-tab menu-' + s.color + (s === S ? ' active' : ''), 'aria-selected': s === S ? 'true' : 'false',
-      onclick: () => { menuTab = s.id; renderMenu(); panel.querySelector('.menu-tab.active').focus({ preventScroll: true }); } }, h('span', { class: 'menu-ic', 'aria-hidden': 'true' }, GH.icon(s.icon)), s.label)));
-    const keySel = h('select', { 'aria-label': '기준 키', onchange: e => GH.state.set({ key: e.target.value }) }, keyOptions());
-    panel.appendChild(h('div', { class: 'menu-inner' }, tabs,
-      h('div', { class: 'menu-items', role: 'tabpanel', 'aria-label': S.label }, items.map(([p, label, line]) => h('a', { href: '#' + p, class: (S.id === 'learn' || p === S.path ? path === p : on(p)) ? 'active' : '' }, h('b', null, label), h('small', null, line)))),
-      h('div', { class: 'menu-foot' },
-        h('a', { class: 'btn', href: '#/' }, GH.icon('notes'), '처음 화면'),
-        h('button', { class: 'btn', type: 'button', onclick: () => { closeMenu(false); openSettings(); } }, GH.icon('settings'), '설정'),
-        h('a', { class: 'btn', href: '#/bug' }, GH.icon('bug'), '버그 제보'),
-        S.id === 'theory' ? h('label', { class: 'keysel' }, h('span', null, '기준 키'), keySel) : null)));
-  }
-  function setMenuBtn(open) {
-    const b = document.getElementById('menu-btn'); if (!b) return;
-    b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    const l = b.querySelector('.menu-label'); if (l) l.textContent = open ? 'CLOSE' : 'MENU';
-  }
-  function openMenu() {
-    const panel = document.getElementById('menu-panel'); if (!panel) return;
-    if (menuTimer) { clearTimeout(menuTimer); menuTimer = null; }
-    menuTab = sectionOf((GH.router.current() || { path: '/' }).path) || GH.mode.get() || 'learn';
-    GH.events.emit('menu');
-    renderMenu(); panel.hidden = false; void panel.offsetWidth;
-    panel.classList.add('open'); document.body.classList.add('menu-open'); menuOpen = true; setMenuBtn(true);
-    const first = panel.querySelector('.menu-tab.active'); if (first) first.focus({ preventScroll: true });
-  }
-  function closeMenu(focusBack) {
-    const panel = document.getElementById('menu-panel'); if (!panel || !menuOpen) return;
-    panel.classList.remove('open'); document.body.classList.remove('menu-open'); menuOpen = false; setMenuBtn(false);
-    menuTimer = setTimeout(() => { panel.hidden = true; menuTimer = null; }, 420);
-    if (focusBack !== false) { const b = document.getElementById('menu-btn'); if (b) b.focus({ preventScroll: true }); }
-  }
-
-  /* ---- 화면에 나타날 때의 움직임 (움직임 줄이기 설정이면 끔) ---- */
-  const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let revealIO = null, hideIO = null;
-  /* 섹션 안의 카드 · 목록은 하나씩 차례로 (촤라락) */
-  const RV_ITEMS = '.grid > *, .path-grid > *, .home-more-grid > *, .hub-grid > *, .roadmap > li, .course-chapters > *, .mission-list > li, .prog-strip > *, .list > *';
-  /* 화면에 들어오면 나타나고, 완전히 벗어나면 다시 숨겨 둔다 → 위아래로 몇 번을 오가도 매번 움직인다.
-     같은 페이지를 다시 그릴 때(건반 누르기 등)는 지금 보이는 것은 움직이지 않고 바로 보인다 */
-  function revealScan(instant) {
-    const els = document.querySelectorAll('#app .reveal:not([data-rv])');
-    if (!revealIO) { els.forEach(e => e.classList.add('in')); return; }
-    const vh = innerHeight; const quick = [];
-    els.forEach(e => {
-      e.setAttribute('data-rv', '1');
-      e.querySelectorAll(RV_ITEMS).forEach((c, i) => { c.classList.add('rv-item'); c.style.setProperty('--ri', Math.min(i, 9)); });
-      if (instant) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) { e.classList.add('in', 'rv-instant'); quick.push(e); } }
-      revealIO.observe(e); hideIO.observe(e);
-    });
-    if (quick.length) requestAnimationFrame(() => requestAnimationFrame(() => quick.forEach(e => e.classList.remove('rv-instant'))));
-  }
-  function motionScan(route) { revealScan(!!(route && route.samePage)); }
   /* 난이도는 셈여림 기호 다섯 단계 (ui.js 의 LEVELS): p 입문 · mp 기초 · mf 중급 · f 중상급 · ff 고급 */
   const LEVEL_KO = {}; Object.keys(GH.ui.LEVELS).forEach(k => { LEVEL_KO[k] = GH.ui.LEVELS[k].dyn + ' ' + GH.ui.LEVELS[k].ko; });
 
@@ -354,6 +219,7 @@
       return strip;
     }
   };
+  app.keyOptions = keyOptions; app.openSettings = openSettings;
   GH.app = app;
 
   /* ---- 설정 패널 ---- */
@@ -373,7 +239,7 @@
     const s = GH.state.get();
     const field = (label, ctl) => h('div', { class: 'field' }, h('label', null, label), ctl);
     const check = (label, on, set) => h('label', { class: 'set-check' }, h('input', { type: 'checkbox', checked: on, onchange: e => set(e.target.checked) }), label);
-    panel.appendChild(h('div', { class: 'field' }, check('글자 크게', !!s.bigText, v => GH.state.set({ bigText: v })), check('어두운 화면', s.theme === 'dark', v => GH.state.set({ theme: v ? 'dark' : 'auto' }))));
+    panel.appendChild(h('div', { class: 'field' }, check('글자 크게', !!s.bigText, v => GH.state.set({ bigText: v }))));
     if (GH.guide) {
       const G = GH.guide; const gp = G.profile();
       panel.appendChild(h('div', { class: 'field' }, check('페이지마다 사용법 안내 보이기', gp.showGuides !== false, v => { G.setProfile({ showGuides: v }); GH.router.rerender(); })));
@@ -444,77 +310,36 @@
     const cur = GH.state.get().key, pref = GH.state.pref(cur);
     return N.rootList(pref).map(r => h('option', { value: r, selected: r === cur || N.pcOf(r) === N.pcOf(cur) }, N.pretty(r)));
   }
-  function renderKeySelect() {
-    const sel = document.getElementById('global-key');
-    clear(sel).append(...keyOptions());
-    sel.onchange = () => GH.state.set({ key: sel.value });
-  }
-
   function init() {
     document.querySelectorAll('[data-icon]').forEach(el => { if (!el.querySelector('svg')) el.insertBefore(GH.icon(el.dataset.icon), el.firstChild); });
-    if ('IntersectionObserver' in window && !reduceMotion()) {
-      document.documentElement.classList.add('can-reveal');
-      revealIO = new IntersectionObserver(es => es.forEach(en => {
-        if (!en.isIntersecting || en.target.classList.contains('in')) return;
-        /* 들어오는 쪽에 맞춰 시작 위치를 정한 뒤 나타나게 (위에서 들어오면 위에서 내려온다) */
-        const t = en.target, fromTop = en.boundingClientRect.top < 0;
-        if (t.classList.contains('from-top') !== fromTop) { t.classList.toggle('from-top', fromTop); void t.offsetWidth; }
-        t.classList.add('in');
-      }), { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-      /* 완전히 벗어나면 되돌린다. 위로 벗어났으면 다음에는 위에서 내려오도록 */
-      hideIO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting && en.target.classList.contains('in')) { en.target.classList.toggle('from-top', en.boundingClientRect.bottom <= 0); en.target.classList.remove('in'); } }), { threshold: 0 });
-    }
-    const menuBtn = document.getElementById('menu-btn');
-    if (menuBtn) menuBtn.addEventListener('click', () => { if (menuOpen) closeMenu(); else openMenu(); });
-    const menuPanel = document.getElementById('menu-panel');
-    if (menuPanel) menuPanel.addEventListener('click', e => { const a = e.target.closest('a'); if (a && location.hash === a.getAttribute('href')) closeMenu(false); });
-    const toolsBtn = document.getElementById('tools-btn');
-    if (toolsBtn) toolsBtn.addEventListener('click', () => { const on = document.body.classList.toggle('tools-open'); toolsBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) document.getElementById('search-input').focus(); });
-    GH.events.on('guide', renderHangTab);
-    renderModeBtn(); GH.events.on('guide', renderModeBtn);
-    const modeBtn = document.getElementById('mode-btn');
-    if (modeBtn) modeBtn.addEventListener('click', e => { e.stopPropagation(); const pop = document.getElementById('mode-pop'); if (pop.hidden) openModePop(); else closeModePop(); });
-    document.addEventListener('click', e => { const pop = document.getElementById('mode-pop'); if (pop && !pop.hidden && !pop.contains(e.target) && e.target !== modeBtn) closeModePop(); });
+    GH.shell.init();
     document.getElementById('settings-btn').addEventListener('click', openSettings);
     document.getElementById('settings-backdrop').addEventListener('click', closeSettings);
-    const back = document.getElementById('back-btn');
-    if (back) back.addEventListener('click', () => GH.router.back());
-    GH.search.bind(document.getElementById('search-input'), document.getElementById('search-results'));
-    renderKeySelect();
-    GH.events.on('settings', () => { renderKeySelect(); GH.router.rerender(); });
-    GH.events.on('route', renderNav);
+    GH.events.on('settings', () => GH.router.rerender());
     /* 한 화면씩 넘기기: 몇 번째 화면을 보고 있었는지는 브라우저 기록에 함께 남겨, 뒤로 오면 그 자리로 */
     const P = GH.pager.main = GH.pager.create(document.getElementById('app'), document.getElementById('pager'), {
-      fixedBar: true,
-      onBar: on => document.body.classList.toggle('has-pager', on),
       onTurn: () => { if (GH.coach) GH.coach.onTurn(); },
-      onPage: at => { try { if (!history.state || history.state.pg !== at) history.replaceState(Object.assign({}, history.state, { pg: at }), ''); } catch (e) { /* ignore */ } }
+      onPage: at => { GH.shell.onPage(at); try { if (!history.state || history.state.pg !== at) history.replaceState(Object.assign({}, history.state, { pg: at }), ''); } catch (e) { /* ignore */ } }
     });
     GH.events.on('route', r => {
-      if (GH.guide) GH.guide.decorate(r);
-      /* 시작 · 템포 막대([data-pin])는 어느 화면으로 넘겨도 보이게 아래에 붙여 둔다 */
-      const pin = document.getElementById('pg-pin'), play = document.querySelector('#app [data-pin]'); clear(pin); if (play) pin.appendChild(play); pin.hidden = !play;
+      GH.shell.onRoute(r);
       let pg = 0; try { pg = (history.state && history.state.pg) || 0; } catch (e) { /* ignore */ }
       P.start(r.samePage ? P.page() : pg);
-      if (!r.samePage && !pg && r.query && r.query.tab) toTab();
       if (GH.coach) GH.coach.onRoute(r);
-      motionScan(r);
     });
-    /* 탭을 누르거나 탭 주소로 바로 오면 그 내용이 보이는 화면으로 (폰에서는 탭 막대만 보이고 내용은 다음 화면에 있을 수 있다) */
-    function toTab() { const bar = document.querySelector('#app .tabs'), body = bar && bar.nextElementSibling; if (body && !P.shows(body)) P.show(body); }
-    document.getElementById('app').addEventListener('click', e => { if (e.target.closest('.tabs button')) requestAnimationFrame(() => requestAnimationFrame(toTab)); });
+    /* 탭을 누르면 그 내용의 첫 화면부터 */
+    const soon = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+    document.addEventListener('click', e => {
+      const bar = e.target.closest('#side .tabs, #app .tabs'); if (!bar || !e.target.closest('button')) return;
+      if (bar.closest('#side')) soon(() => P.go(0)); else soon(() => { const body = document.querySelector('#app .tabs') && document.querySelector('#app .tabs').nextElementSibling; if (body && !P.shows(body)) P.show(body); });
+    });
     /* 막대를 끌고 나면 화살표 키가 다시 화면을 넘기게 */
     document.addEventListener('pointerup', e => { if (e.target.matches && e.target.matches('input[type=range]')) e.target.blur(); });
     GH.events.on('vexflow', () => { const r = GH.router.current(); if (r && r.page && r.page.staff) GH.router.rerender(); });
-    const fl = document.getElementById('footer-links');
-    SECTIONS.forEach(x => fl.appendChild(h('a', { href: '#' + x.path }, x.label)));
-    [['#/glossary', '용어집'], ['#/tools/finder', '코드 파인더'], ['#/backing', '백킹 트랙'], ['#/rhythm', '메트로놈'], ['#/bug', '버그 제보']].forEach(([q, l]) => { fl.appendChild(h('a', { href: q }, l)); });
     document.addEventListener('keydown', e => {
       const tag = document.activeElement && document.activeElement.tagName;
       const settingsPanel = document.getElementById('settings-panel');
       if (e.key === 'Escape' && !settingsPanel.hidden) { closeSettings(); return; }
-      if (e.key === 'Escape' && menuOpen) { closeMenu(); return; }
-      if (e.key === 'Escape' && !document.getElementById('mode-pop').hidden) { closeModePop(); document.getElementById('mode-btn').focus(); return; }
       if (e.key === 'Tab' && !settingsPanel.hidden) {
         const focusable = Array.from(settingsPanel.querySelectorAll('button, select, input, a[href], [tabindex]:not([tabindex="-1"])')).filter(x => !x.disabled && !x.hidden);
         if (focusable.length) {
@@ -525,8 +350,8 @@
       }
       /* 화살표 · PageUp/PageDown 으로 화면 넘기기 (글 쓰는 칸 · 막대에서는 그대로) */
       const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
-      if (step && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !menuOpen && settingsPanel.hidden && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag || '') && !document.querySelector('.onboard')) { e.preventDefault(); P.move(step); }
-      if (e.key === '/' && settingsPanel.hidden && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !document.activeElement.isContentEditable) { e.preventDefault(); document.getElementById('search-input').focus(); }
+      if (step && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && settingsPanel.hidden && !document.querySelector('dialog[open]') && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag || '') && !document.querySelector('.onboard')) { e.preventDefault(); P.move(step); }
+      if (e.key === '/' && settingsPanel.hidden && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !document.activeElement.isContentEditable) { e.preventDefault(); GH.shell.openSearch(); }
     });
     GH.router.render();
   }

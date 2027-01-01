@@ -6,7 +6,7 @@
 <title>밴드 & 화성학</title>
 <meta name="description" content="기타 · 베이스 · 키보드 · 드럼 · 보컬 기본기와 코드 · 스케일 · 코드 진행을 보고 듣고 연습하는 화성학 학습 사이트. 음감 퀴즈, 백킹 트랙, 멜로디 코드 찾기 포함.">
 <meta name="claude:search" content="악기를 처음 배우는 사람부터 합주하는 사람까지 쓰는 음악 연습 사이트. 기타 · 베이스 · 키보드 · 드럼 · 보컬 기초 코스, 튜너와 메트로놈, 코드 · 스케일 · 코드 진행 보기와 듣기, 음감 퀴즈, 백킹 트랙, 멜로디에 화음과 코드 붙이기가 있고, 책장을 넘기듯 한 화면씩 넘겨 본다. Music theory and band practice app: chords, scales, ear training, tuner, metronome.">
-<meta name="theme-color" content="#F3F1E6">
+<meta name="theme-color" content="#080A0C">
 <!-- 카카오톡 · SNS 링크 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="밴드 & 화성학">
@@ -26,72 +26,52 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23D2372A'/%3E%3Cpath d='M28 44V16l13 4v7l-9-2.6' fill='none' stroke='%23FBF6EA' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cellipse cx='22.5' cy='45' rx='7.5' ry='5.8' transform='rotate(-20 22.5 45)' fill='%23FBF6EA'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bayon&family=Black+Han+Sans&family=Gaegu:wght@700&family=Kalam:wght@700&family=Noto+Sans+KR:wght@400;500;700&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&family=Nunito:wght@900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%E2%99%A9%E2%99%AA%E2%99%AB%E2%99%AC%E2%99%AD%E2%99%AE%E2%99%AF%F0%9D%84%9E%F0%9D%84%A2&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/content.css">
 </head>
 <body>
 <a class="skip-link" href="#app">본문으로 바로가기</a>
-<!-- 손그림 효과: 종이 알갱이, 흔들리는 잉크 선 -->
-<svg class="sk-defs" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
-  <defs>
-    <filter id="gh-noise" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.14  0 0 0 0 0.12  0 0 0 3.4 -2.05"/>
-    </filter>
-    <pattern id="gh-grain-pat" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#gh-noise)"/></pattern>
-    <filter id="gh-rough" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <filter id="gh-boil-a" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <filter id="gh-boil-b" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="23"/><feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <filter id="gh-boil-c" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="37"/><feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
-  </defs>
-</svg>
-<header class="topbar">
-  <div class="topbar-inner">
-    <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="메뉴 열기"><span class="menu-bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">MENU</span></button>
-    <div class="topbar-leading">
-      <button id="back-btn" class="iconbtn back-btn" type="button" title="뒤로" aria-label="뒤로 가기" data-icon="back" hidden></button>
-      <a class="brand" href="#/" aria-label="밴드와 화성학 홈">
-        <span class="brand-mark" aria-hidden="true" data-icon="notes"></span>
-        <span class="brand-copy"><strong>밴드 &amp; 화성학</strong><small>BAND HARMONY</small></span>
-      </a>
-      <nav class="mainnav" id="mainnav" aria-label="주 메뉴"></nav>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="bg-fallback" class="bg-fallback" aria-hidden="true"></div>
+<div class="app">
+  <header class="top-bar">
+    <a class="brand" href="#/" aria-label="밴드와 화성학 첫 화면"><span class="brand-mark" aria-hidden="true" data-icon="notes"></span><span class="brand-word">밴드 &amp; 화성학</span></a>
+    <div class="top-center">
+      <nav class="cap" id="mainnav" data-glass=".52,.24,.04" aria-label="주 메뉴"></nav>
+      <div class="cap" id="inst-bar" data-glass=".52,.24,.04" role="group" aria-label="내 악기"></div>
     </div>
-    <div class="topbar-tools" id="topbar-tools">
-      <label class="keysel"><span>키</span><select id="global-key" title="전체 키" aria-label="전체 키"></select></label>
-      <div class="search" role="search">
-        <span class="search-icon" aria-hidden="true" data-icon="search"></span>
-        <input id="search-input" type="search" aria-label="사이트 통합 검색" placeholder="코드, 스케일, 진행 검색" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
-        <span class="search-shortcut" aria-hidden="true">/</span>
-        <div id="search-results" class="search-results" role="listbox" hidden></div>
-      </div>
-      <button id="settings-btn" class="iconbtn" type="button" title="설정" aria-label="설정 열기" aria-expanded="false" aria-controls="settings-panel" data-icon="settings"></button>
+    <div class="cap" id="util-bar" data-glass=".52,.24,.04" role="group" aria-label="도구">
+      <button id="help-btn" class="icon-btn" type="button" aria-label="이 화면에서 할 일을 하나씩 따라 하기" title="따라 하기" hidden><span aria-hidden="true">?</span></button>
+      <button id="search-btn" class="icon-btn" type="button" aria-label="검색 열기" title="검색 ( / )" aria-haspopup="dialog" data-icon="search"></button>
+      <button id="settings-btn" class="icon-btn" type="button" title="설정" aria-label="설정 열기" aria-expanded="false" aria-controls="settings-panel" data-icon="settings"></button>
     </div>
-    <button id="mode-btn" class="mode-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mode-pop"></button>
-    <div id="mode-pop" class="mode-pop" role="dialog" aria-label="내 악기 고르기" hidden></div>
-    <button id="tools-btn" class="iconbtn tools-btn" type="button" aria-label="검색 · 키 · 설정 열기" aria-expanded="false" aria-controls="topbar-tools" data-icon="search"></button>
-    <a id="hang-tab" class="hang-tab" href="#/practice"><span class="ht-ic" aria-hidden="true" data-icon="metronome"></span><span class="ht-label">오늘의 연습</span></a>
+  </header>
+  <main class="frame">
+    <div id="side" class="side"></div>
+    <div id="app" class="page" tabindex="-1"></div>
+  </main>
+  <div class="dock-wrap">
+    <div id="pg-pin" class="pg-pin cap" data-glass=".52,.24,.04" hidden></div>
+    <nav id="pager" class="pg-bar" aria-label="화면 넘기기" hidden></nav>
   </div>
-</header>
-<div id="menu-panel" class="menu-panel" role="dialog" aria-label="전체 메뉴" hidden></div>
-<nav class="subnav" id="subnav" aria-label="하위 메뉴"></nav>
-<main id="app" class="page" tabindex="-1"></main>
-<div id="pg-pin" class="pg-pin" hidden></div>
-<nav id="pager" class="pg-bar" aria-label="화면 넘기기" hidden></nav>
-<footer class="footer">
-  <div class="footer-inner">
-    <div class="footer-brand"><span class="footer-word" aria-hidden="true">BAND<br>&amp; HARMONY</span><span><b>밴드 &amp; 화성학</b> · 연주와 이론을 연결하는 라이브러리</span></div>
-    <nav id="footer-links" class="footer-links" aria-label="바로 가기"></nav>
+</div>
+<dialog id="search-dlg" class="sheet-pop" aria-label="검색">
+  <div class="search" role="search">
+    <span class="search-icon" aria-hidden="true" data-icon="search"></span>
+    <input id="search-input" type="search" aria-label="사이트 통합 검색" placeholder="무엇이든 검색 (예: 조율, 화음, Am7)" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+    <button id="search-close" class="icon-btn" type="button" aria-label="검색 닫기" data-icon="close"></button>
   </div>
-</footer>
-<aside id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" hidden></aside>
+  <div id="search-results" class="search-results" role="listbox" hidden></div>
+</dialog>
+<aside id="settings-panel" class="settings-panel sheet-pop" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" hidden></aside>
 <div id="settings-backdrop" class="backdrop" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js" async onload="window.GH&&GH.events&&GH.events.emit('vexflow')"></script>
 
 <script src="js/ui.js"></script>
 <script src="js/icons.js"></script>
-<script src="js/intro.js"></script>
 <script src="js/state.js"></script>
 <script src="js/pager.js"></script>
 <script src="js/theory/notes.js"></script>
@@ -140,6 +120,8 @@
 <script src="js/tuner.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/coach.js"></script>
+<script src="js/glass.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/pages/home.js"></script>
 <script src="js/pages/hubs.js"></script>
 <script src="js/pages/course.js"></script>

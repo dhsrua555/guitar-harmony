@@ -265,26 +265,6 @@
     const G = GH.guide; const lv = G && G.profile().level ? G.LEVELS.findIndex(l => l.id === G.profile().level) : 0;
     return own[lv >= 4 ? 2 : lv >= 2 ? 1 : 0].id;
   }
-  const instChips = cur => h('div', { class: 'tech-inst-chips' }, sessionsOrder().map(s => h('a', { class: 'chip' + (s.id === cur ? ' active' : ''), href: '#/technique/' + s.id, 'aria-current': s.id === cur ? 'page' : null }, GH.icon(s.icon), s.ko)));
-
-  /* ============ 세션 고르기 ============ */
-  GH.pages['/technique'] = {
-    title: '기본기 연습',
-    render(el) {
-      const sel = GH.guide && GH.guide.sessions ? GH.guide.sessions() : [];
-      el.appendChild(h('h1', null, '세션별 기본기 연습'));
-      el.appendChild(h('p', { class: 'muted' }, '가장 기초부터 응용까지, 악보와 악기 그림을 보며 메트로놈에 맞춰 따라 해요. 점점 빠르게를 켜면 템포가 조금씩 올라가요. 마지막으로 쓴 템포는 기억해 두었다가 다음에 이어서 시작해요.'));
-      el.appendChild(h('div', { class: 'grid cols-3 tech-insts' }, sessionsOrder().map(s => {
-        const n = GH.data.technique.filter(e => e.inst === s.id).length;
-        return h('a', { class: 'card link tech-inst', href: '#/technique/' + s.id },
-          h('span', { class: 'tech-inst-ic', 'aria-hidden': 'true' }, GH.icon(s.icon)),
-          h('div', { class: 'tech-inst-body' }, h('div', { class: 'row', style: 'gap:6px' }, h('b', { class: 'title' }, s.ko), sel.includes(s.id) ? h('span', { class: 'badge accent' }, '내 세션') : null),
-            h('div', { class: 'desc' }, s.desc), h('div', { class: 'tech-inst-meta' }, n + '가지 연습 · ' + s.view)));
-      })));
-      el.appendChild(h('div', { class: 'callout' }, h('b', null, '어떻게 연습하나요?'),
-        h('ol', { class: 'tech-method' }, h('li', null, '루틴을 고르면 연습을 순서대로, 정해진 시간만큼 안내해요.'), h('li', null, '▶ 시작을 누르면 4박을 센 뒤 메트로놈과 함께 소리가 나고, 악보와 악기 그림에 지금 칠 음이 표시돼요.'), h('li', null, '스피드 트레이너를 켜면 몇 번 반복할 때마다 템포가 자동으로 올라가요.'), h('li', null, '틀리지 않고 칠 수 있는 템포에서 멈추고, 다음 날 그 템포부터 이어서 올려요.'))));
-    }
-  };
 
   /* ============ 세션별 목록 · 루틴 ============ */
   GH.pages['/technique/:inst'] = {
@@ -295,14 +275,13 @@
       const only = params.only || null;                       /* 일부 분류만 (드럼 › 루디먼트 · 그루브 페이지) */
       el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/' + I.id }, I.ko), ' › ', only ? params.title : '기본기 연습'));
       el.appendChild(h('h1', null, only ? params.title : I.ko + ' 기본기'));
-      if (!only) el.appendChild(instChips(I.id));
       el.appendChild(h('p', { class: 'muted' }, only ? params.desc : I.desc + '. 매일 10~20분, 느린 템포에서 정확하게 → 익숙해지면 조금씩 빠르게.'));
       if (!only) {
       /* 오늘의 루틴 */
       const rid = suggestedRoutine(I.id, qy); const R = routineOf(rid);
       const rChips = chips({ options: GH.data.techRoutines.filter(r => r.inst === I.id).map(r => ({ value: r.id, label: r.ko + ' ' + r.min + '분' })), value: rid, onChange: v => GH.router.go('/technique/' + I.id, { r: v }) });
       el.appendChild(h('div', { class: 'card tech-routine' },
-        h('div', { class: 'tech-routine-head' }, h('span', { class: 'eyebrow' }, 'TODAY'), h('h2', null, '오늘의 루틴')),
+        h('div', { class: 'tech-routine-head' }, h('h2', null, '오늘의 루틴')),
         rChips, h('p', { class: 'muted' }, R.desc),
         h('a', { class: 'btn primary', href: exHref(byId(R.steps[0][0]), { routine: rid, step: 1 }) }, GH.icon('play'), '루틴 시작'),
         h('ol', { class: 'tech-steps' }, R.steps.map(([id, min], i) => { const ex = byId(id); return h('li', null, h('a', { href: exHref(ex, { routine: rid, step: i + 1 }) }, h('span', { class: 'tech-step-title' }, ex.ko), h('span', { class: 'tech-step-meta' }, min + '분'))); }))));
