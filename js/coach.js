@@ -339,7 +339,7 @@
   function nudge(route) {
     const now = GH.router.current(); if (!now || now.path !== route.path) return;
     const seen = GH.store.get('gh.coach.v1', {});
-    const key = keyFor(route); if (!key || Object.keys(seen).length || cur) return;   /* 말풍선은 이 브라우저에서 한 번만 */
+    const key = keyFor(route); if (!key || route.path === '/' || Object.keys(seen).length || cur) return;   /* 말풍선은 이 브라우저에서 한 번만. 첫 화면은 그 자체가 안내라 띄우지 않는다 */
     const prof = GH.guide && GH.guide.profile ? GH.guide.profile() : {};
     if (prof.level === 'player' || prof.level === 'advanced') return; /* 익숙한 사람에게는 말풍선을 띄우지 않는다 */
     seen[key] = 1; GH.store.set('gh.coach.v1', seen);

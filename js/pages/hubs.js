@@ -68,11 +68,11 @@
       ...(inst === 'guitar' || inst === 'bass' ? [['/learn/' + (inst === 'bass' ? 'bass-strings?s=bass' : 'tuning?s=guitar'), '튜너', 1, '줄 음 맞추기 (마이크 사용)']] : [])]);
   };
   const harmonyItems = inst => once([...inMenu(secOf(inst).items, 'harmony'), ...(inst === 'guitar' ? [['/tools/finder', '코드 파인더', 1]] : []), ...secOf('theory').items, ...inMenu(secOf('practice').items, 'harmony').filter(x => x[0] !== '/tools/finder')]);
-  const hub = (title, lead, items) => ({ title, render(el) {
-    const inst = GH.soundSession(), ko = GH.guide.SESSIONS.find(s => s.id === inst).ko;
+  const hub = (title, lead, items, only) => ({ title, render(el) {
+    const inst = only || GH.soundSession(), ko = GH.guide.SESSIONS.find(s => s.id === inst).ko;
     el.append(h('h1', null, title), h('p', null, lead(ko)), h('div', { class: 'tiles' }, items(inst).map(tile)));
   } });
   GH.pages['/practice'] = GH.pages['/technique'] = hub('연습', ko => ko + '로 손과 귀를 푸는 곳이에요. 처음이면 오늘의 루틴부터 하세요.', practiceItems);
   GH.pages['/theory'] = hub('코드·화성', ko => ko + '에서 코드와 음이 어디 있는지 찾고, 왜 그렇게 들리는지 배워요.', harmonyItems);
-  Object.entries({ guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬' }).forEach(([id, ko]) => { GH.pages['/' + id] = hub(ko, () => secOf(id).desc, inst => once([...practiceItems(inst), ...inMenu(secOf(inst).items, 'harmony')])); });
+  Object.entries({ guitar: '기타', bass: '베이스', keys: '키보드', drums: '드럼', vocal: '보컬' }).forEach(([id, ko]) => { GH.pages['/' + id] = hub(ko, () => secOf(id).desc, inst => once([...practiceItems(inst), ...inMenu(secOf(inst).items, 'harmony')]), id); });
 })();

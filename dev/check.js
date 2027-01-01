@@ -442,11 +442,11 @@
         G.setProfile({ sessions: ['guitar', 'vocal'] }); GH.mode.set('bass', { toast: false });
         ok(GH.mode.get() === 'bass' && G.sessions().join(',') === 'bass,guitar,vocal' && GH.course.currentSess({}) === 'bass', 'mode: picking bass puts it first and switches the course');
         ok(G.SESSIONS.every(s => s.starter && (GH.data.technique || []).some(e => e.id === s.starter.id) && s.changes.length === 4), 'mode: every instrument has a starter drill and a what-changes list');
-        const home = document.createElement('div'); GH.pages['/'].render(home, { query: {} });
-        ok(home.querySelectorAll('.home-mode-pick').length === 5 && home.querySelector('.home-mode-pick.mine b').textContent === '베이스' && /베이스 첫 연습/.test(home.querySelector('.hm-try-head h3').textContent) && home.querySelector('.home-mode .lesson-practice'), 'home: pick-your-instrument hook with the bass starter drill');
+        const home = document.createElement('div'); document.body.appendChild(home); GH.pages['/'].render(home, { query: {} });
+        ok(/베이스/.test(home.querySelector('.st-head h1').textContent) && home.querySelectorAll('.st-bar').length === 4 && home.querySelector('.st-fig svg') && home.querySelector('.st-start'), 'home: bass picture, four chords and the play button'); home.remove();
         const hubB = document.createElement('div'), hubK = document.createElement('div');
         GH.pages['/bass'].render(hubB, { query: {} }); GH.pages['/keys'].render(hubK, { query: {} });
-        ok(hubB.querySelector('.hub-mode.mine') && hubK.querySelector('.hub-mode:not(.mine) button'), 'session hubs: tell whether it is my instrument, offer a switch');
+        ok(hubB.querySelector('a.tile[href^="#/technique/bass"]') && hubK.querySelector('a.tile[href^="#/technique/keys"]'), 'instrument hubs: each lists its own exercises');
       } finally {
         GH.router.rerender = rr; G.setProfile(P0);
         try { if (cs0 == null) localStorage.removeItem('gh.course.sess'); else localStorage.setItem('gh.course.sess', cs0); } catch (e) { /* ignore */ }

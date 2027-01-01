@@ -136,3 +136,4 @@ body.home #pager { display:none; }
   .guitar-svg { height:min(232px,62dvh); } .wide-svg { max-height:62dvh; }
   .st-start,.st-tempo,.st-mute,.st-more { height:38px; font-size:.95rem; } .st-tempo button { width:34px; height:34px; } .st-tempo>span { min-width:74px; font-size:1rem; }
 }
+@media (max-width:389px) { .st-start .ic { display:none; } }
