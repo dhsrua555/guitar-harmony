@@ -8,8 +8,8 @@
 .st-pip.past { border-color:var(--light); color:var(--light); }
 .st-pip.now { border-color:var(--light); background:var(--light); color:var(--dark-ink); transform:scale(1.14); }
 .st-now { display:flex; align-items:flex-end; gap:26px; min-height:0; }
-.st-slot { position:relative; flex:none; display:flex; align-items:center; width:min(440px,68%); height:min(404px,45dvh); }
-.st-letter { visibility:hidden; font-family:var(--glyph); font-size:min(340px,38dvh); font-weight:900; line-height:.88; letter-spacing:-.02em; }
+.st-slot { position:relative; container-type:size; flex:none; display:flex; align-items:center; width:min(440px,68%); height:min(404px,45dvh); }
+.st-letter { visibility:hidden; font-family:var(--glyph); font-size:min(340px,112cqh,56cqw); font-weight:900; line-height:.88; letter-spacing:-.02em; }
 html.no-gl .st-letter,html.red-trans .st-letter { visibility:visible; }
 .st-next { display:grid; gap:3px; padding-bottom:20px; line-height:1.3; }
 .st-next .st-beats { display:none; }
