@@ -1,4 +1,4 @@
-/* 연습 › 이어 트레이닝 (음감 퀴즈) */
+/* 연습 › 음감 퀴즈 */
 (function () {
   'use strict';
   const GH = window.GH = window.GH || {};

@@ -1077,10 +1077,10 @@ details.tech-cat[open] .tech-cat-chev { transform:rotate(90deg); }
 /* 폰: 시작 · 템포를 한 줄로 (막대는 빼고 − 숫자 + 만), 본문 자리를 넓힌다 */
 @media (max-width:480px) {
   .harm-grid { font-size:.74rem; }
-  .harm-grid th,.harm-grid td { padding:4px 2px; font-size:.72rem; }
+  .harm-tables .harm-grid th,.harm-tables .harm-grid td { padding:4px; font-size:.72rem; }     /* 360px 폰에 여덟 음이 한 표로 들어가는 너비 (한 칸 30px) */
   .harm-grid td b { font-size:.8rem; }
   .harm-grid td small { font-size:.66rem; }
-  .harm-grid .iv-tag { padding:1px 3px; font-size:.68rem; }
+  .harm-grid .iv-tag { padding:1px 2px; font-size:.68rem; }
   .tap-picks { display:grid; grid-template-columns:1fr 1fr; }
   .tap-picks>label,.tap-picks>.btn { grid-column:1/-1; }
   .tap-stage>h2 { margin-bottom:4px; }
@@ -1359,7 +1359,7 @@ svg.tab .strname,.strname { fill:var(--fg-muted); font-size:9px; font-weight:700
 .side .toolbar>label:has(>select.long),.side .toolbar>label:has(>.range-num) { flex:1 1 100%; }
 /* 리듬 따라 치기: 악보와 누르는 판이 늘 한 화면에. 눕힌 폰은 옆으로 나란히 */
 @media (max-width:520px),(max-height:459px) { .tap-stage>h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
-@media (max-width:520px) and (max-height:700px) { .tap-pad { min-height:62px; } }
+@media (max-width:520px) and (max-height:700px) { .tap-pad { min-height:62px; } .tap-result { margin-top:4px; padding-block:3px; } }
 @media (min-width:521px) and (max-height:459px) {
   .tap-stage { display:grid; grid-template-columns:3fr 2fr; gap:6px 12px; align-items:start; }
   .tap-stage>* { grid-column:1; margin:0; }
