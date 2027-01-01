@@ -27,14 +27,12 @@
       { sel: '.tech-play-opts', say: '"점점 빠르게"를 켜면 몇 번 반복할 때마다 템포가 조금씩 올라가요. 마지막으로 쓴 템포는 다음에도 그대로 이어져요.' }
     ];
   const STEPS = {
-    get '/'() {
-      const on = GH.guide && GH.guide.profile().onboarded;
-      return [
-        { sel: '.guide-card', say: on ? '지금 할 일은 이것 하나예요. 누르면 그 페이지로 가서 하나씩 짚어 드려요.' : '질문 세 개에 답하면 "다음에 할 일"이 여기에 나와요. 바로 시작하고 싶으면 옆의 첫 레슨 버튼을 누르세요.' },
-        { sel: '.home-mode-picks', say: '배우고 싶은 악기를 하나 누르세요. 노래라면 보컬이에요. 바로 아래에서 첫 연습을 들어 볼 수 있어요.' },
-        { sel: '.home-search', say: '궁금한 말을 여기에 적으면 찾아 줘요. 예: 조율, 화음, 박자' }
-      ];
-    },
+    '/': [
+      { sel: '#inst-bar', say: '연주할 악기를 고르세요. 그림과 안내가 그 악기로 바뀌어요.' },
+      { sel: '.st-fig', say: '지금 연주할 그림이에요. 소리를 틀기 전에 이 모양부터 천천히 따라 해 보세요.' },
+      { sel: '.st-start', say: '누르면 "하나 둘 셋 넷"을 센 뒤 네 코드가 반복돼요. 큰 글자에 빛이 다 차면 다음 코드로 바뀌어요.' },
+      { sel: '.st-tempo', say: '빨라서 따라가기 어려우면 −를 눌러 늦추세요.' }
+    ],
     '/learn': [
       { sel: '.course-resume', say: '이 버튼을 누르면 첫 레슨(또는 하던 레슨)이 바로 열려요. 뭘 할지 모르겠으면 여기부터!' },
       { sel: '.course-chapters', say: '기초 코스는 여섯 장이고, 레슨 하나는 3 ~ 5분이에요. 1장부터 순서대로 가면 됩니다.' },
@@ -200,7 +198,7 @@
   /* ---- 화면 요소 찾기 ---- */
   function visible(e) { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }
   function find(step) {
-    let list = []; try { list = [document.getElementById('side'), document.getElementById('app'), document.getElementById('pg-pin')].flatMap(r => r ? Array.from(r.querySelectorAll(step.sel)) : []); } catch (e) { return null; }
+    let list = []; try { list = (step.sel[0] === '#' ? [document] : ['side', 'app', 'pg-pin'].map(id => document.getElementById(id))).flatMap(r => r ? Array.from(r.querySelectorAll(step.sel)) : []); } catch (e) { return null; }
     return list.find(e => (visible(e) || e.closest('.pg-off')) && !e.closest('.page-guide') && (!step.has || (e.textContent || '').includes(step.has))) || null;
   }
 
@@ -208,7 +206,7 @@
   let cur = null; /* { key, steps, i, path, target } */
   let left = null;   /* 도중에 껐으면 어디까지 했는지 */
   let ring = null, bubble = null, raf = 0;
-  const docked = () => innerWidth <= 760 && innerHeight > 480;   /* 폰: 말풍선을 띄우지 않고 본문 아래 한 줄로 붙인다 (글을 가리지 않게) */
+  const docked = () => innerWidth <= 760 && innerHeight > 480 && !document.body.classList.contains('home');   /* 폰: 말풍선을 띄우지 않고 본문 아래 한 줄로 붙인다 (글을 가리지 않게) */
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function ensureUI() {
     if (ring) return;

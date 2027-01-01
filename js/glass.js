@@ -227,23 +227,54 @@
   function buildGlyphSdf(text, font) {
     const key = font + '|' + text;
     if (sdfCache.has(key)) return sdfCache.get(key);
-    /* 긴 코드명(F♯m7, B♭maj7)도 빠르게 처리하되 R16F 정밀도 유지 */
-    const S = text.length >= 4 ? 170 : 220;
+    /* 긴 코드명(F♯m7, B♭maj7)도 빠르게 처리하되 R16F 정밀도 유지; ♯/♭는 굵은 유리 획으로 보강 + 조밀 자간 */
+    const S = text.length >= 4 ? 176 : 220;
     const c = document.createElement('canvas');
     const x = c.getContext('2d', { willReadFrequently: true });
-    const f = font.replace('SIZE', S + 'px');
-    x.font = f;
-    const m = x.measureText(text);
-    const ascent = m.actualBoundingBoxAscent || S * 0.72;
-    const descent = m.actualBoundingBoxDescent || 0;
-    const contentW = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
-    const contentH = Math.ceil(ascent + descent);
+    const fMain = font.replace('SIZE', S + 'px');
+    const fAcc  = font.replace('SIZE', Math.round(S * 0.78) + 'px');
+    const chars = [...text];
+    const isAcc = ch => ch === '♯' || ch === '♭';
+    /* 글자별 폭 측정 (♯/♭는 좁고 볼드하게 커닝) */
+    const parts = [];
+    let cursor = 0, maxAsc = S * 0.72, maxDesc = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      const acc = isAcc(ch);
+      x.font = acc ? fAcc : fMain;
+      const m = x.measureText(ch);
+      const l = m.actualBoundingBoxLeft || 0;
+      const r = m.actualBoundingBoxRight || m.width;
+      const a = m.actualBoundingBoxAscent || S * 0.72;
+      const d = m.actualBoundingBoxDescent || 0;
+      const gw = Math.max(l + r, m.width * (acc ? 0.55 : 0.82));
+      const gap = i === 0 ? 0 : (acc || isAcc(chars[i - 1]) ? S * 0.035 : S * 0.045);
+      const px = cursor + gap + l;
+      const pyOff = acc ? -S * 0.14 : 0;
+      parts.push({ ch, acc, px, pyOff });
+      cursor += gap + gw;
+      if (a - pyOff > maxAsc) maxAsc = a - pyOff;
+      if (d + pyOff > maxDesc) maxDesc = d + pyOff;
+    }
+    const contentW = Math.ceil(cursor + S * 0.04);
+    const contentH = Math.ceil(maxAsc + maxDesc + S * 0.04);
     const w = contentW + SPREAD * 2;
     const hgt = contentH + SPREAD * 2;
     c.width = w; c.height = hgt;
-    x.font = f;
     x.fillStyle = '#fff';
-    x.fillText(text, SPREAD + m.actualBoundingBoxLeft, SPREAD + ascent);
+    x.strokeStyle = '#fff';
+    x.lineJoin = 'round';
+    x.lineCap = 'round';
+    for (const p of parts) {
+      x.font = p.acc ? fAcc : fMain;
+      const drawX = SPREAD + p.px;
+      const drawY = SPREAD + maxAsc + p.pyOff;
+      if (p.acc) {
+        x.lineWidth = S * 0.055;
+        x.strokeText(p.ch, drawX, drawY);
+      }
+      x.fillText(p.ch, drawX, drawY);
+    }
     const a = x.getImageData(0, 0, w, hgt).data;
     const N = w * hgt, out = new Float64Array(N), inn = new Float64Array(N);
     for (let i = 0; i < N; i++) {
@@ -343,7 +374,7 @@
       light: [0.96, 0.72, 0.30],
       dim: 1.0,
       fill: 0.0,
-      fillMix: 0.58,
+      fillMix: 0.61,
       time: 0.0,
       mix: 0.0,
       paused: 0.0,

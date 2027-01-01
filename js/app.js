@@ -348,11 +348,23 @@
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
       }
+      /* 스페이스(첫 화면은 발 페달의 PageDown · PageUp 도) = 아래 막대의 시작 · 멈춤, 첫 화면의 위 · 아래 화살표 = 템포 */
+      const pin = document.getElementById('pg-pin'), home = document.body.classList.contains('home');
+      const free = !e.defaultPrevented && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && settingsPanel.hidden && !document.querySelector('dialog[open], .onboard') && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag || '');
+      if (free && !pin.hidden && ((e.key === ' ' && !/^(BUTTON|A)$/.test(tag || '')) || (home && /^Page(Down|Up)$/.test(e.key)))) { const b = pin.querySelector('button'); if (b) { e.preventDefault(); b.click(); return; } }
+      if (free && home && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); pin.querySelectorAll('.st-tempo button')[e.key === 'ArrowUp' ? 1 : 0].click(); return; }
       /* 화살표 · PageUp/PageDown 으로 화면 넘기기 (글 쓰는 칸 · 막대에서는 그대로) */
       const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
       if (step && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && settingsPanel.hidden && !document.querySelector('dialog[open]') && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag || '') && !document.querySelector('.onboard')) { e.preventDefault(); P.move(step); }
       if (e.key === '/' && settingsPanel.hidden && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !document.activeElement.isContentEditable) { e.preventDefault(); GH.shell.openSearch(); }
     });
+    /* 연주하는 동안 화면이 꺼지지 않게. 소리가 저절로 끝나는 짧은 재생도 있어 10분 뒤에는 놓아준다 */
+    let lock = null, want = false, timer = 0;
+    const hold = () => { if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request('screen').then(l => { if (!want) return l.release(); lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {}); };
+    const drop = () => { want = false; clearTimeout(timer); if (lock) lock.release(); };
+    ['backing-start', 'player-start'].forEach(n => GH.events.on(n, () => { want = true; clearTimeout(timer); if (n === 'player-start') timer = setTimeout(drop, 6e5); hold(); }));
+    ['backing-stop', 'player-stop'].forEach(n => GH.events.on(n, drop));
+    document.addEventListener('visibilitychange', () => { if (want) hold(); });
     GH.router.render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
