@@ -54,7 +54,7 @@
 
   /* ---- 연습 · 코드 · 화성: 고른 악기로 할 수 있는 것을 한 화면의 타일로 ---- */
   const tile = ([path, label, level, line]) => h('a', { class: 'tile', href: '#' + path },
-    h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, I(GH.icon.forRoute(path.split('?')[0]))),
+    h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, I(path.includes('?r=') ? 'check' : GH.icon.forRoute(path.split('?')[0]))),
     h('span', { class: 'tile-body' },
       h('span', { class: 'tile-head' }, h('b', null, label), level ? h('span', { class: 'tile-lv' }, GH.ui.LEVELS[level].ko) : null),
       h('small', null, line || GH.app.PLAIN[path] || '')));

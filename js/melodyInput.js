@@ -46,7 +46,8 @@
       panel = h('div', null, GH.render.fretboard({ pref, to: 15, labelMode: 'name', onClick: (s, f, midi) => add(midi) }).el);
     } else if (st.input === 'text') {
       const input = h('input', { type: 'text', placeholder: '예: C D E F G A B C5 (옥타브 숫자는 선택)', value: st.text || toText(st.notes, pref, st.names), style: 'flex:1 1 260px' });
-      const apply = () => { const r = parseText(input.value); if (r.bad.length) { alert('읽을 수 없는 음: ' + r.bad.join(', ')); return; } st.notes = r.midis.slice(0, max); st.names = r.names.slice(0, max); st.text = ''; changed(); };
+      const apply = () => { const r = parseText(input.value); if (r.bad.length) { input.setCustomValidity('읽을 수 없는 음: ' + r.bad.join(', ')); input.reportValidity(); return; } st.notes = r.midis.slice(0, max); st.names = r.names.slice(0, max); st.text = ''; changed(); };
+      input.addEventListener('input', () => input.setCustomValidity(''));
       input.addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
       panel = h('div', { class: 'toolbar' }, input, h('button', { class: 'btn small', type: 'button', onclick: apply }, '적용'));
     } else {

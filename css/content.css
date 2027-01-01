@@ -1352,3 +1352,4 @@ svg.tab .strname,.strname { fill:var(--fg-muted); font-size:9px; font-weight:700
   .prog-cell { padding:3px 6px 7px; }
   .prog-cell .chord { font-size:1.1rem; }
 }
+.toolbar .mg-len select { min-width:112px; }

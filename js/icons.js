@@ -70,7 +70,7 @@
     '/technique': 'metronome', '/technique/guitar': 'pick', '/technique/bass': 'bass', '/technique/keys': 'piano', '/technique/drums': 'drum', '/technique/vocal': 'mic',
     '/bass/chords': 'chord', '/bass/scales': 'fretboard', '/bass/arpeggios': 'triad', '/bass/finder': 'finder', '/keys/voicings': 'chord', '/keys/voicings/advanced': 'stack', '/keys/scales': 'scale', '/keys/arpeggios': 'triad', '/keys/finder': 'finder',
     '/drums/rudiments': 'drum', '/drums/grooves': 'backing', '/drums/chops': 'bolt', '/vocal/scales': 'scale', '/vocal/arpeggios': 'triad', '/vocal/chords': 'harmony',
-    '/guitar/voicings': 'chord', '/guitar/scales': 'fretboard', '/guitar/triads': 'triad', '/guitar/doublestops': 'doublestop', '/guitar/phrasing': 'melody', '/guitar/licks': 'pick',
+    '/guitar/voicings': 'chord', '/guitar/scales': 'fretboard', '/guitar/triads': 'triad', '/guitar/doublestops': 'doublestop', '/guitar/phrasing': 'melody', '/guitar/licks': 'notes',
     '/theory/intervals': 'interval', '/theory/chords': 'stack', '/theory/scales': 'scale', '/theory/progressions': 'progression', '/theory/modes': 'modes', '/theory/reharm': 'reharm',
     '/ear': 'headphones', '/backing': 'drum', '/rhythm': 'metronome', '/tools/finder': 'finder', '/tools/melody': 'notes', '/tools/harmony': 'harmony', '/songs': 'songs', '/glossary': 'book', '/chord': 'stack'
   };

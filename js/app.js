@@ -248,7 +248,7 @@
         h('div', { class: 'row', style: 'gap:6px' }, G.sessionChips(), h('span', { class: 'badge accent' }, G.levelKo()), (gp.goals || []).map(id => { const g = G.GOALS.find(x => x.id === id); return g ? h('span', { class: 'badge' }, g.ko) : null; })),
         h('div', { class: 'row', style: 'gap:6px;margin-top:8px' },
           h('button', { class: 'btn small', type: 'button', onclick: () => { closeSettings(); G.openOnboarding({ onDone: () => GH.router.rerender() }); } }, gp.onboarded ? '다시 고르기' : '악기 · 수준 · 목표 고르기'),
-          h('button', { class: 'btn small', type: 'button', onclick: () => { if (confirm('완료한 미션 기록을 모두 지울까요?')) { G.resetProgress(); renderSettings(); GH.router.rerender(); } } }, '진행 기록 초기화'))));
+          h('button', { class: 'btn small', type: 'button', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { G.resetProgress(); renderSettings(); GH.router.rerender(); return; } b.dataset.sure = 1; b.textContent = '한 번 더 누르면 모두 지워요'; } }, '진행 기록 초기화'))));
     }
     panel = all.sound;
     const nowSnd = h('small', { class: 'muted' });

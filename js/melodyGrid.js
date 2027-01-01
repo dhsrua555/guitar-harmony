@@ -122,6 +122,7 @@
   /* ---- 격자 그리기 ---- */
   function svgEl(tag, attrs, text) { const e = document.createElementNS(SVG, tag); Object.keys(attrs || {}).forEach(k => { if (attrs[k] != null) e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
   let firstBar = 0;                                  /* 좁은 화면에서 지금 보이는 첫 마디 */
+  let undo = null;                                   /* '모두 지우기' 바로 뒤에 되돌릴 음 */
   function gridView(keyName, prog, harm, onCommit) {
     let CW = st.res === 4 ? 20 : 28; const RH = 18, LW = 58, TOP = 30;
     /* 좁은 화면: 옆으로 끌지 않고 들어가는 마디만큼 끊어서 넘겨 본다 */
@@ -244,7 +245,7 @@
     const harm = prog ? harmonyVoices(ns, keyName, prog) : {};
 
     /* 1. 격자 */
-    const lens = [[0.25, '¼박 (16분음표)'], [0.5, '반 박 (8분음표)'], [1, '1박 (4분음표)'], [1.5, '1박 반 (점4분음표)'], [2, '2박 (2분음표)'], [4, '4박 (온음표)']].filter(([b]) => b * st.res >= 1);
+    const lens = [[0.25, '¼박 · 16분음표'], [0.5, '반 박 · 8분음표'], [1, '1박 · 4분음표'], [1.5, '1박 반 · 점4분음표'], [2, '2박 · 2분음표'], [4, '4박 · 온음표']].filter(([b]) => b * st.res >= 1);
     const lenSel = select({ options: lens.map(([b, label]) => ({ value: b * st.res, label })), value: st.len, onChange: v => { st.len = Number(v); save(); } });
     const grid = gridView(keyName, prog, harm, commit);
     /* 재생하는 동안 같은 버튼이 정지로 바뀐다 */
@@ -252,7 +253,7 @@
     const sameAs = x => x.bars === st.bars && x.res === st.res && JSON.stringify(x.notes) === JSON.stringify(ns.map(n => [n.s, n.l, n.m]));
     const exNow = Object.keys(EXAMPLES).find(k => sameAs(EXAMPLES[k])) || '';
     el.appendChild(h('section', { class: 'section', 'aria-label': '격자에 멜로디 찍기' },
-      h('div', { class: 'toolbar', 'data-pin': '' }, prog ? listen('▶ 듣기', 'primary', hooks => start(prog, harm, hooks)) : null, h('label', { class: 'mg-len' }, '찍을 길이', lenSel)),
+      h('div', { class: 'toolbar', 'data-pin': '' }, prog ? listen('▶ 듣기', 'primary', hooks => start(prog, harm, hooks)) : null, h('label', { class: 'mg-len' }, '음 길이', lenSel)),
       grid.el));
     el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
       h('div', { class: 'toolbar mg-tools' },
@@ -260,7 +261,8 @@
         h('label', null, '칸', select({ options: [{ value: 2, label: '8분음표 칸' }, { value: 4, label: '16분음표 칸' }], value: st.res, onChange: v => { const r = Number(v); const f = r / st.res; st.notes = st.notes.map(n => ({ s: Math.round(n.s * f), l: Math.max(1, Math.round(n.l * f)), m: n.m })); st.len = Math.max(1, Math.round(st.len * f)); st.res = r; commit(); } })),
         h('label', null, '음역', select({ options: [{ value: 48, label: 'C3 – C5 (낮게)' }, { value: 55, label: 'G3 – G5' }, { value: 60, label: 'C4 – C6 (높게)' }], value: st.low, onChange: v => { st.low = Number(v); commit(); } })),
         h('label', null, '예시', select({ options: (exNow ? [] : [{ value: '', label: '내 멜로디' }]).concat(Object.entries(EXAMPLES).map(([k, x]) => ({ value: k, label: x.ko }))), value: exNow, onChange: v => { const x = EXAMPLES[v]; if (!x) return; st.bars = x.bars; st.res = x.res; st.notes = x.notes.map(([s, l, m]) => ({ s, l, m })); st.pick = 0; commit(); } })),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { if (!st.notes.length || confirm('격자의 음을 모두 지울까요?')) { st.notes = []; commit(); } } }, '모두 지우기')),
+        !st.notes.length && undo ? h('button', { class: 'btn small', type: 'button', onclick: () => { st.notes = undo; undo = null; commit(); } }, '지운 것 되돌리기')
+          : h('button', { class: 'btn small', type: 'button', onclick: () => { undo = st.notes.length ? st.notes : null; st.notes = []; commit(); } }, '모두 지우기')),
       prog ? h('label', { class: 'tech-chk mg-hintchk' }, h('input', { type: 'checkbox', checked: st.hints, onchange: e => { st.hints = e.target.checked; commit(); } }), '고른 진행에 어울리는 칸 색칠하기 (초록 = 코드에 든 음, 파랑 = 더하면 색이 짙어지는 음)') : null,
       h('p', { class: 'muted' }, exNow ? '지금 들어 있는 노래: ' + EXAMPLES[exNow].ko + '. ▶ 로 먼저 들어 보고 음을 바꿔 보세요. ' : '', '빈 칸을 누르면 음이 들어가고, 음을 다시 누르면 지워져요. 컴퓨터에서는 음을 누른 채 오른쪽으로 끌면 길어져요.')));
     if (!ns.length) { el.appendChild(GH.ui.empty('격자에 음을 찍으면 어울리는 코드 진행을 추천해 드려요.')); return; }
