@@ -44,7 +44,8 @@ Five instruments share one harmony engine. The same chord is shown the way each 
 
 ## Brand Commitments
 - Korean name: 밴드 & 화성학.
-- Nothing visual is binding (confirmed by the owner): colours, type, logo, drawings and layout may all change.
+- The look is **Liquid Glass** (the owner's words, 2027-01-02: "리퀴드 글라스 스타일로 해줘").
+- Nothing from the old look is binding (confirmed by the owner): colours, type, logo, drawings and layout may all change.
 
 ## Evidence on Hand
 Real content in js/data and js/theory, recorded instrument samples in audio/samples. No testimonials, user numbers or reviews exist; do not invent any.
