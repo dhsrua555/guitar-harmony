@@ -1,4 +1,4 @@
-/* 쪽 넘김 점검: 모든 주소 × 화면 크기 × 쪽을 넘겨 보며 넘침 · 잘림 · 지나친 축소 · JS 오류를 찾는다. 문제 0건이어야 게시한다.
+/* 쪽 넘김 점검: 모든 주소 × 화면 크기 × 쪽을 넘겨 보며 넘침 · 잘림 · 글자 겹침 · 지나친 축소 · JS 오류를 찾는다. 문제 0건이어야 게시한다.
    쓰는 법: 저장소 폴더를 python3 -m http.server 8080 으로 열어 두고
      node dev/pages.mjs                                  모든 크기 · 모든 주소
      node dev/pages.mjs 360x640,1366x700 /learn,/ear     크기 · 주소를 골라서
@@ -49,7 +49,11 @@ await Promise.all(SIZES.map(async(S,si)=>{
        if(cs.overflowX!=='visible'&&e.scrollWidth>e.clientWidth+2&&cs.textOverflow!=='ellipsis')out.push('가로 스크롤 '+n+' '+e.scrollWidth+'>'+e.clientWidth);
        if(cs.overflowY!=='visible'&&e.scrollHeight>e.clientHeight+2&&e.clientHeight>20)out.push('안쪽 세로 '+n+' '+e.scrollHeight+'>'+e.clientHeight);
        if(r.right>W+1&&!e.closest('.marquee,.table-wrap,.fretboard-scroll,.band'))out.push('오른쪽 밖 '+n);
-     } a.classList.remove('pg-measure'); return {out:out.slice(0,4),z,fill:Math.round(100*(low-A.top)/A.height)}})()`);
+     }
+     /* 글자끼리 겹침: 글줄마다 가운데 절반 높이만 견준다 (줄 간격이 좁으면 글자 상자의 위아래는 원래 겹친다) */
+     const T=[]; for(const root of document.querySelectorAll('.top-bar,#side,#app,.dock-wrap')){const w=document.createTreeWalker(root,4);for(let x;x=w.nextNode();){const s=x.data.trim(),p=x.parentElement;if(!s||p.closest('svg,select,.sr-only,.skip-link')||!p.checkVisibility({visibilityProperty:true,opacityProperty:true}))continue;const g=document.createRange();g.selectNodeContents(x);const cut=getComputedStyle(p).textOverflow==='ellipsis'?p.getBoundingClientRect().right:1e9;for(const r of g.getClientRects())if(r.width>2)T.push({s,l:r.left,r:Math.min(r.right,cut),t:r.top+r.height/4,b:r.bottom-r.height/4,x})}}
+     for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const p=T[i],q=T[j];if(p.x!==q.x&&Math.min(p.r,q.r)-Math.max(p.l,q.l)>3&&Math.min(p.b,q.b)-Math.max(p.t,q.t)>2){out.unshift('글자 겹침 '+p.s.slice(0,12)+' × '+q.s.slice(0,12));i=T.length;break}}
+     a.classList.remove('pg-measure'); return {out:out.slice(0,4),z,fill:Math.round(100*(low-A.top)/A.height)}})()`);
    p.out.forEach(x=>probs.add((k+1)+'쪽 '+x)); minz=Math.min(minz,p.z); fill.push(p.fill);
    if(shots){fs.mkdirSync(shots,{recursive:true});await b.shot(`${shots}/${S}${r.replace(/\//g,'_')}-${String(k+1).padStart(2,'0')}.png`)}
   }

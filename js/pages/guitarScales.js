@@ -65,7 +65,7 @@
         const lo = Math.max(0, P.lo - 1), hi = P.hi + 1;
         const box = GH.render.fretboard({ notes: P.notes.map(n => ({ s: n.s, f: n.f, label: n.label, cls: chordPcs ? (chordPcs.has(n.pc) ? N.ivClass(n.label) : 'iv-x') : N.ivClass(n.label) })), pref, from: lo, to: hi, showStringNames: true, tuning, capo: bass ? 0 : undefined });
         el.appendChild(section(P.name + ' 박스', h('div', { style: 'max-width:520px' }, box.el),
-          h('p', { class: 'muted' }, '루트(빨강)의 위치를 먼저 외우고, 옆 포지션과 겹치는 음으로 이동합니다. ' + (state.system === 'caged' ? 'CAGED 포지션은 같은 이름의 코드 폼과 겹칩니다.' : state.system === '3nps' ? '한 줄에 세 음이라 손가락 패턴이 규칙적입니다.' : '한 줄에 두 음. 박스 1은 루트가 6번줄에 있는 모양입니다.'))));
+          h('p', { class: 'muted' }, '루트(분홍색)의 위치를 먼저 외우고, 옆 포지션과 겹치는 음으로 이동합니다. ' + (state.system === 'caged' ? 'CAGED 포지션은 같은 이름의 코드 폼과 겹칩니다.' : state.system === '3nps' ? '한 줄에 세 음이라 손가락 패턴이 규칙적입니다.' : '한 줄에 두 음. 박스 1은 루트가 6번줄에 있는 모양입니다.'))));
       }
       /* 재생 */
       const capo = bass ? 0 : Math.max(0, Number(st.capo) || 0);

@@ -162,7 +162,7 @@
       const out = h('div', { class: 'lesson-stack' }, rows);
       if (w.extra) out.appendChild(h('div', { class: 'lesson-pills' }, w.extra.map(([label, ms]) => btn('▶ ' + label, () => together(ms), 'primary'))));
       out.appendChild(fbBox);
-      out.appendChild(h('p', { class: 'muted small' }, !fretted(sess) ? '건반: 빨간 C에서 고른 인터벌까지. 검은 건반까지 한 칸씩 세면 반음 수예요.' : '지판: 빨간 C(' + S + '번 줄 3프렛)에서 고른 인터벌까지. 같은 줄에서는 반음 수 = 프렛 칸 수입니다.'));
+      out.appendChild(h('p', { class: 'muted small' }, !fretted(sess) ? '건반: 분홍색 C에서 고른 인터벌까지. 검은 건반까지 한 칸씩 세면 반음 수예요.' : '지판: 분홍색 C(' + S + '번 줄 3프렛)에서 고른 인터벌까지. 같은 줄에서는 반음 수 = 프렛 칸 수입니다.'));
       return out;
     },
     triad(w, ctx) {
@@ -548,13 +548,12 @@
     const r = GH.router.current(); const sess = currentSess(r ? r.query : {}); const M = META(sess);
     const I = indexOf(sess); const total = I.length, done = I.filter(x => isDone(x.l.id)).length;
     const nx = nextLesson(sess);
-    const wrap = h('section', { class: 'section course-overview' });
-    wrap.appendChild(h('div', { class: 'display-head compact' }, h('h2', null, '기초 코스' + (sess !== 'guitar' ? ' · ' + M.ko : '')),
-      h('p', null, (M.desc ? M.desc + ' ' : '') + '1장부터 순서대로 따라오면 돼요.')));
+    const wrap = h('section', { class: 'section course-overview', style: 'margin-top:0' });
+    if (sess !== 'guitar' && M.desc) wrap.appendChild(h('p', { class: 'muted', style: 'margin:0 0 10px' }, M.ko + ' 코스 · ' + M.desc));
     wrap.appendChild(h('div', { class: 'course-resume card' },
       h('div', null, h('b', null, done ? '레슨 ' + total + '개 중 ' + done + '개를 마쳤어요' : '총 ' + total + '개 레슨 · 한 레슨 5~10분'),
         h('div', { class: 'course-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done }, h('i', { style: 'width:' + Math.round(done / total * 100) + '%' }))),
-      nx ? h('a', { class: 'btn primary', href: href(nx.id, sess) }, (done ? '이어서 하기: ' : '첫 레슨 시작: ') + nx.title.split(':')[0] + ' →') : h('span', { class: 'badge' }, '기초 코스를 모두 마쳤어요!')));
+      nx ? h('a', { class: 'btn primary', href: href(nx.id, sess) }, (done ? '이어서 하기: ' : '첫 레슨 시작: ') + nx.title.split(':')[0] + ' →') : h('span', { class: 'badge accent' }, '기초 코스를 모두 마쳤어요!')));
     wrap.appendChild(h('div', { class: 'grid cols-3 course-chapters' }, chaptersFor(sess).map(ch => {
       const d = chapterDone(ch);
       return h('article', { class: 'card course-ch' + (d === ch.lessons.length ? ' complete' : '') },

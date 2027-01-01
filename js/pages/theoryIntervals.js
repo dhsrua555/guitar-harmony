@@ -61,7 +61,7 @@
       A.playBtn('▶ 멜로딕으로 듣기', () => GH.player.playNotes([notes.base, notes.top], { tempo: 100 }), 'primary'),
       A.playBtn('▶ 하모닉으로 듣기', () => GH.player.playChord([notes.base, notes.top], { dur: 1.8 })), A.stopBtn()));
     el.appendChild(h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'pill ' + N.ivClass(d.iv === '8' ? '1' : d.iv) }, d.iv), h('strong', null, d.ko), h('span', { class: 'muted' }, d.feel)), h('p', null, '레퍼런스 곡: ' + d.song)));
-    el.appendChild(section('지판에서 찾기', h('p', { class: 'muted' }, '빨간 기준음에서 ' + d.ko + '까지의 거리입니다. 같은 현에서는 ' + d.semi + '프렛 차이이며, 줄을 바꾸면 튜닝에 맞춰 위치가 달라집니다.'), GH.render.fretboard({ pcMap, pref, to: 22 }).el));
+    el.appendChild(section('지판에서 찾기', h('p', { class: 'muted' }, '분홍색 기준음에서 ' + d.ko + '까지의 거리입니다. 같은 현에서는 ' + d.semi + '프렛 차이이며, 줄을 바꾸면 튜닝에 맞춰 위치가 달라집니다.'), GH.render.fretboard({ pcMap, pref, to: 22 }).el));
     const prev = GH.data.intervals[(index - 1 + GH.data.intervals.length) % GH.data.intervals.length]; const next = GH.data.intervals[(index + 1) % GH.data.intervals.length];
     el.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, h('a', { class: 'btn small', href: A.intervalHref(prev.iv, root) }, '← ' + prev.ko), h('a', { class: 'btn small', href: A.intervalHref(next.iv, root) }, next.ko + ' →')));
   }

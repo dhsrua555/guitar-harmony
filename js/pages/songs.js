@@ -32,12 +32,13 @@
     const A = GH.app;
     el.appendChild(h('h1', null, '곡 분석'));
     el.appendChild(h('p', { class: 'muted' }, '실제 곡과 세션에서 자주 만나는 폼을 마디별로 분석합니다. 곡을 열면 전체 코드 차트와 연습 순서를 보고, 각 마디에서 코드 퀄리티·코드–스케일·보이싱·릭을 따로 확인할 수 있습니다.'));
-    const grid = h('div', { class: 'grid cols-3' });
-    GH.data.songs.forEach(song => grid.appendChild(h('a', { class: 'card link', href: songHref(A, song.id), style: 'color:inherit' },
-      h('div', { class: 'title' }, song.ko),
-      h('div', { class: 'row', style: 'margin-top:6px' }, GH.ui.badge('키 ' + N.pretty(song.key)), GH.ui.badge(song.form), GH.ui.badge(song.tempo + ' BPM')),
-      h('p', { class: 'muted', style: 'margin:.65rem 0 0' }, song.summary))));
-    el.appendChild(grid);
+    const list = h('div', { class: 'song-list' });
+    GH.data.songs.forEach(song => list.appendChild(h('a', { class: 'card link song-row', href: songHref(A, song.id) },
+      h('div', { class: 'song-head' },
+        h('span', { class: 'title' }, song.ko),
+        h('span', { class: 'song-meta' }, N.pretty(song.key) + '키 · ' + song.form + ' · ' + song.tempo + ' BPM')),
+      h('p', { class: 'song-summary' }, song.summary))));
+    el.appendChild(list);
   }
 
   function renderChart(A, song, bars) {
@@ -63,7 +64,7 @@
 
     el.appendChild(h('div', { class: 'breadcrumb' }, h('a', { href: '#/songs' }, '곡 분석'), ' › ', song.ko));
     el.appendChild(h('h1', null, song.ko));
-    el.appendChild(h('div', { class: 'row' }, GH.ui.badge('키 ' + N.pretty(song.key)), GH.ui.badge(song.form), GH.ui.badge(song.tempo + ' BPM')));
+    el.appendChild(h('p', { class: 'song-meta' }, N.pretty(song.key) + '키 · ' + song.form + ' · ' + song.tempo + ' BPM'));
     el.appendChild(h('p', null, song.summary));
     el.appendChild(h('div', { class: 'toolbar' },
       h('a', { class: 'btn small primary', href: GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: song.tempo }), onclick: e => { e.currentTarget.href = GH.router.href('/backing', { chords: song.bars.map(bar => bar.c).join(' | '), key: song.key, style: song.style, tempo: songTempo[song.id] || song.tempo }); } }, '▶ 백킹 트랙으로 연습'),
@@ -97,7 +98,7 @@
       h('a', { href: songHref(A, song.id) }, song.ko), ' › ',
       number + '마디'));
     el.appendChild(h('h1', null, number + '마디 · ' + bar.c));
-    el.appendChild(h('div', { class: 'row' }, GH.ui.badge(song.ko), GH.ui.badge('키 ' + N.pretty(song.key)), GH.ui.badge(song.tempo + ' BPM'), GH.ui.badge(bar.r), h('span', { class: A.fnClass(bar.fn) }, GH.chords.FN_KO[bar.fn] || '비다이어토닉')));
+    el.appendChild(h('p', { class: 'tech-meta' }, song.ko + ' · ' + N.pretty(song.key) + '키 · ' + song.tempo + ' BPM · ' + bar.r + ' · ', h('span', { class: A.fnClass(bar.fn) }, GH.chords.FN_KO[bar.fn] || '비다이어토닉')));
     el.appendChild(h('div', { class: 'row', style: 'justify-content:space-between;margin:14px 0' },
       previous ? h('a', { class: 'btn small', href: songHref(A, song.id, previous), 'aria-label': '이전 마디' }, '‹ ' + previous + '마디') : h('span', { class: 'muted' }, '첫 마디'),
       h('a', { class: 'btn small', href: songHref(A, song.id) }, '전체 차트'),

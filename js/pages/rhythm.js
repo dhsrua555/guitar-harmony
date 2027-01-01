@@ -21,10 +21,12 @@
     const dots = h('div', { class: 'met-dots' });
     const drawDots = () => { GH.ui.clear(dots); for (let b = 0; b < m.beats; b++) dots.appendChild(h('span', { class: 'met-beat' + (b === 0 && m.accent ? ' accent' : '') }, h('b', null, b + 1), h('span', { class: 'met-subs' }, Array.from({ length: m.subdiv }, () => h('i'))))); };
     drawDots();
+    const glassBpm = h('div', { class: 'glass-bpm', 'data-letter': String(m.tempo), 'aria-hidden': 'true' });
     const bpm = numberInput({ value: m.tempo, min: 30, max: 260, label: '템포 (BPM)', live: true, big: 5, onChange: v => setTempo(v) }); bpm.classList.add('met-bpm-field');
     const tempoIn = h('input', { type: 'range', min: 40, max: 240, value: m.tempo, 'aria-label': '템포', oninput: e => setTempo(Number(e.target.value)) });
-    const setTempo = v => { m.tempo = Math.max(30, Math.min(260, Math.round(v))); bpm.setValue(m.tempo); tempoIn.value = m.tempo; if (running()) R().current().tempo = m.tempo; };
+    const setTempo = v => { m.tempo = Math.max(30, Math.min(260, Math.round(v))); bpm.setValue(m.tempo); tempoIn.value = m.tempo; glassBpm.dataset.letter = String(m.tempo); if (running()) R().current().tempo = m.tempo; };
     const onTick = (beat, sub, bar, muted) => {
+      glassBpm.fill = (beat + 1) / m.beats; GH.shell.frame();
       dots.querySelectorAll('.met-beat').forEach((d, i) => { d.classList.toggle('on', i === beat); d.classList.toggle('muted', muted); d.querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', i === beat && k === sub)); });
       barLabel.textContent = (bar + 1) + '마디' + (muted ? ' · 소리 없이 세어 보세요' : '');
     };
@@ -33,7 +35,7 @@
     const opts = () => ({ tempo: m.tempo, beats: m.beats, subdiv: m.subdiv, swing: m.swing, accent: m.accent,
       gap: m.gapOff > 0 ? [m.gapOn, m.gapOff] : null,
       trainer: m.trStep > 0 ? { every: m.trEvery, step: m.trStep, max: 260 } : null,
-      onTick, onTempo: t => setTempo(t), onStop: () => { startBtn.textContent = '▶ 시작'; startBtn.classList.remove('playing'); dots.querySelectorAll('.on').forEach(x => x.classList.remove('on')); } });
+      onTick, onTempo: t => setTempo(t), onStop: () => { glassBpm.fill = 0; GH.shell.frame(); startBtn.textContent = '▶ 시작'; startBtn.classList.remove('playing'); dots.querySelectorAll('.on').forEach(x => x.classList.remove('on')); } });
     startBtn.addEventListener('click', () => { if (running()) { R().stop(); return; } if (R().metronome(opts())) { startBtn.textContent = '■ 정지'; startBtn.classList.add('playing'); } });
     const live = patch => { Object.assign(m, patch); drawDots(); if (running()) Object.assign(R().current(), opts(), { onTick }); };
     let taps = [];
@@ -41,23 +43,25 @@
       const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
       if (taps.length >= 2) { const iv = []; for (let i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]); setTempo(60000 / (iv.reduce((a, b) => a + b, 0) / iv.length)); }
     } }, '탭 템포');
-    el.appendChild(h('div', { class: 'card met-card' },
-      h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end' }, h('div', null, bpm, h('span', { class: 'muted' }, ' BPM')), barLabel),
+    el.appendChild(h('div', { class: 'card met-card pg-whole' },
+      h('div', { class: 'met-top' },
+        glassBpm,
+        h('div', { class: 'met-bpm-side' }, h('div', { class: 'row', style: 'gap:8px' }, bpm, h('span', { class: 'muted' }, 'BPM')), barLabel)),
       dots,
-      h('div', { class: 'row' }, startBtn, tapTempo, h('div', { class: 'met-tempo' }, h('button', { class: 'btn small', type: 'button', onclick: () => setTempo(m.tempo - 5) }, '−5'), tempoIn, h('button', { class: 'btn small', type: 'button', onclick: () => setTempo(m.tempo + 5) }, '+5')))));
-    el.appendChild(h('div', { class: 'toolbar' },
-      h('label', null, '박자', numberInput({ value: m.beats, min: 1, max: 12, suffix: '/4', label: '한 마디 박 수', onChange: v => live({ beats: v }) })),
-      h('label', null, '분할', chips({ options: SUBDIVS, value: m.subdiv, onChange: v => live({ subdiv: Number(v) }) })),
-      h('label', null, h('input', { type: 'checkbox', checked: m.swing, onchange: e => live({ swing: e.target.checked }) }), '스윙 (8분)'),
-      h('label', null, h('input', { type: 'checkbox', checked: m.accent, onchange: e => live({ accent: e.target.checked }) }), '첫 박 강세'),
+      h('div', { class: 'row' }, startBtn, tapTempo, h('div', { class: 'met-tempo' }, h('button', { class: 'btn small', type: 'button', onclick: () => setTempo(m.tempo - 5) }, '−5'), tempoIn, h('button', { class: 'btn small', type: 'button', onclick: () => setTempo(m.tempo + 5) }, '+5'))),
+      h('div', { class: 'met-inline' },
+        h('label', null, '박자', numberInput({ value: m.beats, min: 1, max: 12, suffix: '/4', label: '한 마디 박 수', onChange: v => live({ beats: v }) })),
+        h('label', null, '분할', chips({ options: SUBDIVS, value: m.subdiv, onChange: v => live({ subdiv: Number(v) }) })))));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'more-checks' },
+        h('label', null, h('input', { type: 'checkbox', checked: m.swing, onchange: e => live({ swing: e.target.checked }) }), '스윙 (8분)'),
+        h('label', null, h('input', { type: 'checkbox', checked: m.accent, onchange: e => live({ accent: e.target.checked }) }), '첫 박 강세')),
       h('div', { class: 'num-group' }, h('span', { class: 'num-group-title' }, '갭 트레이닝'),
         numberInput({ value: m.gapOn, min: 1, max: 16, suffix: '마디 듣고', label: '소리 나는 마디 수', onChange: v => live({ gapOn: v }) }),
-        numberInput({ value: m.gapOff, min: 0, max: 16, suffix: '마디 쉬기', label: '소리 없는 마디 수 (0이면 끄기)', onChange: v => live({ gapOff: v }) }),
-        h('small', { class: 'muted' }, '쉬는 마디 0이면 끔')),
+        numberInput({ value: m.gapOff, min: 0, max: 16, suffix: '마디 쉬기', label: '소리 없는 마디 수 (0이면 끄기)', onChange: v => live({ gapOff: v }) })),
       h('div', { class: 'num-group' }, h('span', { class: 'num-group-title' }, '점점 빠르게'),
         numberInput({ value: m.trEvery, min: 1, max: 32, suffix: '마디마다', label: '템포를 올리는 간격 (마디)', onChange: v => live({ trEvery: v }) }),
-        numberInput({ value: m.trStep, min: 0, max: 40, suffix: 'BPM 올리기', label: '한 번에 올리는 BPM (0이면 끄기)', onChange: v => live({ trStep: v }) }),
-        h('small', { class: 'muted' }, '0 BPM이면 끔'))));
+        numberInput({ value: m.trStep, min: 0, max: 40, suffix: 'BPM 올리기', label: '한 번에 올리는 BPM (0이면 끄기)', onChange: v => live({ trStep: v }) }))));
     el.appendChild(callout(h('b', null, '이렇게 써 보세요. '), '갭 트레이닝은 클릭이 꺼진 마디에도 박을 유지하는 연습입니다. 다시 소리가 날 때 내 박과 맞는지 확인하세요. 점점 빠르게는 편한 템포보다 10 낮게 시작해 조금씩 올라갑니다. 2·4박에만 박수를 치고 싶다면 박자를 2/4로 두고 템포를 절반으로 설정해도 됩니다.'));
   }
 
@@ -104,7 +108,7 @@
           t.last = !hits ? h('p', { style: 'margin:0' }, h('b', null, '아직 맞은 음이 없어요. '), tapTimes.length ? '먼저 들어 보고, 템포를 60쯤으로 늦춰 다시 해 보세요.' : '음표가 나오는 순간마다 노란 판을 누르거나 Space 키를 쳐 보세요.')
             : h('div', null, h('div', { class: 'tap-score' }, h('b', null, sc.score + '점'), h('span', { class: 'muted' }, ' / 100점 · 지금까지 최고 ' + best + '점')),
             h('p', { style: 'margin:4px 0' }, tend + '. 정확 ' + (counts.good || 0) + ' · 조금 빠름/늦음 ' + ((counts.early || 0) + (counts.late || 0)) + ' · 많이 어긋남 ' + ((counts.veryEarly || 0) + (counts.veryLate || 0)) + ' · 놓침 ' + (counts.miss || 0) + (sc.extra ? ' · 음표가 없는데 친 것 ' + sc.extra : '')),
-            h('p', { class: 'muted', style: 'margin:0;font-size:.82rem' }, '위 칸의 색: 초록 정확, 주황 조금 어긋남, 빨강 많이 어긋남 또는 놓침. 작은 세로선이 내가 친 위치(마지막 마디)입니다.'));
+            h('p', { class: 'muted', style: 'margin:0' }, '위 칸의 색: 초록 정확, 주황 조금 어긋남, 분홍 많이 어긋남 또는 놓침. 작은 세로선이 내가 친 위치(마지막 마디)입니다.'));
           GH.ui.clear(result); result.appendChild(t.last);
         } });
     });
@@ -114,12 +118,13 @@
       h('div', { class: 'row', style: 'margin:12px 0' }, startBtn, A.playBtn('▶ 먼저 들어 보기', () => { ctl = null; R().playPattern(ev, { tempo: t.tempo, countIn: 1, bars: 1, click: true, onStop: reset, onNote: i => { line.setCurrent(i); if (staff) staff.setCurrent(i); }, onEnd: () => { line.setCurrent(-1); if (staff) staff.setCurrent(-1); } }); }), A.stopBtn()),
       pad, result);
     stage.classList.add('pg-whole', 'tap-stage'); el.appendChild(stage);
-    el.appendChild(h('div', { class: 'toolbar' },
-      h('label', null, '템포', rangeNumber({ value: t.tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { t.tempo = v; } })),
-      h('label', null, '마디', numberInput({ value: t.bars, min: 1, max: 8, suffix: '번 반복', label: '반복할 마디 수', onChange: v => { t.bars = v; } })),
-      h('label', null, '방식', select({ options: [{ value: 'hear', label: '듣고 따라 치기' }, { value: 'read', label: '악보만 보고 치기' }], value: t.sound, onChange: v => { t.sound = v; } })),
-      h('label', { title: '소리가 늦게 들리는 기기(블루투스 등)에서 채점 기준을 옮겨요' }, '소리 지연 맞추기', rangeNumber({ value: t.offset, min: -300, max: 300, step: 5, suffix: 'ms', label: '지연 보정 (밀리초)', sliderWidth: '100px', onInput: v => { t.offset = v; } }))));
-    el.appendChild(callout(h('b', null, '세는 법. '), '8분음표는 "하나-앤 둘-앤", 16분음표는 "하나-이-앤-이", 셋잇단은 "하나 트리 플렛"처럼 소리 내어 세면서 치세요. 블루투스 이어폰은 소리가 늦게 들려 늦게 치게 되므로, 계속 "늦어요"가 나오면 소리 지연 맞추기를 오른쪽(+)으로 조금 옮기세요.'));
+    el.appendChild(h('div', { class: 'more-group', 'data-more': '' },
+      h('div', { class: 'toolbar' },
+        h('label', null, '템포', rangeNumber({ value: t.tempo, min: 40, max: 200, suffix: 'BPM', label: '템포', onInput: v => { t.tempo = v; } })),
+        h('label', null, '마디', numberInput({ value: t.bars, min: 1, max: 8, suffix: '번 반복', label: '반복할 마디 수', onChange: v => { t.bars = v; } })),
+        h('label', null, '방식', select({ options: [{ value: 'hear', label: '듣고 따라 치기' }, { value: 'read', label: '악보만 보고 치기' }], value: t.sound, onChange: v => { t.sound = v; } })),
+        h('label', { title: '소리가 늦게 들리는 기기(블루투스 등)에서 채점 기준을 옮겨요' }, '소리 지연 맞추기', rangeNumber({ value: t.offset, min: -300, max: 300, step: 5, suffix: 'ms', label: '지연 보정 (밀리초)', sliderWidth: '100px', onInput: v => { t.offset = v; } }))),
+      h('p', { class: 'more-note' }, h('b', null, '세는 법. '), '8분음표는 "하나-앤 둘-앤", 16분음표는 "하나-이-앤-이", 셋잇단은 "하나 트리 플렛"처럼 소리 내어 세면서 치세요. 블루투스 이어폰은 소리가 늦게 들려 늦게 치게 되므로, 계속 "늦어요"가 나오면 소리 지연 맞추기를 오른쪽(+)으로 조금 옮기세요.')));
   }
 
   function strumTab(el) {

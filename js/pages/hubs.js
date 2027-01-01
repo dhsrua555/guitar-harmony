@@ -37,7 +37,7 @@
       el.appendChild(h('div', { class: 'row side-links' }, h('a', { href: '#/songs' }, I('songs'), '곡 분석'), h('a', { href: '#/glossary' }, I('book'), '용어집')));
       if (tab === 'course') { if (GH.course) el.appendChild(GH.course.overview()); return; }
       if (tab === 'plan') { if (GH.guide) el.appendChild(GH.guide.planSection()); return; }
-      el.appendChild(h('div', { class: 'display-head compact' }, h('span', { class: 'en' }, 'ROADMAP'), h('h2', null, '기초 코스 다음: 6단계 로드맵'), h('p', null, '기초 코스에서 익힌 것을 실제 도구와 퀴즈로 넓혀 가는 화성학 순서예요 (모든 세션 공통). 각 단계의 첫 링크는 해당 기초 코스 장으로 이어집니다.')));
+      el.appendChild(h('div', { class: 'display-head compact' }, h('h2', null, '기초 코스 다음: 6단계 로드맵'), h('p', null, '기초 코스에서 익힌 것을 실제 도구와 퀴즈로 넓혀 가는 화성학 순서예요 (모든 세션 공통). 각 단계의 첫 링크는 해당 기초 코스 장으로 이어집니다.')));
       const list = h('ol', { class: 'roadmap' });
       STEPS.forEach((s, i) => list.appendChild(h('li', { class: 'step lv' + s.level, style: '--i:' + i },
         h('div', { class: 'step-num', 'aria-hidden': 'true' }, String(s.n).padStart(2, '0')),

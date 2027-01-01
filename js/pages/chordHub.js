@@ -13,21 +13,43 @@
       if (!chord) { el.appendChild(GH.ui.empty('코드를 찾을 수 없습니다.')); return; }
       const pref = A.pref(root); const q = chord.quality;
       el.appendChild(h('div', { class: 'breadcrumb' }, '코드 상세'));
-      el.appendChild(h('div', { class: 'row' }, h('h1', { style: 'margin:0' }, chord.symbol), h('span', { class: 'muted' }, q.ko), h('label', { class: 'muted' }, '루트 ', A.rootSelect(root, v => GH.router.go('/chord/' + encodeURIComponent(v) + '/' + qId))), h('label', { class: 'muted' }, '타입 ', A.qualitySelect(qId, v => GH.router.go('/chord/' + encodeURIComponent(root) + '/' + v)))));
+      el.appendChild(h('h1', null, chord.symbol + ' ' + q.ko));
+      el.appendChild(h('div', { class: 'toolbar chord-pick' },
+        h('label', null, '루트', A.rootSelect(root, v => GH.router.go('/chord/' + encodeURIComponent(v) + '/' + qId))),
+        h('label', null, '타입', A.qualitySelect(qId, v => GH.router.go('/chord/' + encodeURIComponent(root) + '/' + v)))));
+
+      /* 보이싱: 프렛 모양이 완전히 같은 중복(예: C와 C폼)은 한 번만 */
+      const vs = GH.voicings.forChord(root, qId, ['open', 'caged', 'shell', 'jazz', 'drop2']);
+      const pick = []; const seenType = {}; const seenFrets = new Set();
+      vs.forEach(v => {
+        const fk = (v.frets || []).map(f => f == null ? 'x' : f).join(',');
+        if (fk && seenFrets.has(fk)) return;
+        seenType[v.type] = (seenType[v.type] || 0) + 1;
+        if (seenType[v.type] <= 3 && pick.length < 10) { if (fk) seenFrets.add(fk); pick.push(v); }
+      });
       const rep = GH.voicings.representative(root, qId);
-      el.appendChild(h('div', { class: 'card', style: 'margin-top:10px' },
-        h('div', { class: 'row' }, A.chordPills(chord, { name: true }), A.chordPills(chord), A.playBtn('▶ 듣기', () => GH.player.playChord(rep ? rep.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }), 'primary')),
-        h('p', null, q.desc),
+      const heroV = pick[0] || rep;
+      const toneText = chord.notes.map(n => N.pretty(n.name) + (N.solfa && N.solfa.fixed ? '(' + N.solfa.fixed(n.name) + ')' : '')).join(' · ');
+      const ivText = chord.notes.map(n => n.iv).join(' · ');
+      const hero = h('div', { class: 'card chord-hero' + (heroV ? '' : ' no-fig') },
+        h('div', { class: 'chord-hero-main' },
+          h('div', { class: 'chord-hero-top' },
+            h('div', { class: 'glass-chord', 'data-letter': chord.symbol, 'aria-label': chord.symbol + ' 코드' }),
+            A.playBtn('▶ 듣기', () => GH.player.playChord(rep ? rep.midi.filter(m => m != null) : chord.pcs.map(p => 48 + p), { arpeggio: true }), 'primary')),
+          h('div', { class: 'chord-tones' }, h('span', { class: 'chord-tone-list' }, toneText), h('span', { class: 'chord-iv-list' }, ivText))),
+        heroV ? h('div', { class: 'chord-hero-fig' }, GH.render.chordCard(heroV, { pref, play: false })) : null,
+        h('p', { class: 'chord-desc' }, q.desc));
+      el.appendChild(hero);
+      el.appendChild(h('div', { class: 'chord-specs' },
         kv([['인터벌', q.intervals.map(iv => iv + ' (' + N.intervalKo(iv) + ')').join(', ')], ['텐션', q.tensions.join(', ') || '–'], ['어보이드', q.avoid.join(', ') || '없음'], ['다른 이름', GH.chords.identifyAll(chord.pcs, pref).filter(r => !(r.qId === qId && N.pcOf(r.root) === chord.rootPc)).map(r => r.symbol).join(', ') || '없음']])));
       /* 악기별 (키보드 · 베이스 · 보컬) */
-      /* 고른 세션(베이스 · 키보드 · 보컬)이 있으면 그 세션으로 보는 조각도 */
       const sess = GH.guide && GH.guide.sessions ? GH.guide.sessions() : [];
       if (GH.instView) sess.forEach(id => { const sec = GH.instView.chordSection(chord, pref, id); if (sec) el.appendChild(sec); });
-      /* 보이싱 */
-      const vs = GH.voicings.forChord(root, qId, ['open', 'caged', 'shell', 'jazz', 'drop2']);
-      const pick = []; const seenType = {};
-      vs.forEach(v => { seenType[v.type] = (seenType[v.type] || 0) + 1; if (seenType[v.type] <= 3 && pick.length < 10) pick.push(v); });
-      el.appendChild(section('기타 보이싱', h('div', { class: 'grid diagrams' }, pick.map(v => GH.render.chordCard(v, { pref }))), h('div', { class: 'row' }, h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'basic') }, '기본 코드 폼 →'), h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'advanced') }, '재즈·확장 보이싱 →'), h('a', { class: 'btn small', href: '#/guitar/triads?root=' + encodeURIComponent(root) + '&arpQ=' + encodeURIComponent(qId) }, '아르페지오 →'))));
+      /* 다른 기타 보이싱 */
+      const restVoicings = heroV && pick[0] === heroV ? pick.slice(1) : pick;
+      el.appendChild(section(restVoicings.length ? '다른 기타 보이싱' : '기타 보이싱',
+        restVoicings.length ? h('div', { class: 'grid diagrams' }, restVoicings.map(v => GH.render.chordCard(v, { pref }))) : null,
+        h('div', { class: 'row' }, h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'basic') }, '기본 코드 폼 →'), h('a', { class: 'btn small', href: A.voicingsHref(root, qId, 'advanced') }, '재즈·확장 보이싱 →'), h('a', { class: 'btn small', href: '#/guitar/triads?root=' + encodeURIComponent(root) + '&arpQ=' + encodeURIComponent(qId) }, '아르페지오 →'))));
       /* 시각 */
       const on = {}; chord.notes.forEach(n => { on[n.pc] = { label: n.iv, cls: n.cls }; });
       el.appendChild(section('구성음', h('div', { class: 'split' }, h('div', null, GH.render.piano({ from: 48, to: 76, on })), h('div', null, GH.render.fretboard({ pcMap: on, pref, to: 22 }).el)), h('div', { style: 'margin-top:6px' }, A.ivLegend())));

@@ -80,11 +80,12 @@
   }
   /* 페이지 안의 <div data-letter="Am7"> 자리에 유리 코드 글자를 그린다. 연주 중에는 el.fill(0~1)까지 빛이 차오른다 */
   let lit = 0;
+  const sounding = () => GH.backing.isPlaying() || GH.rhythm.running();
   const letterEl = () => Array.from(document.querySelectorAll('#app [data-letter]')).find(e => e.offsetWidth > 10);
   function letterBox() {
     const el = letterEl(); if (!el) { lit = 0; return null; }
     G.setGlyph(el.dataset.letter, FONT); if (!G.S.glyph) return null;
-    const on = GH.backing.isPlaying(), to = on ? el.fill || 0 : 0, r = el.getBoundingClientRect(), m = G.measure(G.S.glyph, r.height * .95, r.width * .98);
+    const on = sounding(), to = on ? el.fill || 0 : 0, r = el.getBoundingClientRect(), m = G.measure(G.S.glyph, r.height * .95, r.width * .98);
     lit = to < lit || still.matches ? to : lit + (to - lit) * .12; G.S.fill = lit; G.S.paused = on ? 0 : 1;
     return { x: r.left + 2, y: r.top + (r.height - m.totalH) / 2, h: m.h };
   }
@@ -102,7 +103,7 @@
     let more = stage ? stage.step(now) : false;
     if (G.ok && !solid.matches) {
       G.S.time = now / 1000;
-      if (stage) G.draw(...stage.zones()); else { const box = letterBox(); more = !!box && GH.backing.isPlaying(); G.draw(box, ...calm()); }
+      if (stage) G.draw(...stage.zones()); else { const box = letterBox(); more = !!box && sounding(); G.draw(box, ...calm()); }
     }
     if (more || G.fading) frame();
   }
@@ -133,7 +134,7 @@
   function fillMore(r, side, extra) {
     const dlg = $('more-dlg'), body = $('more-body'), at = r.samePage && dlg.contains(document.activeElement) ? Array.from(body.querySelectorAll(FOCUS)).indexOf(document.activeElement) : -1;
     clear(body);
-    if (wide.matches && extra.length) { side.append(...extra); if (side.scrollHeight <= side.clientHeight + 1) extra = []; }
+    if (wide.matches) while (extra.length) { side.append(extra[0]); if (side.scrollHeight > side.clientHeight + 1) { extra[0].remove(); break; } extra.shift(); }
     if (!extra.length) { if (dlg.open) dlg.close(); return; }
     body.append(...extra);
     side.insertBefore(h('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: () => dlg.showModal() }, GH.icon('settings'), '세부 설정'), wide.matches ? null : side.firstChild);
